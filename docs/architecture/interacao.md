@@ -34,7 +34,7 @@
 
 ## Ferramentas
 
-- `tools/bundle_single_file.py`: embute CSS e JS em `apartamento-3d-compartilhavel.html`.
+- `tools/bundle_single_file.py`: embute CSS e JS em `apartamento-3d-compartilhavel.html` e nos protótipos de arquivo único em `prototipos/` (abrem como arquivo, sem servidor; gerados, fora do Git).
 - `tools/encode_image.py`: gera `assets/plan_image_b64.js` a partir do PNG da planta.
 - `tools/download_libs.py`: baixa o Three.js para `lib/` se faltar.
 - `tools/smoke_test_browser.py`: teste de fumaça no Edge (requer `playwright`).

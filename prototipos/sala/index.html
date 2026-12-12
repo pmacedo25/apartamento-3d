@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protótipo da sala</title>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #221f1c; color: #f3eee8; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+    h1 { font-size: 15px; margin: 0 auto 0 0; }
+    button { background: #3a342f; color: inherit; border: 1px solid #58504a; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+    button.active { background: #c9a878; color: #221f1c; border-color: #c9a878; }
+    main { position: relative; flex: 1; min-height: 0; }
+    canvas, svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    svg { pointer-events: none; }
+    .cota { stroke: #fff; stroke-width: 1; }
+    text { fill: #fff; font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, 0.55); stroke-width: 3px; }
+    #medidas { max-height: 34%; overflow: auto; padding: 0 14px 10px; font-size: 13px; }
+    #medidas[hidden] { display: none; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #3a342f; }
+    th { position: sticky; top: 0; background: #221f1c; }
+    #medidas p { color: #b9b0a6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Sala: parede da TV (protótipo)</h1>
+    <button type="button" data-view="front">Vista frontal</button>
+    <button type="button" data-view="orbit">3D</button>
+    <button type="button" id="btn-dims">Medidas</button>
+    <button type="button" id="btn-detail">Medidas de cada peça</button>
+    <button type="button" id="btn-doors">Abrir portas</button>
+  </header>
+  <main>
+    <canvas id="cena"></canvas>
+    <svg id="cotas"></svg>
+  </main>
+  <section id="medidas" hidden>
+    <table>
+      <thead><tr><th>Peça</th><th>Qtd</th><th>Largura</th><th>Altura</th><th>Profundidade</th></tr></thead>
+      <tbody id="linhas"></tbody>
+    </table>
+    <p>Medidas em centímetros, nominais (sem folgas de montagem).</p>
+  </section>
+  <script src="../../lib/three.min.js"></script>
+  <script src="../../lib/OrbitControls.js"></script>
+  <script src="../../src/scene/kitchen-build.js"></script>
+  <script src="../../data/living.js"></script>
+  <script src="../../src/scene/living-layout.js"></script>
+  <script src="../../src/scene/living-build.js"></script>
+  <script src="cena.js"></script>
+</body>
+</html>

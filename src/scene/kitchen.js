@@ -13,20 +13,3 @@ function buildKitchen() {
     fixturesGroup.add(wall.group, island.group);
     wall.movable.concat(island.movable).forEach(addJoineryDoor);
 }
-
-// Porta ou gaveta entra na mesma lista clicavel das portas do apartamento.
-function addJoineryDoor(part) {
-    const door = {
-        id: `cozinha_${interactiveDoors.length}`,
-        label: part.userData.name,
-        type: 'joinery',
-        pivot: part,
-        leafMesh: part,
-        openAngle: 1, // fracao aberta: de 0 (fechada) a 1
-        currentAngle: 0,
-        targetAngle: 0,
-        isOpen: false
-    };
-    part.userData.door = door;
-    interactiveDoors.push(door);
-}

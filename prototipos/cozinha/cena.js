@@ -75,9 +75,9 @@
         return `<text x="${p[0]}" y="${p[1] + (dy || 0)}">${value}</text>`;
     }
 
-    const meters = value => value.toFixed(2).replace(".", ",") + " m";
+    const meters = value => value.toFixed(3).replace(/0$/, "").replace(".", ",") + " m";
 
-    const cm = value => (Math.round(value * 1000) / 10).toString().replace(".", ",");
+    const cm = value => (Math.round(value * 10000) / 100).toString().replace(".", ",");
 
     // Corrente de cotas vertical passando pelas alturas informadas.
     function heightChain(x, levels) {
@@ -133,7 +133,9 @@
                 row("porta", door.count, door.x1 - door.x0, door.y1 - door.y0, door.depth)).join("") +
             row("gaveta", drawers.count, drawers.width, (drawers.y1 - drawers.y0) / drawers.count, drawers.depth) +
             row("nicho do micro-ondas", 1, niche.width, niche.y1 - niche.y0, niche.depth,
-                "vão livre " + cm(niche.width - 2 * data.board) + " × " + cm(niche.y1 - niche.y0 - 2 * data.board));
+                "vão livre " + cm(niche.width - 2 * data.board) + " × " + cm(niche.y1 - niche.y0 - 2 * data.board)) +
+            row("banqueta", bench.stools.count, bench.stools.seat.width, bench.stools.seat.height, bench.stools.seat.depth,
+                "uma a cada " + cm(KitchenLayout.stools(data)[0].spacing) + ", assento a " + cm(bench.stools.seat.height) + " do piso");
     }
 
     function fillTable() {
@@ -188,6 +190,10 @@
             text(at((total[0] + total[1]) / 2, bench.height + 0.16), meters(bench.length), -7);
         svg += line(at(total[0] - 0.12, 0), at(total[0] - 0.12, bench.height), "cota") +
             text(at(total[0] - 0.12, bench.height / 2), meters(bench.height), -7);
+        const stone = [-bench.thickness, 0];
+        svg += line(at(stone[0], -0.1), at(stone[1], -0.1), "cota") +
+            line(at(stone[0], -0.06), at(stone[0], -0.14), "cota") +
+            text(at(-bench.thickness / 2, -0.1), meters(bench.thickness), 18);
         columns.forEach(column => {
             svg += line(at(column.x0, -0.1), at(column.x1, -0.1), "cota");
             [column.x0, column.x1].forEach(x => { svg += line(at(x, -0.06), at(x, -0.14), "cota"); });

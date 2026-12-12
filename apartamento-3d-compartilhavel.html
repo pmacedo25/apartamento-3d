@@ -1937,7 +1937,10 @@ const KITCHEN_DATA = {
         // Modulo junto a parede: nicho do micro-ondas em cima, gavetas embaixo.
         // 64 cm de modulo deixam 60 cm livres no nicho.
         microwaveModule: { width: 0.64, nicheHeight: 0.42, drawers: 2 },
-        microwave: { width: 0.58, height: 0.34, depth: 0.36 }
+        microwave: { width: 0.58, height: 0.34, depth: 0.36 },
+        // Banquetas guardadas no recuo, do lado da sala.
+        stools: { count: 4, seat: { width: 0.38, depth: 0.34, height: 0.63, thickness: 0.06 },
+            leg: 0.03, footrest: 0.22 }
     },
 
     // Trecho da bancada, na ordem em que aparece.
@@ -1980,6 +1983,71 @@ const KITCHEN_DATA = {
 };
 
 if (typeof module !== "undefined") module.exports = KITCHEN_DATA;
+
+</script>
+  <script>
+// Movel da parede leste da sala. Medidas em metros.
+// x: da esquerda (lado do hall) para a direita (lado da passagem); y: do piso para cima.
+// Usado pelo tour e pelo prototipo da sala.
+const LIVING_DATA = {
+    wall: { width: 3.42, height: 2.70 },
+    // Canto do movel na planta do tour: face da parede (x) e quina do lado do hall (z).
+    placement: { x: 10.42, z: 3.20 },
+    board: 0.03,         // espessura unica das prateleiras, paineis e laterais
+
+    // Chapas verticais sobre a parede: x = face esquerda.
+    uprights: [
+        { x: 0.36, y0: 2.25, y1: 2.70, depth: 0.25 },
+        { x: 2.85, y0: 0.63, y1: 2.70, depth: 0.28 }
+    ],
+    // Prateleiras: y = face de cima.
+    shelves: [
+        // Prateleira principal, de lateral a lateral, com fita de LED embaixo.
+        { x0: 0.03, x1: 3.39, y: 2.25, depth: 0.28, led: true },
+        // Nicho estreito entre o painel direito e a lateral.
+        { x0: 2.88, x1: 3.39, y: 1.60, depth: 0.25 },
+        { x0: 2.88, x1: 3.39, y: 1.12, depth: 0.25 }
+    ],
+    // Laterais do piso ao teto, encostadas nos dois cantos.
+    sidePanels: { depth: 0.40 },
+    // Armario suspenso, portas em madeira lisa.
+    cabinet: {
+        x0: 0.03, x1: 3.39, y0: 0.20, y1: 0.63, depth: 0.40,
+        // Da esquerda para a direita: o modulo do receiver (nicho em cima, gaveta embaixo),
+        // as portas e o modulo da caixa de som. Os dois nichos tem moduleWidth; as portas
+        // dividem por igual o que sobra.
+        moduleWidth: 0.63, doorCount: 6, drawerSlots: 1,
+        // Medidas tipicas de um receiver Pioneer; conferir com o modelo.
+        receiver: { width: 0.435, height: 0.173, depth: 0.37, margin: 0.025, nicheHeight: 0.20 },
+        board: 0.018,
+        // Nicho aberto na ponta direita. margin = folga minima nas laterais e acima da caixa.
+        niche: { margin: 0.05, speaker: { width: 0.32, height: 0.34, depth: 0.28 } }
+    },
+    tv: { inches: 65, width: 1.45, height: 0.83, depth: 0.05, centerX: 1.71, bottom: 0.66 },
+    // Altura maxima do centro da TV para quem assiste sentado.
+    seatedViewHeight: 1.20,
+
+    // Objetos de decoracao, so para compor a cena. y = base do objeto.
+    decor: [
+        { type: "plant", x: 0.14, y: 2.25 },
+        { type: "books", x: 0.56, y: 2.25, count: 5 },
+        { type: "vase", x: 0.86, y: 2.25, radius: 0.055, height: 0.22, color: 0xc9ab85 },
+        { type: "vase", x: 1.45, y: 2.25, radius: 0.11, height: 0.24, color: 0x2b2723 },
+        { type: "vase", x: 1.75, y: 2.25, radius: 0.10, height: 0.21, color: 0xe9e1d3 },
+        { type: "books", x: 1.99, y: 2.25, count: 3, lying: true },
+        { type: "books", x: 2.20, y: 2.25, count: 6 },
+        { type: "plant", x: 3.14, y: 2.25 },
+        { type: "vase", x: 3.10, y: 1.60, radius: 0.05, height: 0.14, color: 0x3c4044 },
+        { type: "books", x: 2.98, y: 1.12, count: 5 },
+        { type: "frame", x: 0.20, y: 0.63, width: 0.22, height: 0.28 },
+        { type: "lamp", x: 0.56, y: 0.63, height: 0.55 },
+        { type: "books", x: 0.90, y: 0.63, count: 3, lying: true },
+        { type: "vase", x: 2.54, y: 0.63, radius: 0.09, height: 0.17, color: 0x2b2723 },
+        { type: "bush", x: 2.54, y: 0.80 }
+    ]
+};
+
+if (typeof module !== "undefined") module.exports = LIVING_DATA;
 
 </script>
   <script>
@@ -2971,7 +3039,20 @@ const KitchenLayout = (function () {
         return { x0, x1: x0 + width, y0, y1: y0 + height, z0: niche.depth - depth, z1: niche.depth };
     }
 
-    return { columns, leftover, doorLeaves, parts, summary, islandColumns, islandMicrowave };
+    // Banquetas em coordenadas da bancada (z negativo = lado da sala): cada lugar tem a
+    // mesma largura e a banqueta encosta no painel de tras dos armarios.
+    function stools(data) {
+        const { island, board } = data;
+        const { count, seat } = island.stools;
+        const spacing = (island.length - island.thickness) / count;
+        return Array.from({ length: count }, (_, i) => {
+            const center = spacing * (i + 0.5);
+            return { x0: center - seat.width / 2, x1: center + seat.width / 2,
+                z0: -board - seat.depth, z1: -board, spacing };
+        });
+    }
+
+    return { columns, leftover, doorLeaves, parts, summary, islandColumns, islandMicrowave, stools };
 })();
 
 if (typeof module !== "undefined") module.exports = KitchenLayout;
@@ -3177,6 +3258,17 @@ function buildIslandUnit(data, mat) {
     box(0, length, island.toeKick, underside, -data.board, 0, mat.wood);
     columns.forEach(column => column.zones.forEach(zone => builders[zone.type](column, zone)));
 
+    const { seat, leg, footrest } = island.stools;
+    const under = seat.height - seat.thickness;
+    KitchenLayout.stools(data).forEach(({ x0, x1, z0, z1 }) => {
+        box(x0, x1, under, seat.height, z0, z1, mat.black);
+        [x0 + 0.02, x1 - 0.02 - leg].forEach(x => {
+            [z0 + 0.02, z1 - 0.02 - leg].forEach(z => box(x, x + leg, 0, under, z, z + leg, mat.black));
+            box(x, x + leg, footrest, footrest + leg, z0 + 0.02, z1 - 0.02, mat.black);
+        });
+        [z0 + 0.02, z1 - 0.02 - leg].forEach(z => box(x0 + 0.02, x1 - 0.02, footrest, footrest + leg, z, z + leg, mat.black));
+    });
+
     const oven = KitchenLayout.islandMicrowave(data);
     const front = oven.z1;
     box(oven.x0, oven.x1, oven.y0, oven.y1, oven.z0, front - 0.012, mat.steelDark);
@@ -3192,6 +3284,27 @@ function placeIslandUnit(group, island, origin) {
     const { placement, length, width, overhang, thickness } = island;
     group.rotation.y = Math.PI;
     group.position.set(placement.x - origin.x + length - thickness, 0, placement.z - origin.z + width - overhang);
+}
+
+</script>
+  <script>
+// Marcenaria do tour (cozinha e sala): portas e gavetas clicaveis.
+
+// Porta ou gaveta entra na mesma lista clicavel das portas do apartamento.
+function addJoineryDoor(part) {
+    const door = {
+        id: `marcenaria_${interactiveDoors.length}`,
+        label: part.userData.name,
+        type: 'joinery',
+        pivot: part,
+        leafMesh: part,
+        openAngle: 1, // fracao aberta: de 0 (fechada) a 1
+        currentAngle: 0,
+        targetAngle: 0,
+        isOpen: false
+    };
+    part.userData.door = door;
+    interactiveDoors.push(door);
 }
 
 </script>
@@ -3212,21 +3325,321 @@ function buildKitchen() {
     wall.movable.concat(island.movable).forEach(addJoineryDoor);
 }
 
-// Porta ou gaveta entra na mesma lista clicavel das portas do apartamento.
-function addJoineryDoor(part) {
-    const door = {
-        id: `cozinha_${interactiveDoors.length}`,
-        label: part.userData.name,
-        type: 'joinery',
-        pivot: part,
-        leafMesh: part,
-        openAngle: 1, // fracao aberta: de 0 (fechada) a 1
-        currentAngle: 0,
-        targetAngle: 0,
-        isOpen: false
+</script>
+  <script>
+// Regras de montagem do movel da sala, sem renderizacao.
+const LivingLayout = (function () {
+    // Vaos ate o nicho da caixa de som: primeiro os de gaveta (moduleWidth), depois as
+    // portas, que repartem o resto da largura.
+    function slots(data) {
+        const { x0, moduleWidth, doorCount, drawerSlots } = data.cabinet;
+        const doorWidth = (niche(data).x0 - x0 - drawerSlots * moduleWidth) / doorCount;
+        let left = x0;
+        return Array.from({ length: drawerSlots + doorCount }, (_, i) => {
+            const slot = { x0: left, x1: left + (i < drawerSlots ? moduleWidth : doorWidth) };
+            left = slot.x1;
+            return slot;
+        });
+    }
+
+    // Folhas do armario, em pares com as dobradicas nas bordas externas.
+    function doors(data) {
+        const { y0, y1, depth, board, drawerSlots } = data.cabinet;
+        return slots(data).map((slot, i) => Object.assign({}, slot, {
+            y0: y0 + board, y1: y1 - board, depth, hinge: (i - drawerSlots) % 2 === 0 ? "left" : "right"
+        })).slice(drawerSlots);
+    }
+
+    // Altura do eixo da chapa que separa o nicho (em cima) da gaveta (embaixo).
+    function split(data) {
+        const { y1, board, receiver } = data.cabinet;
+        return y1 - board - receiver.nicheHeight - board / 2;
+    }
+
+    function drawers(data) {
+        const { y0, depth, board, drawerSlots } = data.cabinet;
+        return slots(data).slice(0, drawerSlots).map(slot => Object.assign({}, slot, {
+            y0: y0 + board, y1: split(data) - board / 2, depth
+        }));
+    }
+
+    function openNiches(data) {
+        const { y1, depth, board, drawerSlots } = data.cabinet;
+        return slots(data).slice(0, drawerSlots).map((slot, i) => {
+            const x0 = slot.x0 + (i === 0 ? board : board / 2);
+            const x1 = slot.x1 - board / 2;
+            return Object.assign({}, slot, {
+                y0: split(data) + board / 2, y1: y1 - board, depth, clear: { x0, x1, width: x1 - x0 }
+            });
+        });
+    }
+
+    // Modulo da caixa de som, na ponta direita, e o seu vao livre. A chapa da esquerda
+    // fica centrada na divisa, como nos demais modulos.
+    function niche(data) {
+        const { x1, y0, y1, board, moduleWidth: width } = data.cabinet;
+        const x0 = x1 - width;
+        return { x0, x1, y0, y1, clear: { x0: x0 + board / 2, x1: x1 - board,
+            width: width - 1.5 * board, height: y1 - y0 - 2 * board } };
+    }
+
+    // Posicao (face esquerda) das chapas verticais do armario: em cada vao com gaveta,
+    // a cada par de portas e nos dois lados do nicho da caixa de som.
+    function dividers(data) {
+        const { x0, x1, board, drawerSlots } = data.cabinet;
+        const list = slots(data);
+        const count = list.length;
+        const inner = [];
+        for (let i = 0; i <= drawerSlots; i++) inner.push(i);
+        for (let i = drawerSlots + 2; i < count; i += 2) inner.push(i);
+        return inner.map(i => i === 0 ? x0 : list[i].x0 - board / 2).concat(niche(data).x0 - board / 2, x1 - board);
+    }
+
+    // Laterais nos dois cantos da parede.
+    function sides(data) {
+        const { width, height } = data.wall;
+        return [0, width - data.board].map(x0 => ({
+            x0, x1: x0 + data.board, y0: 0, y1: height, depth: data.sidePanels.depth
+        }));
+    }
+
+    // Chapas verticais intermediarias, com a espessura padrao.
+    function uprights(data) {
+        return data.uprights.map(u => ({ x0: u.x, x1: u.x + data.board, y0: u.y0, y1: u.y1, depth: u.depth }));
+    }
+
+    // Cada peca de marcenaria como uma caixa nominal.
+    function parts(data) {
+        const panels = uprights(data).map(u => Object.assign({ name: "painel vertical" }, u));
+        const shelves = data.shelves.map(s => ({
+            name: "prateleira", x0: s.x0, x1: s.x1, y0: s.y - data.board, y1: s.y, depth: s.depth
+        }));
+        const ends = sides(data).map(side => Object.assign({ name: "lateral" }, side));
+        const leaves = doors(data).map(leaf => Object.assign({ name: "porta lisa" }, leaf))
+            .concat(drawers(data).map(box => Object.assign({ name: "gaveta" }, box)))
+            .concat(openNiches(data).map(box => Object.assign({ name: "nicho do receiver (vão livre)" }, box,
+                { x0: box.clear.x0, x1: box.clear.x1 })))
+            .concat(drawers(data).map(slot => Object.assign({ name: "chapa entre nicho e gaveta (MDF)" }, slot,
+                { y0: split(data) - data.cabinet.board / 2, y1: split(data) + data.cabinet.board / 2 })));
+        const open = niche(data);
+        const speakerNiche = Object.assign({ name: "nicho da caixa de som (vão livre)", depth: data.cabinet.depth },
+            { x0: open.clear.x0, x1: open.clear.x1,
+              y0: open.y0 + data.cabinet.board, y1: open.y1 - data.cabinet.board });
+        return panels.concat(shelves, ends, leaves, speakerNiche);
+    }
+
+    // Linhas iguais viram uma so, com a quantidade.
+    function summary(data) {
+        const rows = new Map();
+        parts(data).forEach(part => {
+            const width = part.x1 - part.x0;
+            const height = part.y1 - part.y0;
+            const key = [part.name, width, height, part.depth].map(v => typeof v === "number" ? v.toFixed(3) : v).join("|");
+            const row = rows.get(key) || { name: part.name, width, height, depth: part.depth, count: 0 };
+            row.count++;
+            rows.set(key, row);
+        });
+        return Array.from(rows.values());
+    }
+
+    // Divisao da largura da parede: lateral, modulos do armario e lateral.
+    function widthChain(data) {
+        const starts = slots(data).map(slot => slot.x0);
+        return [0].concat(starts, niche(data).x0, data.cabinet.x1, data.wall.width);
+    }
+
+    function tvBox(data) {
+        const { centerX, width, bottom, height } = data.tv;
+        return { x0: centerX - width / 2, x1: centerX + width / 2, y0: bottom, y1: bottom + height };
+    }
+
+    return { sides, uprights, slots, doors, split, drawers, openNiches, niche, dividers, parts, summary, widthChain, tvBox };
+})();
+
+if (typeof module !== "undefined") module.exports = LivingLayout;
+
+</script>
+  <script>
+// Geometria do movel da sala, usada pelo tour e pelo prototipo.
+// Coordenadas locais: x ao longo da parede, y altura, z da parede para a frente.
+
+function createLivingMaterials(wood) {
+    const std = color => new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
+    return {
+        wood, inside: std(0x3b2a1d),
+        screen: new THREE.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.15, metalness: 0.2 }),
+        leaf: std(0x3f6b3a), cone: std(0x3a3d42), light: new THREE.MeshBasicMaterial({ color: 0xffd9a0 }),
+        mirror: std(0xcfd8dc), pot: std(0xc9b29a), lampBase: std(0xc9ab85),
+        books: [std(0x8c5a32), std(0xd8cbb0), std(0x4d5a45), std(0x6e4a3a)]
     };
-    part.userData.door = door;
-    interactiveDoors.push(door);
+}
+
+// Devolve o grupo do movel e as pecas que abrem (portas e gavetas).
+function buildLivingUnit(data, paint) {
+    const GAP = 0.004;
+    const OPEN_ANGLE = Math.PI * 0.55;
+    const DECOR_DEPTH = 0.22;
+    const DRAWER_TRAVEL = 0.3;
+    const wood = paint.wood;
+    const std = color => new THREE.MeshStandardMaterial({ color, roughness: 0.7, clippingPlanes: paint.wood.clippingPlanes });
+    const group = new THREE.Group();
+    const movable = [];
+
+    function add(mesh, parent) { (parent || group).add(mesh); return mesh; }
+
+    function box(x0, x1, y0, y1, z0, z1, material, parent) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material);
+        mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        return add(mesh, parent);
+    }
+
+    // Folha lisa com pivo na borda da dobradica.
+    function addDoor(leaf) {
+        const { board } = data.cabinet;
+        const pivot = new THREE.Group();
+        const width = leaf.x1 - leaf.x0 - GAP;
+        const left = leaf.hinge === "left";
+        pivot.position.set(left ? leaf.x0 : leaf.x1, 0, leaf.depth);
+        const x0 = left ? GAP / 2 : -GAP / 2 - width;
+        box(x0, x0 + width, leaf.y0, leaf.y1, -board, 0, wood, pivot);
+        pivot.userData = { name: "porta do armário da sala", property: "rotation", axis: "y",
+            openValue: left ? -OPEN_ANGLE : OPEN_ANGLE };
+        movable.push(add(pivot));
+    }
+
+    // Gaveta com frente e caixa, e a chapa que a separa do nicho.
+    function addDrawer(slot) {
+        const { board } = data.cabinet;
+        const middle = LivingLayout.split(data);
+        box(slot.x0, slot.x1, middle - board / 2, middle + board / 2, 0, slot.depth, wood);
+        const drawer = new THREE.Group();
+        box(slot.x0 + GAP, slot.x1 - GAP, slot.y0 + GAP, slot.y1 - GAP, slot.depth - board, slot.depth, wood, drawer);
+        box(slot.x0 + 0.04, slot.x1 - 0.04, slot.y0 + 0.02, slot.y1 - 0.05, 0.06, slot.depth - board, paint.inside, drawer);
+        drawer.userData = { name: "gaveta da sala", property: "position", axis: "z", openValue: DRAWER_TRAVEL };
+        movable.push(add(drawer));
+    }
+
+    // Receiver apoiado no nicho, centralizado, com visor e botao de volume.
+    function addReceiver(open) {
+        const { width, height, depth } = data.cabinet.receiver;
+        const center = (open.clear.x0 + open.clear.x1) / 2;
+        const front = open.depth - 0.012;
+        box(center - width / 2, center + width / 2, open.y0, open.y0 + height, front - depth, front, paint.screen);
+        box(center - 0.09, center + 0.05, open.y0 + height * 0.55, open.y0 + height * 0.75, front, front + 0.002, paint.cone);
+        const knob = new THREE.Mesh(new THREE.CircleGeometry(height * 0.2, 24), paint.cone);
+        knob.position.set(center + width * 0.33, open.y0 + height * 0.55, front + 0.003);
+        add(knob);
+    }
+
+    // Caixa de som apoiada no fundo do nicho, centralizada.
+    function buildSpeaker() {
+        const open = LivingLayout.niche(data);
+        const { y0, board, depth, niche: { speaker } } = data.cabinet;
+        const center = (open.clear.x0 + open.clear.x1) / 2;
+        const base = y0 + board;
+        const front = depth - 0.03;
+        box(center - speaker.width / 2, center + speaker.width / 2, base, base + speaker.height,
+            front - speaker.depth, front, paint.screen);
+        [[0.22, 0.09], [0.68, 0.05]].forEach(([level, radius]) => {
+            const cone = new THREE.Mesh(new THREE.CircleGeometry(radius * speaker.width / 0.32, 32), paint.cone);
+            cone.position.set(center, base + speaker.height * (1 - level), front + 0.002);
+            add(cone);
+        });
+    }
+
+    function buildCabinet() {
+        const { x0, x1, y0, y1, depth, board } = data.cabinet;
+        box(x0, x1, y0, y0 + board, 0, depth, wood);
+        box(x0, x1, y1 - board, y1, 0, depth, wood);
+        box(x0, x1, y0, y1, 0, 0.012, paint.inside);
+        LivingLayout.dividers(data).forEach(x => box(x, x + board, y0, y1, 0, depth - board, wood));
+        buildSpeaker();
+        LivingLayout.doors(data).forEach(addDoor);
+        LivingLayout.drawers(data).forEach(addDrawer);
+        LivingLayout.openNiches(data).forEach(addReceiver);
+    }
+
+    const decorBuilders = {
+        vase(item) {
+            const mesh = new THREE.Mesh(new THREE.CylinderGeometry(item.radius * 0.7, item.radius, item.height, 24), std(item.color));
+            mesh.position.set(item.x, item.y + item.height / 2, DECOR_DEPTH / 2);
+            add(mesh);
+        },
+        books(item) {
+            for (let i = 0; i < item.count; i++) {
+                const material = paint.books[i % paint.books.length];
+                if (item.lying) {
+                    box(item.x - 0.11, item.x + 0.11, item.y + i * 0.03, item.y + (i + 1) * 0.03, 0.03, 0.19, material);
+                } else {
+                    const x = item.x + i * 0.04;
+                    box(x, x + 0.034, item.y, item.y + 0.2 + (i % 2) * 0.02, 0.04, 0.18, material);
+                }
+            }
+        },
+        plant(item) {
+            box(item.x - 0.07, item.x + 0.07, item.y, item.y + 0.09, 0.05, 0.19, paint.pot);
+            // Folhagem pendente, deterministica.
+            for (let i = 0; i < 60; i++) {
+                const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), paint.leaf);
+                const drop = (i % 12) * 0.033;
+                leaf.position.set(item.x + ((i * 37) % 23 - 11) * 0.009, item.y + 0.11 - drop, DECOR_DEPTH + ((i * 17) % 7) * 0.008);
+                add(leaf);
+            }
+        },
+        lamp(item) {
+            const base = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 18), paint.lampBase);
+            base.position.set(item.x, item.y + 0.11, DECOR_DEPTH / 2 + 0.05);
+            add(base);
+            const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, item.height - 0.3, 28), paint.light);
+            shade.position.set(item.x, item.y + 0.3 + (item.height - 0.3) / 2 - 0.05, DECOR_DEPTH / 2 + 0.05);
+            add(shade);
+        },
+        // Folhagem em pe, para vasos apoiados.
+        bush(item) {
+            for (let i = 0; i < 40; i++) {
+                const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), paint.leaf);
+                leaf.position.set(item.x + ((i * 37) % 21 - 10) * 0.009, item.y + (i % 8) * 0.022,
+                    DECOR_DEPTH / 2 + ((i * 17) % 9 - 4) * 0.01);
+                add(leaf);
+            }
+        },
+        frame(item) {
+            box(item.x - item.width / 2, item.x + item.width / 2, item.y, item.y + item.height, 0, 0.03, wood);
+            box(item.x - item.width / 2 + 0.02, item.x + item.width / 2 - 0.02,
+                item.y + 0.02, item.y + item.height - 0.02, 0.03, 0.035, paint.mirror);
+        }
+    };
+
+    LivingLayout.uprights(data).concat(LivingLayout.sides(data))
+        .forEach(p => box(p.x0, p.x1, p.y0, p.y1, 0, p.depth, wood));
+    data.shelves.forEach(shelf => {
+        const under = shelf.y - data.board;
+        box(shelf.x0, shelf.x1, under, shelf.y, 0, shelf.depth, wood);
+        if (shelf.led) box(shelf.x0, shelf.x1, under - 0.008, under, 0.03, 0.06, paint.light);
+    });
+    buildCabinet();
+    const tv = LivingLayout.tvBox(data);
+    box(tv.x0, tv.x1, tv.y0, tv.y1, 0, data.tv.depth, paint.screen);
+    data.decor.forEach(item => decorBuilders[item.type](item));
+
+    return { group, movable };
+}
+
+</script>
+  <script>
+// Movel da sala no tour: posiciona na parede leste e torna portas e gavetas clicaveis.
+
+function buildLiving() {
+    const materials = createLivingMaterials(createKitchenMaterials().wood);
+    Object.values(materials).flat().forEach(material => { material.clippingPlanes = [cutPlane]; });
+
+    const unit = buildLivingUnit(LIVING_DATA, materials);
+    // Encostado na parede leste, de frente para oeste; o x local corre de norte para sul.
+    unit.group.rotation.y = -Math.PI / 2;
+    unit.group.position.set(LIVING_DATA.placement.x, 0, LIVING_DATA.placement.z);
+
+    fixturesGroup.add(unit.group);
+    unit.movable.forEach(addJoineryDoor);
 }
 
 </script>
@@ -4764,6 +5177,7 @@ function init() {
         buildShafts();
         buildFixtures();
         buildKitchen();
+        buildLiving();
         buildFloorPlanOverlay();
         buildRoomLabels();
 

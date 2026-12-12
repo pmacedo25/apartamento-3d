@@ -27,7 +27,10 @@ const KITCHEN_DATA = {
         // Modulo junto a parede: nicho do micro-ondas em cima, gavetas embaixo.
         // 64 cm de modulo deixam 60 cm livres no nicho.
         microwaveModule: { width: 0.64, nicheHeight: 0.42, drawers: 2 },
-        microwave: { width: 0.58, height: 0.34, depth: 0.36 }
+        microwave: { width: 0.58, height: 0.34, depth: 0.36 },
+        // Banquetas guardadas no recuo, do lado da sala.
+        stools: { count: 4, seat: { width: 0.38, depth: 0.34, height: 0.63, thickness: 0.06 },
+            leg: 0.03, footrest: 0.22 }
     },
 
     // Trecho da bancada, na ordem em que aparece.

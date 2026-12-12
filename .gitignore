@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 *.png
 pdf_pages/
+# Prototipos de arquivo unico, gerados por tools/bundle_single_file.py
+prototipos/**/*-arquivo-unico.html
+prototipos/prototipo-apartamento.html

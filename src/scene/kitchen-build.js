@@ -197,6 +197,17 @@ function buildIslandUnit(data, mat) {
     box(0, length, island.toeKick, underside, -data.board, 0, mat.wood);
     columns.forEach(column => column.zones.forEach(zone => builders[zone.type](column, zone)));
 
+    const { seat, leg, footrest } = island.stools;
+    const under = seat.height - seat.thickness;
+    KitchenLayout.stools(data).forEach(({ x0, x1, z0, z1 }) => {
+        box(x0, x1, under, seat.height, z0, z1, mat.black);
+        [x0 + 0.02, x1 - 0.02 - leg].forEach(x => {
+            [z0 + 0.02, z1 - 0.02 - leg].forEach(z => box(x, x + leg, 0, under, z, z + leg, mat.black));
+            box(x, x + leg, footrest, footrest + leg, z0 + 0.02, z1 - 0.02, mat.black);
+        });
+        [z0 + 0.02, z1 - 0.02 - leg].forEach(z => box(x0 + 0.02, x1 - 0.02, footrest, footrest + leg, z, z + leg, mat.black));
+    });
+
     const oven = KitchenLayout.islandMicrowave(data);
     const front = oven.z1;
     box(oven.x0, oven.x1, oven.y0, oven.y1, oven.z0, front - 0.012, mat.steelDark);

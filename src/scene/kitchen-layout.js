@@ -104,7 +104,20 @@ const KitchenLayout = (function () {
         return { x0, x1: x0 + width, y0, y1: y0 + height, z0: niche.depth - depth, z1: niche.depth };
     }
 
-    return { columns, leftover, doorLeaves, parts, summary, islandColumns, islandMicrowave };
+    // Banquetas em coordenadas da bancada (z negativo = lado da sala): cada lugar tem a
+    // mesma largura e a banqueta encosta no painel de tras dos armarios.
+    function stools(data) {
+        const { island, board } = data;
+        const { count, seat } = island.stools;
+        const spacing = (island.length - island.thickness) / count;
+        return Array.from({ length: count }, (_, i) => {
+            const center = spacing * (i + 0.5);
+            return { x0: center - seat.width / 2, x1: center + seat.width / 2,
+                z0: -board - seat.depth, z1: -board, spacing };
+        });
+    }
+
+    return { columns, leftover, doorLeaves, parts, summary, islandColumns, islandMicrowave, stools };
 })();
 
 if (typeof module !== "undefined") module.exports = KitchenLayout;

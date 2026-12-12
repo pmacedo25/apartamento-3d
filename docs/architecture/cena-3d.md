@@ -19,10 +19,15 @@
 | Pilares e shafts | `src/scene/structure.js` | `buildPillars`, `buildShafts` |
 | Bancadas, louças, boxes | `src/scene/fixtures.js` | `buildFixtures`, `buildFaucet` |
 | Móveis planejados da cozinha: medidas e módulos | `data/kitchen.js` | `KITCHEN_DATA` |
-| Bancada da passagem para a sala | `data/kitchen.js` | `KITCHEN_DATA.island`, `buildIslandUnit` |
+| Bancada da passagem para a sala e banquetas | `data/kitchen.js` | `KITCHEN_DATA.island`, `buildIslandUnit` |
 | Regras da marcenaria (colunas, portas, adega, medidas) | `src/scene/kitchen-layout.js` | `KitchenLayout` |
 | Geometria e materiais da marcenaria | `src/scene/kitchen-build.js` | `buildKitchenUnit`, `createKitchenMaterials` |
-| Cozinha no tour e portas clicáveis | `src/scene/kitchen.js` | `buildKitchen` |
+| Cozinha no tour | `src/scene/kitchen.js` | `buildKitchen` |
+| Portas e gavetas clicáveis da marcenaria | `src/scene/joinery.js` | `addJoineryDoor` |
+| Móvel da TV na sala: medidas | `data/living.js` | `LIVING_DATA` |
+| Regras do móvel da sala (módulos, nichos, cotas) | `src/scene/living-layout.js` | `LivingLayout` |
+| Geometria do móvel da sala | `src/scene/living-build.js` | `buildLivingUnit` |
+| Móvel da sala no tour | `src/scene/living.js` | `buildLiving` |
 | Planta no piso e rótulos | `src/scene/annotations.js` | `buildFloorPlanOverlay`, `buildRoomLabels` |
 | Renderer WebGL | `src/core/renderer.js` | `createSafeRenderer` |
 
@@ -39,3 +44,9 @@
 ## Protótipo da cozinha
 
 `prototipos/cozinha/index.html` mostra a parede sozinha, com cotas por peça. Usa os mesmos dados e módulos do tour.
+
+## Protótipo da sala
+
+`prototipos/sala/`: móvel da TV na parede leste da sala. Usa os mesmos dados e a mesma geometria do tour; `cena.js` cuida só do cenário, das vistas e das cotas.
+
+`prototipos/index.html` (`ambientes.js`, `navegacao.js`) reúne os protótipos com um botão por cômodo. O arquivo único é `prototipos/prototipo-apartamento.html`.

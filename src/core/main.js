@@ -73,6 +73,7 @@ function init() {
         buildShafts();
         buildFixtures();
         buildKitchen();
+        buildLiving();
         buildFloorPlanOverlay();
         buildRoomLabels();
 
