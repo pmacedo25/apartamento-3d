@@ -24,9 +24,9 @@ const KITCHEN_DATA = {
         placement: { x: 5.22, z: 2.09 },
         length: 2.60, width: 0.70, overhang: 0.30,
         height: 0.90, thickness: 0.04, toeKick: 0.10, doorModules: 2,
-        // Modulo junto a parede: nicho do micro-ondas em cima, portas embaixo.
+        // Modulo junto a parede: nicho do micro-ondas em cima, gavetas embaixo.
         // 64 cm de modulo deixam 60 cm livres no nicho.
-        microwaveModule: { width: 0.64, nicheHeight: 0.42 },
+        microwaveModule: { width: 0.64, nicheHeight: 0.42, drawers: 2 },
         microwave: { width: 0.58, height: 0.34, depth: 0.36 }
     },
 

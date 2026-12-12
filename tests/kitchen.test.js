@@ -74,7 +74,7 @@ test("a bancada da passagem tem 260 x 70 cm, recuo de 30 cm e armarios de duas p
     const { island } = data;
     assert.deepStrictEqual([island.length, island.width, island.overhang], [2.6, 0.7, 0.3]);
     const columns = layout.islandColumns(island);
-    for (const column of columns) {
+    for (const column of columns.slice(0, island.doorModules)) {
         const [zone] = column.zones;
         assert.strictEqual(layout.doorLeaves(column, zone).length, 2);
         assert.ok(zone.width / zone.leaves <= 0.6);
@@ -131,4 +131,13 @@ test("o micro-ondas fica num nicho de 60 cm livres no armario do canto da parede
     assert.ok(oven.x0 >= column.x0 + board && oven.x1 <= column.x1 - board);
     assert.ok(oven.y0 >= niche.y0 + board - 1e-9 && oven.y1 <= niche.y1 - board);
     assert.ok(oven.z0 >= board - 1e-9 && oven.z1 <= niche.depth + 1e-9);
+});
+
+test("embaixo do micro-ondas ha duas gavetas ate o nicho", () => {
+    const zones = layout.islandColumns(data.island).at(-1).zones;
+    const [drawers, niche] = ["drawers", "niche"].map(type => zones.find(z => z.type === type));
+    assert.strictEqual(drawers.count, 2);
+    assert.strictEqual(drawers.y0, data.island.toeKick);
+    assert.strictEqual(drawers.y1, niche.y0);
+    assert.ok(!zones.some(z => z.type === "doors"));
 });

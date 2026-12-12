@@ -116,7 +116,9 @@
             const key = cm(leaf.x1 - leaf.x0) + "x" + cm(leaf.y1 - leaf.y0);
             sizes.set(key, Object.assign(sizes.get(key) || { count: 0 }, leaf, { count: (sizes.get(key)?.count || 0) + 1 }));
         });
-        const niche = columns[columns.length - 1].zones.find(zone => zone.type === "niche");
+        const corner = columns[columns.length - 1].zones;
+        const niche = corner.find(zone => zone.type === "niche");
+        const drawers = corner.find(zone => zone.type === "drawers");
         const inner = bench.length - bench.thickness;
         const row = (name, count, width, height, depth, note) =>
             `<tr><td>bancada da passagem</td><td>${name}</td><td>${count}</td><td>${cm(width)}</td><td>${cm(height)}</td>` +
@@ -127,6 +129,7 @@
             row("rodapé em quartzo branco", 1, inner, toeKick, bench.width - bench.overhang - 0.07) +
             Array.from(sizes.values(), door =>
                 row("porta", door.count, door.x1 - door.x0, door.y1 - door.y0, door.depth)).join("") +
+            row("gaveta", drawers.count, drawers.width, (drawers.y1 - drawers.y0) / drawers.count, drawers.depth) +
             row("nicho do micro-ondas", 1, niche.width, niche.y1 - niche.y0, niche.depth,
                 "vão livre " + cm(niche.width - 2 * data.board) + " × " + cm(niche.y1 - niche.y0 - 2 * data.board));
     }

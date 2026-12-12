@@ -1934,9 +1934,9 @@ const KITCHEN_DATA = {
         placement: { x: 5.22, z: 2.09 },
         length: 2.60, width: 0.70, overhang: 0.30,
         height: 0.90, thickness: 0.04, toeKick: 0.10, doorModules: 2,
-        // Modulo junto a parede: nicho do micro-ondas em cima, portas embaixo.
+        // Modulo junto a parede: nicho do micro-ondas em cima, gavetas embaixo.
         // 64 cm de modulo deixam 60 cm livres no nicho.
-        microwaveModule: { width: 0.64, nicheHeight: 0.42 },
+        microwaveModule: { width: 0.64, nicheHeight: 0.42, drawers: 2 },
         microwave: { width: 0.58, height: 0.34, depth: 0.36 }
     },
 
@@ -2943,7 +2943,7 @@ const KitchenLayout = (function () {
     }
 
     // Armarios da bancada da passagem, da lateral de pedra ate a parede: modulos iguais
-    // de duas portas e, no canto, o nicho do micro-ondas com portas embaixo.
+    // de duas portas e, no canto, o nicho do micro-ondas com gavetas embaixo.
     function islandColumns(island) {
         const { microwaveModule: oven, doorModules } = island;
         const width = (island.length - island.thickness - oven.width) / doorModules;
@@ -2955,7 +2955,7 @@ const KitchenLayout = (function () {
             column("island_" + i, i * width, width, [doors(width, top)]));
         const sill = top - oven.nicheHeight;
         list.push(column("island_microwave", doorModules * width, oven.width, [
-            doors(oven.width, sill),
+            { type: "drawers", dx: 0, width: oven.width, y0: island.toeKick, y1: sill, depth, count: oven.drawers },
             { type: "niche", dx: 0, width: oven.width, y0: sill, y1: top, depth }
         ]));
         return list;
