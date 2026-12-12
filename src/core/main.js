@@ -72,6 +72,7 @@ function init() {
         buildPillars();
         buildShafts();
         buildFixtures();
+        buildKitchen();
         buildFloorPlanOverlay();
         buildRoomLabels();
 
@@ -114,6 +115,12 @@ function animate() {
                         p.group.position.x = p.currentX;
                     }
                 });
+            }
+        } else if (d.type === 'joinery') {
+            if (Math.abs(d.currentAngle - d.targetAngle) > 0.001) {
+                d.currentAngle = THREE.MathUtils.lerp(d.currentAngle, d.targetAngle, dt * 7.5);
+                const { property, axis, openValue } = d.pivot.userData;
+                d.pivot[property][axis] = d.currentAngle * openValue;
             }
         } else if (d.pivot) {
             if (Math.abs(d.currentAngle - d.targetAngle) > 0.001) {

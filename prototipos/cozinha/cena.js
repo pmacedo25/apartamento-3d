@@ -1,0 +1,204 @@
+// Desenho 3D do prototipo (Three.js r128) e cotas sobrepostas em SVG.
+(function () {
+    const data = KITCHEN_DATA;
+    const W = data.wall.width;
+    const H = data.wall.height;
+
+    const state = { view: "front", open: false, dims: true, detail: false };
+
+    const canvas = document.getElementById("cena");
+    const overlay = document.getElementById("cotas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x8d857c);
+
+    const frontCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
+    const orbitCamera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+    orbitCamera.position.set(W * 0.85, 2.3, 7.4);
+    const controls = new THREE.OrbitControls(orbitCamera, canvas);
+    controls.target.set(W / 2, 1.2, 0.2);
+    controls.update();
+
+    scene.add(new THREE.HemisphereLight(0xfff6ec, 0x8f8277, 0.98));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.28);
+    sun.position.set(2, 4, 5);
+    scene.add(sun);
+
+    const std = color => new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
+    const mat = createKitchenMaterials();
+    const room = { wall: std(0x9b938a), floor: std(0x8a8279) };
+
+    let kitchen = null;
+    let doors = [];
+
+    function box(x0, x1, y0, y1, z0, z1, material) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material);
+        mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        kitchen.add(mesh);
+    }
+
+    function build() {
+        const unit = buildKitchenUnit(data, mat);
+        kitchen = unit.group;
+        doors = unit.movable;
+        scene.add(kitchen);
+        box(-1.2, W + 1.2, -0.05, 0, 0, 3.0, room.floor);
+        box(-1.2, W + 1.2, 0, data.ceilingHeight, -0.1, 0, room.wall);
+        applyDoors();
+    }
+
+    function applyDoors() {
+        doors.forEach(part => {
+            const { property, axis, openValue } = part.userData;
+            part[property][axis] = state.open ? openValue : 0;
+        });
+    }
+
+    // --- Cotas e sentido de abertura (vista frontal) ---
+    function toScreen(x, y, z) {
+        const p = new THREE.Vector3(x, y, z || 0.72).project(frontCamera);
+        return [(p.x + 1) / 2 * canvas.clientWidth, (1 - p.y) / 2 * canvas.clientHeight];
+    }
+
+    function line(a, b, cls) {
+        return `<line class="${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+    }
+
+    function text(p, value, dy) {
+        return `<text x="${p[0]}" y="${p[1] + (dy || 0)}">${value}</text>`;
+    }
+
+    const meters = value => value.toFixed(2).replace(".", ",") + " m";
+
+    const cm = value => (Math.round(value * 1000) / 10).toString().replace(".", ",");
+
+    // Corrente de cotas vertical passando pelas alturas informadas.
+    function heightChain(x, levels) {
+        let svg = line(toScreen(x, levels[0]), toScreen(x, levels[levels.length - 1]), "cota");
+        levels.forEach(y => { svg += line(toScreen(x - 0.04, y), toScreen(x + 0.04, y), "cota"); });
+        for (let i = 1; i < levels.length; i++) {
+            const mid = toScreen(x, (levels[i - 1] + levels[i]) / 2);
+            svg += `<text class="peca" x="${mid[0]}" y="${mid[1] + 4}">${cm(levels[i] - levels[i - 1])}</text>`;
+        }
+        return svg;
+    }
+
+    function pieceLabels() {
+        let svg = "";
+        KitchenLayout.parts(data).forEach(part => {
+            if (part.label === false) return;
+            const a = toScreen(part.x0, part.y1);
+            const b = toScreen(part.x1, part.y0);
+            const size = part.clear || part;
+            const x = (a[0] + b[0]) / 2;
+            const y = (a[1] + b[1]) / 2;
+            const value = cm(size.width) + " × " + cm(size.height);
+            // Peca estreita ganha o texto em pe.
+            const turn = b[0] - a[0] < value.length * 5.5 ? ` transform="rotate(-90 ${x} ${y})"` : "";
+            svg += `<text class="peca" x="${x}" y="${y + 4}"${turn}>${value}</text>`;
+        });
+        return svg;
+    }
+
+    function fillTable() {
+        const rows = KitchenLayout.summary(data).map(part => {
+            let clear = part.clear ? cm(part.clear.width) + " × " + cm(part.clear.height) : "";
+            if (part.diameter) clear = "diâmetro " + cm(part.diameter);
+            return `<tr><td>${part.module}</td><td>${part.name}</td><td>${part.count}</td><td>${cm(part.width)}</td>` +
+                `<td>${cm(part.height)}</td><td>${part.depth ? cm(part.depth) : ""}</td><td>${clear}</td></tr>`;
+        });
+        const counter = data.counter;
+        const length = KitchenLayout.columns(data).slice(0, data.run.length).reduce((sum, c) => sum + c.width, 0);
+        document.getElementById("linhas").innerHTML = rows.join("") +
+            `<tr><td>bancada</td><td>tampo em quartzo branco</td><td>1</td><td>${cm(length)}</td><td>${cm(counter.thickness)}</td><td>${cm(counter.depth + 0.02)}</td><td>topo a ${cm(counter.height)} do piso</td></tr>` +
+            `<tr><td>bancada</td><td>rodapé em quartzo branco</td><td>1</td><td>${cm(length)}</td><td>${cm(data.toeKick)}</td><td>${cm(counter.depth - 0.07)}</td><td></td></tr>`;
+    }
+
+    function drawDimensions() {
+        if (!state.dims || state.view !== "front") { overlay.innerHTML = ""; return; }
+        let svg = line(toScreen(0, H + 0.16), toScreen(W, H + 0.16), "cota") + text(toScreen(W / 2, H + 0.16), meters(W) + " (parede)", -7);
+        if (state.detail) {
+            const counter = data.counter;
+            svg += heightChain(-0.16, [0, data.toeKick, counter.height - counter.thickness, counter.height, 1.45, 1.70, H]);
+            const above = data.fridge.zones.filter(z => z.type !== "fridge").map(z => z.y1);
+            svg += heightChain(W + 0.16, [0, data.fridge.zones[0].y1].concat(above));
+            svg += pieceLabels();
+        } else {
+            svg += line(toScreen(-0.12, 0), toScreen(-0.12, H), "cota") + text(toScreen(-0.12, H / 2), meters(H), -7);
+        }
+        KitchenLayout.columns(data).forEach(column => {
+            svg += line(toScreen(column.x0, -0.1), toScreen(column.x1, -0.1), "cota");
+            svg += line(toScreen(column.x0, -0.06), toScreen(column.x0, -0.14), "cota");
+            svg += line(toScreen(column.x1, -0.06), toScreen(column.x1, -0.14), "cota");
+            const mid = toScreen((column.x0 + column.x1) / 2, -0.1);
+            svg += text(mid, meters(column.width), 18) + (state.detail ? "" : text(mid, column.label, 34));
+            column.zones.filter(z => z.type === "doors").forEach(zone => {
+                KitchenLayout.doorLeaves(column, zone).forEach(leaf => {
+                    if (state.open || state.detail) return;
+                    if (leaf.hinge === "top") {
+                        const top = toScreen((leaf.x0 + leaf.x1) / 2, leaf.y1);
+                        svg += line(toScreen(leaf.x0, leaf.y0), top, "giro") + line(toScreen(leaf.x1, leaf.y0), top, "giro");
+                        return;
+                    }
+                    const hingeX = leaf.hinge === "left" ? leaf.x0 : leaf.x1;
+                    const freeX = leaf.hinge === "left" ? leaf.x1 : leaf.x0;
+                    const tip = toScreen(hingeX, (leaf.y0 + leaf.y1) / 2);
+                    svg += line(toScreen(freeX, leaf.y1), tip, "giro") + line(toScreen(freeX, leaf.y0), tip, "giro");
+                });
+            });
+        });
+        overlay.innerHTML = svg;
+    }
+
+    function resize() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        renderer.setSize(w, h, false);
+        orbitCamera.aspect = w / h;
+        orbitCamera.updateProjectionMatrix();
+        // Enquadra a parede inteira com folga para as cotas.
+        const halfW = Math.max((W + 0.7) / 2, (H + 0.85) / 2 * w / h);
+        const halfH = halfW * h / w;
+        frontCamera.left = -halfW;
+        frontCamera.right = halfW;
+        frontCamera.top = halfH;
+        frontCamera.bottom = -halfH;
+        frontCamera.position.set(W / 2, H / 2 - 0.05, 10);
+        frontCamera.updateProjectionMatrix();
+        frontCamera.updateMatrixWorld();
+    }
+
+    function frame() {
+        controls.enabled = state.view === "orbit";
+        renderer.render(scene, state.view === "orbit" ? orbitCamera : frontCamera);
+        requestAnimationFrame(frame);
+    }
+
+    function refresh() {
+        resize();
+        drawDimensions();
+        document.querySelectorAll("[data-view]").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+        document.getElementById("btn-doors").classList.toggle("active", state.open);
+        document.getElementById("btn-dims").classList.toggle("active", state.dims);
+        document.getElementById("btn-detail").classList.toggle("active", state.detail);
+    }
+
+    document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.view = b.dataset.view; refresh(); }));
+    document.getElementById("btn-doors").addEventListener("click", () => { state.open = !state.open; applyDoors(); refresh(); });
+    document.getElementById("btn-dims").addEventListener("click", () => { state.dims = !state.dims; refresh(); });
+    document.getElementById("btn-detail").addEventListener("click", () => {
+        state.detail = !state.detail;
+        // As cotas de cada peca so existem na vista frontal, com tudo fechado.
+        if (state.detail) Object.assign(state, { view: "front", dims: true, open: false });
+        document.getElementById("medidas").hidden = !state.detail;
+        applyDoors();
+        refresh();
+    });
+    window.addEventListener("resize", refresh);
+
+    build();
+    fillTable();
+    refresh();
+    frame();
+})();

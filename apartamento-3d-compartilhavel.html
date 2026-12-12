@@ -1728,7 +1728,7 @@ window.APARTMENT_GEOMETRY = {
 window.APARTMENT_GEOMETRY.rooms = [
     { id: "sala", short: "Sala", name: "Living & Estar / Jantar", area: 23.1, box: [5.12, 2.09, 10.52, 6.7], floor: "wood", spawn: [7.6, 1.6, 4.4, 1.57] },
     { id: "terraco", short: "Terraço", name: "Terraço Gourmet", area: 15.0, box: [0.63, 2.7, 5.12, 6.67], extraBoxes: [[0.63, 2.07, 3.85, 2.7]], floor: "tile_gray", spawn: [2.8, 1.6, 4.5, 0.0] },
-    { id: "cozinha", short: "Cozinha", name: "Cozinha", area: 10.0, box: [3.85, 0.07, 9.16, 2.09], extraBoxes: [[3.85, 2.09, 5.12, 2.7]], floor: "tile_gray", spawn: [6.4, 1.6, 1.3, 1.57] },
+    { id: "cozinha", short: "Cozinha", name: "Cozinha", area: 10.0, box: [3.85, 0.07, 9.16, 2.09], extraBoxes: [[3.85, 2.09, 5.12, 2.7]], floor: "tile_gray", spawn: [6.4, 1.6, 1.95, 0.0] },
     { id: "servico", short: "Serviço", name: "Área de Serviço", area: 4.4, box: [0.63, 0.07, 3.85, 2.07], floor: "tile_gray", spawn: [2.2, 1.6, 1.3, -1.57] },
     { id: "hall", short: "Hall", name: "Hall Social Privativo", area: 3.7, box: [10.52, 0.93, 12.34, 3.28], floor: "wood", spawn: [11.4, 1.6, 2.3, 1.57] },
     { id: "lavabo", short: "Lavabo", name: "Lavabo Social", area: 1.8, box: [9.16, 0.07, 10.52, 2.09], floor: "tile_gray", spawn: [9.65, 1.6, 1.6, 0.0] },
@@ -1889,7 +1889,6 @@ window.APARTMENT_GEOMETRY.shafts = [
 // Vaso: rotY indica para onde olha (0 = sul, 1.5708 = leste, -1.5708 = oeste).
 // Box: shower_pos e o centro do braco do chuveiro; shower_rot gira o braco (0 = para sul).
 window.APARTMENT_GEOMETRY.fixtures = [
-    { id: "fix_kitchen_counter", type: "counter_sink", room: "Cozinha", x: 4.87, z: 0.19, w: 2.45, d: 0.6, h: 0.9, material: "granite_black", sink_x: 6.1 },
     { id: "fix_service_tub", type: "laundry_tub", room: "Área de Serviço", x: 2.86, z: 0.5, w: 0.56, d: 0.42, h: 0.85, material: "ceramic_white", sink_x: 3.14 },
     { id: "fix_gourmet_counter", type: "gourmet_counter", room: "Terraço Gourmet", x: 1.05, z: 2.17, w: 0.63, d: 0.62, h: 0.9, material: "granite_black", sink_x: 1.36 },
     { id: "fix_gourmet_bbq", type: "barbecue", room: "Terraço Gourmet", x: 1.68, z: 2.17, w: 0.8, d: 0.62, h: 1.1, material: "masonry_dark" },
@@ -1906,6 +1905,68 @@ window.APARTMENT_GEOMETRY.fixtures = [
     { id: "fix_bath2_toilet", type: "toilet", room: "Banho 2", x: 6.42, z: 9.43, w: 0.62, d: 0.4, h: 0.8, material: "ceramic_white", rotY: 1.5708 },
     { id: "fix_bath2_glass", type: "shower_box", room: "Banho 2", x: 6.79, z: 9.97, w: 0.97, d: 0.02, h: 2.1, material: "glass_screen", shower_pos: [6.98, 2.2, 10.42], shower_rot: 1.5708 }
 ];
+
+</script>
+  <script>
+// Marcenaria da parede da cozinha. Medidas em metros.
+// x: da esquerda para a direita (olhando a parede); y: do piso para cima.
+// Portas: hinge "left" ou "right" abre para o lado; "top" e basculante.
+// Cada coluna empilha zonas; "dx" e "width" posicionam uma zona dentro da coluna.
+const KITCHEN_DATA = {
+    // Canto na planta: x = face da parede do servico, z = face da parede norte.
+    placement: { x: 3.96, z: 0.19 },
+    wall: { width: 5.09, height: 2.60 },
+    ceilingHeight: 2.70,
+    toeKick: 0.10,
+    board: 0.018,   // espessura das chapas das caixas
+    back: 0.012,    // espessura do fundo
+    counter: { height: 0.90, thickness: 0.04, depth: 0.60 },
+    upper: { depth: 0.35 },
+
+    // Trecho da bancada, na ordem em que aparece.
+    run: [
+        { id: "cooktop", label: "fogão + forno", width: 0.86, zones: [
+            { type: "panel", dx: 0.00, width: 0.13, y0: 0.10, y1: 0.86, depth: 0.60 },
+            { type: "oven", dx: 0.13, width: 0.60, y0: 0.20, y1: 0.80, depth: 0.60 },
+            { type: "panel", dx: 0.73, width: 0.13, y0: 0.10, y1: 0.86, depth: 0.60 },
+            { type: "cooktop", dx: 0.055, width: 0.75 },
+            { type: "hood", dx: 0.00, width: 0.86, y0: 1.56, y1: 2.60 }
+        ] },
+        { id: "dishwasher", label: "gavetas + lava-louças", width: 0.90, zones: [
+            { type: "drawers", dx: 0.00, width: 0.45, y0: 0.10, y1: 0.86, depth: 0.60, count: 4 },
+            { type: "dishwasher", dx: 0.45, width: 0.45, y0: 0.10, y1: 0.86, depth: 0.60 },
+            { type: "niche", dx: 0.00, width: 0.90, y0: 1.45, y1: 1.70, depth: 0.35 },
+            { type: "doors", dx: 0.00, width: 0.90, y0: 1.70, y1: 2.60, depth: 0.35, leaves: 2 }
+        ] },
+        { id: "sink", label: "pia", width: 0.90, zones: [
+            { type: "doors", dx: 0.00, width: 0.90, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
+            { type: "sink", dx: 0.17, width: 0.56 },
+            { type: "niche", dx: 0.00, width: 0.90, y0: 1.45, y1: 1.70, depth: 0.35 },
+            { type: "doors", dx: 0.00, width: 0.90, y0: 1.70, y1: 2.60, depth: 0.35, leaves: 2 }
+        ] },
+        { id: "base", label: "portas", width: 0.90, zones: [
+            { type: "doors", dx: 0.00, width: 0.90, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
+            { type: "niche", dx: 0.00, width: 0.90, y0: 1.45, y1: 1.70, depth: 0.35 },
+            { type: "doors", dx: 0.00, width: 0.90, y0: 1.70, y1: 2.60, depth: 0.35, leaves: 2 }
+        ] },
+        // 64 cm de modulo deixam 60 cm livres para o micro-ondas. Embaixo, gavetas.
+        { id: "microwave", label: "micro-ondas", width: 0.64, zones: [
+            { type: "drawers", dx: 0.00, width: 0.64, y0: 0.10, y1: 0.86, depth: 0.60, count: 4 },
+            { type: "microwave", dx: 0.00, width: 0.64, y0: 1.45, y1: 1.95, depth: 0.40 },
+            { type: "doors", dx: 0.00, width: 0.64, y0: 1.95, y1: 2.60, depth: 0.40, leaves: 1, hinge: "top" }
+        ] }
+    ],
+
+    fridge: { id: "fridge", label: "geladeira", width: 0.89, zones: [
+        { type: "fridge", dx: 0.02, width: 0.85, y0: 0.00, y1: 1.95, depth: 0.70 },
+        { type: "wine", dx: 0.00, width: 0.89, y0: 1.95, y1: 2.25, depth: 0.35, cols: 6, rows: 2,
+            board: 0.012, bottleRadius: 0.038 },
+        { type: "plants", dx: 0.00, width: 0.89, y0: 2.25, y1: 2.60, depth: 0.35, pots: 2,
+            books: [0.23, 0.21, 0.24, 0.22, 0.20] }
+    ] }
+};
+
+if (typeof module !== "undefined") module.exports = KITCHEN_DATA;
 
 </script>
   <script>
@@ -2584,24 +2645,7 @@ function buildFixtures() {
         const grp = new THREE.Group();
         grp.position.set(f.x, 0, f.z);
 
-        if (f.type === 'counter_sink') {
-            // Kitchen Countertop
-            const topGeo = new THREE.BoxGeometry(f.w, f.h, f.d);
-            const topMesh = new THREE.Mesh(topGeo, graniteBlackMat);
-            topMesh.position.set(f.w / 2, f.h / 2, f.d / 2);
-            grp.add(topMesh);
-
-            // Stainless Steel Sink
-            const sinkX = f.sink_x ? f.sink_x - f.x : f.w / 2;
-            const sinkGeo = new THREE.BoxGeometry(0.60, 0.02, 0.40);
-            const sinkMesh = new THREE.Mesh(sinkGeo, steelSinkMat);
-            sinkMesh.position.set(sinkX, f.h + 0.005, f.d / 2);
-            grp.add(sinkMesh);
-
-            // Chrome Faucet
-            buildFaucet(grp, sinkX, f.h + 0.01, f.d / 2 - 0.14);
-
-        } else if (f.type === 'laundry_tub') {
+        if (f.type === 'laundry_tub') {
             // Service laundry sink
             const tubGeo = new THREE.BoxGeometry(f.w, f.h, f.d);
             const tubMesh = new THREE.Mesh(tubGeo, ceramicWhiteMat);
@@ -2804,6 +2848,395 @@ function buildFaucet(parentGroup, x, y, z, orient = 'front') {
     fGrp.add(spoutMesh);
 
     parentGroup.add(fGrp);
+}
+
+</script>
+  <script>
+// Regras de montagem, sem renderizacao: posicao das colunas e folhas de porta.
+const KitchenLayout = (function () {
+    function columns(data) {
+        let x = 0;
+        return data.run.concat([data.fridge]).map(column => {
+            const placed = Object.assign({}, column, { x0: x, x1: x + column.width });
+            x += column.width;
+            return placed;
+        });
+    }
+
+    // Sobra (positiva) ou falta (negativa) de parede.
+    function leftover(data) {
+        const used = data.run.concat([data.fridge]).reduce((sum, c) => sum + c.width, 0);
+        return Math.round((data.wall.width - used) * 1000) / 1000;
+    }
+
+    // Em par, as dobradicas ficam nas bordas externas; folha unica usa zone.hinge.
+    function doorLeaves(column, zone) {
+        const width = zone.width / zone.leaves;
+        return Array.from({ length: zone.leaves }, (_, i) => ({
+            x0: column.x0 + zone.dx + i * width,
+            x1: column.x0 + zone.dx + (i + 1) * width,
+            y0: zone.y0,
+            y1: zone.y1,
+            depth: zone.depth,
+            hinge: zone.leaves === 2 ? (i === 0 ? "left" : "right") : zone.hinge
+        }));
+    }
+
+    // Trelica em X: um losango inteiro por garrafa. Coordenadas relativas a zona.
+    function wineLattice(zone) {
+        const { cols, rows } = zone;
+        const px = zone.width / cols;
+        const py = (zone.y1 - zone.y0) / rows;
+        const boards = [];
+        const add = (u0, u1, v) => boards.push({ x0: u0 * px, y0: v(u0) * py, x1: u1 * px, y1: v(u1) * py });
+        for (let k = 1; k < cols + rows; k++) add(Math.max(0, k - rows), Math.min(cols, k), u => k - u);
+        for (let k = 1 - rows; k < cols; k++) add(Math.max(0, k), Math.min(cols, k + rows), u => u - k);
+
+        const slots = [];
+        for (let i = 0; i < cols; i++) for (let j = 1; j < rows; j++) slots.push({ x: (i + 0.5) * px, y: j * py });
+        for (let i = 1; i < cols; i++) for (let j = 0; j < rows; j++) slots.push({ x: i * px, y: (j + 0.5) * py });
+
+        // Raio livre dentro de um losango, ja descontada a tabua.
+        const clearRadius = (px / 2) * (py / 2) / Math.hypot(px / 2, py / 2) - zone.board / 2;
+        return { boards, slots, clearRadius };
+    }
+
+    // Cada peca com medidas nominais (m). "clear" e o vao livre interno de caixas e nichos.
+    function parts(data) {
+        const list = [];
+        const inner = size => size - 2 * data.board;
+        columns(data).forEach(column => column.zones.forEach(zone => {
+            const x0 = column.x0 + zone.dx;
+            const x1 = x0 + zone.width;
+            const add = (name, extra) => list.push(Object.assign({
+                module: column.label, name, x0, x1, y0: zone.y0, y1: zone.y1,
+                width: zone.width, height: zone.y1 - zone.y0, depth: zone.depth
+            }, extra));
+            const clear = (width, height) => ({ clear: { width, height } });
+            if (zone.type === "doors") {
+                doorLeaves(column, zone).forEach(leaf => add(leaf.hinge === "top" ? "porta basculante" : "porta",
+                    { x0: leaf.x0, x1: leaf.x1, width: leaf.x1 - leaf.x0 }));
+            } else if (zone.type === "drawers") {
+                const height = (zone.y1 - zone.y0) / zone.count;
+                for (let i = 0; i < zone.count; i++) {
+                    add("gaveta", { y0: zone.y0 + i * height, y1: zone.y0 + (i + 1) * height, height });
+                }
+            } else if (zone.type === "niche") {
+                add("nicho aberto", clear(inner(zone.width), inner(zone.y1 - zone.y0)));
+            } else if (zone.type === "plants") {
+                add("prateleira de plantas e livros", clear(inner(zone.width), inner(zone.y1 - zone.y0)));
+            } else if (zone.type === "microwave") {
+                add("nicho do micro-ondas", clear(inner(zone.width), inner(zone.y1 - zone.y0)));
+            } else if (zone.type === "wine") {
+                const { slots, clearRadius } = wineLattice(zone);
+                add("adega em X (" + slots.length + " garrafas)", clear(inner(zone.width), inner(zone.y1 - zone.y0)));
+                add("losango da adega", {
+                    count: slots.length, label: false, width: zone.width / zone.cols,
+                    height: (zone.y1 - zone.y0) / zone.rows, diameter: 2 * clearRadius
+                });
+            } else if (zone.type === "panel") {
+                add("fechamento fixo");
+            } else if (zone.type === "oven") {
+                add("vão do forno", clear(zone.width, zone.y1 - zone.y0));
+            } else if (zone.type === "dishwasher") {
+                add("lava-louças");
+            } else if (zone.type === "fridge") {
+                add("geladeira");
+            }
+        }));
+        return list;
+    }
+
+    // Linhas iguais do mesmo modulo viram uma so, com a quantidade.
+    function summary(data) {
+        const rows = new Map();
+        parts(data).forEach(part => {
+            const key = [part.module, part.name, part.width, part.height, part.depth].map(v => typeof v === "number" ? v.toFixed(3) : v).join("|");
+            const row = rows.get(key) || Object.assign({}, part, { count: 0 });
+            row.count += part.count || 1;
+            rows.set(key, row);
+        });
+        return Array.from(rows.values());
+    }
+
+    return { columns, leftover, doorLeaves, wineLattice, parts, summary };
+})();
+
+if (typeof module !== "undefined") module.exports = KitchenLayout;
+
+</script>
+  <script>
+// Geometria da marcenaria da cozinha, usada pelo tour e pelo prototipo.
+// Coordenadas locais: x ao longo da parede, y altura, z da parede para a frente.
+
+function createKitchenMaterials() {
+    function woodTexture() {
+        const c = document.createElement("canvas");
+        c.width = c.height = 256;
+        const g = c.getContext("2d");
+        g.fillStyle = "#a9693a";
+        g.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 160; i++) {
+            const x = (i * 83) % 256;
+            g.fillStyle = i % 2 ? "rgba(70,35,12,0.14)" : "rgba(225,170,120,0.12)";
+            g.fillRect(x, 0, 1 + (i % 4), 256);
+        }
+        const t = new THREE.CanvasTexture(c);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        return t;
+    }
+
+    const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
+    return {
+        wood: std(0xffffff, { map: woodTexture() }),
+        cream: std(0xd9d1c5),
+        quartz: std(0xf4f3f0, { roughness: 0.25 }),
+        fridge: std(0x2a2a2d, { metalness: 0.1, roughness: 0.3 }),
+        splash: std(0xbdb5aa),
+        steel: std(0xd6d2cb, { metalness: 0.15, roughness: 0.3 }),
+        steelDark: std(0x77736d, { metalness: 0.2, roughness: 0.4 }),
+        black: std(0x171513, { roughness: 0.25 }),
+        dark: std(0x3b2a1d),
+        bottle: std(0x4f8a5b, { roughness: 0.2 }),
+        cap: std(0xc24a55),
+        leaf: std(0x5f8f4e, { roughness: 0.8 }),
+        books: [std(0x8c3b32), std(0x2f4a6b), std(0xd8cbb0), std(0x4d5a45)],
+        led: new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
+    };
+}
+
+function buildKitchenUnit(data, mat) {
+    const GAP = 0.004;
+    const OPEN_ANGLE = Math.PI * 0.55;
+    const LIFT_ANGLE = Math.PI * 0.42;
+    const DRAWER_TRAVEL = 0.35;
+    const kitchen = new THREE.Group();
+    const movable = [];
+
+    function box(x0, x1, y0, y1, z0, z1, material, parent) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material);
+        mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        (parent || kitchen).add(mesh);
+        return mesh;
+    }
+
+    // Folha com pivo na borda da dobradica.
+    function addDoor(leaf, material) {
+        const pivot = new THREE.Group();
+        const width = leaf.x1 - leaf.x0 - GAP;
+        if (leaf.hinge === "top") {
+            pivot.position.set(leaf.x0 + GAP / 2, leaf.y1 - 0.025, leaf.depth);
+            box(0, width, leaf.y0 - leaf.y1 + 0.025 + GAP, 0, -0.02, 0, material, pivot);
+            pivot.userData = { name: "porta basculante", property: "rotation", axis: "x", openValue: -LIFT_ANGLE };
+        } else {
+            const left = leaf.hinge === "left";
+            pivot.position.set(left ? leaf.x0 : leaf.x1, 0, leaf.depth);
+            const x0 = left ? GAP / 2 : -GAP / 2 - width;
+            box(x0, x0 + width, leaf.y0 + GAP, leaf.y1 - 0.025, -0.02, 0, material, pivot);
+            pivot.userData = { name: "porta do armário", property: "rotation", axis: "y", openValue: left ? -OPEN_ANGLE : OPEN_ANGLE };
+        }
+        kitchen.add(pivot);
+        movable.push(pivot);
+    }
+
+    function carcass(x0, x1, y0, y1, depth) {
+        const t = data.board;
+        box(x0, x1, y0, y0 + t, 0, depth - 0.02, mat.wood);
+        box(x0, x1, y1 - t, y1, 0, depth - 0.02, mat.wood);
+        box(x0, x0 + t, y0, y1, 0, depth - 0.02, mat.wood);
+        box(x1 - t, x1, y0, y1, 0, depth - 0.02, mat.wood);
+        box(x0, x1, y0, y1, 0, data.back, mat.dark);
+    }
+
+    // Garrafa deitada com o gargalo para a frente.
+    function bottle(x, y, depth, body) {
+        [[body, 0.21, 0.125, mat.bottle], [0.014, 0.08, 0.27, mat.bottle], [0.016, 0.025, 0.322, mat.cap]]
+            .forEach(([radius, length, z, material]) => {
+                const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 18), material);
+                mesh.rotation.x = Math.PI / 2;
+                mesh.position.set(x, y, Math.min(z, depth - length / 2));
+                kitchen.add(mesh);
+            });
+    }
+
+    const builders = {
+        doors(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            carcass(x0, x0 + zone.width, zone.y0, zone.y1, zone.depth);
+            const upper = zone.y0 >= data.counter.height && zone.depth < data.counter.depth;
+            KitchenLayout.doorLeaves(column, zone).forEach(leaf => addDoor(leaf, upper || zone.y0 >= 1.5 ? mat.cream : mat.wood));
+        },
+        drawers(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            const x1 = x0 + zone.width;
+            const height = (zone.y1 - zone.y0) / zone.count;
+            carcass(x0, x1, zone.y0, zone.y1, zone.depth);
+            for (let i = 0; i < zone.count; i++) {
+                const y0 = zone.y0 + i * height;
+                const drawer = new THREE.Group();
+                box(x0 + GAP, x1 - GAP, y0 + GAP, y0 + height - 0.02, zone.depth - 0.02, zone.depth, mat.wood, drawer);
+                box(x0 + 0.04, x1 - 0.04, y0 + 0.03, y0 + height - 0.06, 0.08, zone.depth - 0.02, mat.dark, drawer);
+                drawer.userData = { name: "gaveta", property: "position", axis: "z", openValue: DRAWER_TRAVEL };
+                kitchen.add(drawer);
+                movable.push(drawer);
+            }
+        },
+        // Fechamento fixo de madeira, sem abertura.
+        panel(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            box(x0, x0 + zone.width, zone.y0, zone.y1, 0, zone.depth, mat.wood);
+        },
+        // Adega: trelica em X com uma garrafa deitada por losango.
+        wine(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            carcass(x0, x0 + zone.width, zone.y0, zone.y1, zone.depth);
+            const lattice = KitchenLayout.wineLattice(zone);
+            const reach = (zone.depth - 0.03) / 2;
+            lattice.boards.forEach(line => {
+                const length = Math.hypot(line.x1 - line.x0, line.y1 - line.y0);
+                const board = box(-length / 2, length / 2, -zone.board / 2, zone.board / 2, -reach, reach, mat.wood);
+                board.position.set(x0 + (line.x0 + line.x1) / 2, zone.y0 + (line.y0 + line.y1) / 2, (zone.depth - 0.02) / 2);
+                board.rotation.z = Math.atan2(line.y1 - line.y0, line.x1 - line.x0);
+            });
+            lattice.slots.forEach(slot => bottle(x0 + slot.x, zone.y0 + slot.y, zone.depth, zone.bottleRadius));
+        },
+        // Prateleira aberta: vasos a esquerda e livros em pe a direita.
+        plants(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            carcass(x0, x0 + zone.width, zone.y0, zone.y1, zone.depth);
+            const floor = zone.y0 + 0.018;
+            for (let i = 0; i < zone.pots; i++) {
+                const x = x0 + (i + 0.5) * zone.width * 0.6 / zone.pots;
+                const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.07, 20), mat.quartz);
+                pot.position.set(x, floor + 0.035, zone.depth - 0.12);
+                kitchen.add(pot);
+                [[0, 0.105, 0, 0.045], [-0.038, 0.09, 0.01, 0.032], [0.038, 0.095, -0.01, 0.034]].forEach(([dx, dy, dz, radius]) => {
+                    const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(radius, 0), mat.leaf);
+                    leaves.position.set(x + dx, floor + dy, zone.depth - 0.12 + dz);
+                    kitchen.add(leaves);
+                });
+            }
+            let left = x0 + zone.width * 0.64;
+            (zone.books || []).forEach((height, i) => {
+                const thickness = 0.028 + (i % 3) * 0.007;
+                box(left, left + thickness, floor, floor + height, zone.depth - 0.2, zone.depth - 0.04, mat.books[i % mat.books.length]);
+                left += thickness + 0.003;
+            });
+        },
+        niche(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            const x1 = x0 + zone.width;
+            carcass(x0, x1, zone.y0, zone.y1, zone.depth);
+            box(x0 + 0.03, x1 - 0.03, zone.y0 - 0.012, zone.y0, 0.06, 0.09, mat.led);
+        },
+        oven(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            const x1 = x0 + zone.width;
+            const d = zone.depth;
+            box(x0, x1, data.toeKick, zone.y0, 0, d - 0.02, mat.wood);
+            box(x0, x1, zone.y1, data.counter.height - data.counter.thickness, 0, d - 0.02, mat.wood);
+            box(x0 + GAP, x1 - GAP, zone.y0, zone.y1, 0.05, d, mat.black);
+            box(x0 + 0.06, x1 - 0.06, zone.y1 - 0.17, zone.y1 - 0.145, d, d + 0.035, mat.steel);
+            [0.14, 0.46].forEach(dx => box(x0 + dx - 0.025, x0 + dx + 0.025, zone.y1 - 0.09, zone.y1 - 0.04, d, d + 0.02, mat.steel));
+        },
+        dishwasher(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            const x1 = x0 + zone.width;
+            box(x0 + GAP, x1 - GAP, zone.y0, zone.y1, 0.05, zone.depth, mat.steel);
+            box(x0 + GAP, x1 - GAP, zone.y1 - 0.09, zone.y1 - 0.01, zone.depth, zone.depth + 0.004, mat.black);
+        },
+        microwave(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            const x1 = x0 + zone.width;
+            const d = zone.depth;
+            carcass(x0, x1, zone.y0, zone.y1, d);
+            box(x0 + 0.04, x1 - 0.04, zone.y0 + 0.02, zone.y1 - 0.06, 0.02, d - 0.02, mat.steelDark);
+            box(x0 + 0.06, x1 - 0.19, zone.y0 + 0.05, zone.y1 - 0.09, d - 0.02, d - 0.012, mat.black);
+            box(x1 - 0.16, x1 - 0.06, zone.y0 + 0.05, zone.y1 - 0.09, d - 0.02, d - 0.012, mat.black);
+        },
+        fridge(column, zone) {
+            const x0 = column.x0 + zone.dx + 0.01;
+            const x1 = column.x0 + zone.dx + zone.width - 0.01;
+            const d = zone.depth;
+            // Inversa: geladeira em cima, freezer embaixo, uma porta cada.
+            const freezerTop = 0.72;
+            box(x0, x1, 0.02, zone.y1 - 0.01, 0.03, d - 0.05, mat.fridge);
+            box(x0, x1, 0.04, freezerTop, d - 0.05, d, mat.fridge);
+            box(x0, x1, freezerTop + 2 * GAP, zone.y1 - 0.01, d - 0.05, d, mat.fridge);
+            box(x0 + 0.05, x0 + 0.075, freezerTop + 0.08, freezerTop + 0.75, d, d + 0.035, mat.steel);
+            box(x0 + 0.05, x0 + 0.075, freezerTop - 0.40, freezerTop - 0.06, d, d + 0.035, mat.steel);
+        },
+        hood(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            const cx = x0 + zone.width / 2;
+            box(x0 + 0.05, x0 + zone.width - 0.05, zone.y0, zone.y0 + 0.08, 0, 0.45, mat.steel);
+            box(cx - 0.16, cx + 0.16, zone.y0 + 0.08, zone.y1, 0, 0.28, mat.steel);
+            box(cx - 0.12, cx + 0.12, zone.y0 + 0.025, zone.y0 + 0.055, 0.45, 0.452, mat.black);
+        },
+        cooktop(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            const y = data.counter.height;
+            box(x0, x0 + zone.width, y, y + 0.012, 0.08, 0.52, mat.black);
+            [[0.18, 0.2], [0.18, 0.4], [0.5, 0.3], [0.82, 0.2], [0.82, 0.4]].forEach(([fx, z]) => {
+                const burner = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 8, 24), mat.steelDark);
+                burner.rotation.x = Math.PI / 2;
+                burner.position.set(x0 + zone.width * fx, y + 0.03, z);
+                kitchen.add(burner);
+            });
+        },
+        sink(column, zone) {
+            const x0 = column.x0 + zone.dx;
+            const cx = x0 + zone.width / 2;
+            const y = data.counter.height;
+            box(x0, x0 + zone.width, y, y + 0.004, 0.12, 0.50, mat.steelDark);
+            box(cx - 0.015, cx + 0.015, y, y + 0.38, 0.06, 0.09, mat.steelDark);
+            box(cx - 0.012, cx + 0.012, y + 0.36, y + 0.39, 0.06, 0.27, mat.steelDark);
+            box(cx - 0.014, cx + 0.014, y + 0.27, y + 0.37, 0.24, 0.27, mat.steelDark);
+        }
+    };
+
+    const columns = KitchenLayout.columns(data);
+    const run = columns.slice(0, data.run.length);
+    const runStart = run[0].x0;
+    const runEnd = run[run.length - 1].x1;
+    const counter = data.counter;
+
+    box(runStart, runEnd, counter.height, 1.45, 0, 0.008, mat.splash);
+    box(runStart, runEnd, 0, data.toeKick, 0, counter.depth - 0.07, mat.quartz);
+    box(runStart, runEnd, counter.height - counter.thickness, counter.height, 0, counter.depth + 0.02, mat.quartz);
+    box(runStart, runEnd, counter.height, counter.height + 0.08, 0, 0.025, mat.quartz);
+    columns.forEach(column => column.zones.forEach(zone => builders[zone.type](column, zone)));
+
+    return { group: kitchen, movable };
+}
+
+</script>
+  <script>
+// Cozinha planejada no tour: posiciona a marcenaria e torna portas e gavetas clicaveis.
+
+function buildKitchen() {
+    const materials = createKitchenMaterials();
+    Object.values(materials).flat().forEach(material => { material.clippingPlanes = [cutPlane]; });
+
+    const { group, movable } = buildKitchenUnit(KITCHEN_DATA, materials);
+    group.position.set(KITCHEN_DATA.placement.x, 0, KITCHEN_DATA.placement.z);
+    fixturesGroup.add(group);
+
+    movable.forEach((part, index) => {
+        const door = {
+            id: `cozinha_${index}`,
+            label: part.userData.name,
+            type: 'joinery',
+            pivot: part,
+            leafMesh: part,
+            openAngle: 1, // fracao aberta: de 0 (fechada) a 1
+            currentAngle: 0,
+            targetAngle: 0,
+            isOpen: false
+        };
+        part.userData.door = door;
+        interactiveDoors.push(door);
+    });
 }
 
 </script>
@@ -4340,6 +4773,7 @@ function init() {
         buildPillars();
         buildShafts();
         buildFixtures();
+        buildKitchen();
         buildFloorPlanOverlay();
         buildRoomLabels();
 
@@ -4382,6 +4816,12 @@ function animate() {
                         p.group.position.x = p.currentX;
                     }
                 });
+            }
+        } else if (d.type === 'joinery') {
+            if (Math.abs(d.currentAngle - d.targetAngle) > 0.001) {
+                d.currentAngle = THREE.MathUtils.lerp(d.currentAngle, d.targetAngle, dt * 7.5);
+                const { property, axis, openValue } = d.pivot.userData;
+                d.pivot[property][axis] = d.currentAngle * openValue;
             }
         } else if (d.pivot) {
             if (Math.abs(d.currentAngle - d.targetAngle) > 0.001) {

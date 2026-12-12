@@ -8,24 +8,7 @@ function buildFixtures() {
         const grp = new THREE.Group();
         grp.position.set(f.x, 0, f.z);
 
-        if (f.type === 'counter_sink') {
-            // Kitchen Countertop
-            const topGeo = new THREE.BoxGeometry(f.w, f.h, f.d);
-            const topMesh = new THREE.Mesh(topGeo, graniteBlackMat);
-            topMesh.position.set(f.w / 2, f.h / 2, f.d / 2);
-            grp.add(topMesh);
-
-            // Stainless Steel Sink
-            const sinkX = f.sink_x ? f.sink_x - f.x : f.w / 2;
-            const sinkGeo = new THREE.BoxGeometry(0.60, 0.02, 0.40);
-            const sinkMesh = new THREE.Mesh(sinkGeo, steelSinkMat);
-            sinkMesh.position.set(sinkX, f.h + 0.005, f.d / 2);
-            grp.add(sinkMesh);
-
-            // Chrome Faucet
-            buildFaucet(grp, sinkX, f.h + 0.01, f.d / 2 - 0.14);
-
-        } else if (f.type === 'laundry_tub') {
+        if (f.type === 'laundry_tub') {
             // Service laundry sink
             const tubGeo = new THREE.BoxGeometry(f.w, f.h, f.d);
             const tubMesh = new THREE.Mesh(tubGeo, ceramicWhiteMat);

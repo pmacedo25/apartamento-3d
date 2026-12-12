@@ -2,7 +2,6 @@
 // Vaso: rotY indica para onde olha (0 = sul, 1.5708 = leste, -1.5708 = oeste).
 // Box: shower_pos e o centro do braco do chuveiro; shower_rot gira o braco (0 = para sul).
 window.APARTMENT_GEOMETRY.fixtures = [
-    { id: "fix_kitchen_counter", type: "counter_sink", room: "Cozinha", x: 4.87, z: 0.19, w: 2.45, d: 0.6, h: 0.9, material: "granite_black", sink_x: 6.1 },
     { id: "fix_service_tub", type: "laundry_tub", room: "Área de Serviço", x: 2.86, z: 0.5, w: 0.56, d: 0.42, h: 0.85, material: "ceramic_white", sink_x: 3.14 },
     { id: "fix_gourmet_counter", type: "gourmet_counter", room: "Terraço Gourmet", x: 1.05, z: 2.17, w: 0.63, d: 0.62, h: 0.9, material: "granite_black", sink_x: 1.36 },
     { id: "fix_gourmet_bbq", type: "barbecue", room: "Terraço Gourmet", x: 1.68, z: 2.17, w: 0.8, d: 0.62, h: 1.1, material: "masonry_dark" },

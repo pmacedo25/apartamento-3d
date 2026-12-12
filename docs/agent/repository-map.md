@@ -16,6 +16,7 @@ Escolha uma rota, leia a seção indicada do guia e abra só o arquivo e símbol
 | Ajustar cômodo: área, piso, teleporte, contorno | [planta.md](../architecture/planta.md#cômodos) | `data/rooms.js` |
 | Ajustar pilar, shaft, bancada, louça ou box | [planta.md](../architecture/planta.md#pilares-shafts-e-equipamentos) | `data/structure.js`, `data/fixtures.js` |
 | Planta cresceu ou mudou o contorno externo | [planta.md](../architecture/planta.md#contorno-externo) | `data/apartment.js` |
+| Ajustar os móveis da cozinha | [cena-3d.md](../architecture/cena-3d.md#rotas-de-mudança) | `data/kitchen.js` |
 | Mudar aparência 3D: materiais, luz, geometria | [cena-3d.md](../architecture/cena-3d.md#rotas-de-mudança) | `src/scene/` (ver guia) |
 | Mudar navegação, paredes baixas, portas, trena, minimapa | [interacao.md](../architecture/interacao.md#rotas-de-mudança) | `src/interaction/`, `src/ui/` (ver guia) |
 | Mudar telas, botões ou estilo | [interacao.md](../architecture/interacao.md#interface) | `index.html`, `css/style.css` |
@@ -33,4 +34,4 @@ Escolha uma rota, leia a seção indicada do guia e abra só o arquivo e símbol
 
 - Abrir `index.html` e conferir o console sem erros.
 - `python tools/smoke_test_browser.py` abre índice e bundle no Edge (requer o pacote `playwright`).
-- Não há testes unitários.
+- `node --test tests/` valida as regras da marcenaria da cozinha.

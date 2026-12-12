@@ -3,7 +3,7 @@
 window.APARTMENT_GEOMETRY.rooms = [
     { id: "sala", short: "Sala", name: "Living & Estar / Jantar", area: 23.1, box: [5.12, 2.09, 10.52, 6.7], floor: "wood", spawn: [7.6, 1.6, 4.4, 1.57] },
     { id: "terraco", short: "Terraço", name: "Terraço Gourmet", area: 15.0, box: [0.63, 2.7, 5.12, 6.67], extraBoxes: [[0.63, 2.07, 3.85, 2.7]], floor: "tile_gray", spawn: [2.8, 1.6, 4.5, 0.0] },
-    { id: "cozinha", short: "Cozinha", name: "Cozinha", area: 10.0, box: [3.85, 0.07, 9.16, 2.09], extraBoxes: [[3.85, 2.09, 5.12, 2.7]], floor: "tile_gray", spawn: [6.4, 1.6, 1.3, 1.57] },
+    { id: "cozinha", short: "Cozinha", name: "Cozinha", area: 10.0, box: [3.85, 0.07, 9.16, 2.09], extraBoxes: [[3.85, 2.09, 5.12, 2.7]], floor: "tile_gray", spawn: [6.4, 1.6, 1.95, 0.0] },
     { id: "servico", short: "Serviço", name: "Área de Serviço", area: 4.4, box: [0.63, 0.07, 3.85, 2.07], floor: "tile_gray", spawn: [2.2, 1.6, 1.3, -1.57] },
     { id: "hall", short: "Hall", name: "Hall Social Privativo", area: 3.7, box: [10.52, 0.93, 12.34, 3.28], floor: "wood", spawn: [11.4, 1.6, 2.3, 1.57] },
     { id: "lavabo", short: "Lavabo", name: "Lavabo Social", area: 1.8, box: [9.16, 0.07, 10.52, 2.09], floor: "tile_gray", spawn: [9.65, 1.6, 1.6, 0.0] },

@@ -18,6 +18,10 @@
 | Portas, janelas, correr, guarda-corpo | `src/scene/openings.js` | `buildDoorFrameAndLeaf`, `buildSlidingGlassWall`, `buildSlidingDoor2Leaves` |
 | Pilares e shafts | `src/scene/structure.js` | `buildPillars`, `buildShafts` |
 | Bancadas, louças, boxes | `src/scene/fixtures.js` | `buildFixtures`, `buildFaucet` |
+| Móveis planejados da cozinha: medidas e módulos | `data/kitchen.js` | `KITCHEN_DATA` |
+| Regras da marcenaria (colunas, portas, adega, medidas) | `src/scene/kitchen-layout.js` | `KitchenLayout` |
+| Geometria e materiais da marcenaria | `src/scene/kitchen-build.js` | `buildKitchenUnit`, `createKitchenMaterials` |
+| Cozinha no tour e portas clicáveis | `src/scene/kitchen.js` | `buildKitchen` |
 | Planta no piso e rótulos | `src/scene/annotations.js` | `buildFloorPlanOverlay`, `buildRoomLabels` |
 | Renderer WebGL | `src/core/renderer.js` | `createSafeRenderer` |
 
@@ -30,3 +34,7 @@
 
 - `buildFloorPlanOverlay` lê `APARTMENT_PLAN_B64` de `assets/plan_image_b64.js`.
 - Tamanho em metros: `data/apartment.js :: layout.planImage`.
+
+## Protótipo da cozinha
+
+`prototipos/cozinha/index.html` mostra a parede sozinha, com cotas por peça. Usa os mesmos dados e módulos do tour.
