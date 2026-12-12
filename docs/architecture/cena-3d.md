@@ -27,7 +27,9 @@
 | Móvel da TV na sala: medidas | `data/living.js` | `LIVING_DATA` |
 | Regras do móvel da sala (módulos, nichos, cotas) | `src/scene/living-layout.js` | `LivingLayout` |
 | Geometria do móvel da sala | `src/scene/living-build.js` | `buildLivingUnit` |
-| Móvel da sala no tour | `src/scene/living.js` | `buildLiving` |
+| Sala no tour (móvel e móveis soltos) | `src/scene/living.js` | `buildLiving` |
+| Sofá, mesa, cadeiras e decoração: medidas e posições | `data/living-room.js`, `src/scene/living-room-layout.js` | `ROOM_DATA`, `RoomLayout` |
+| Geometria dos móveis soltos da sala | `src/scene/living-room-build.js` | `buildRoomFurniture` |
 | Planta no piso e rótulos | `src/scene/annotations.js` | `buildFloorPlanOverlay`, `buildRoomLabels` |
 | Renderer WebGL | `src/core/renderer.js` | `createSafeRenderer` |
 
@@ -47,6 +49,6 @@
 
 ## Protótipo da sala
 
-`prototipos/sala/`: móvel da TV na parede leste da sala. Usa os mesmos dados e a mesma geometria do tour; `cena.js` cuida só do cenário, das vistas e das cotas.
+`prototipos/sala/`: móvel da TV na parede leste da sala. O móvel e os móveis soltos usam os mesmos dados e a mesma geometria do tour; `ambiente-build.js` monta só o cenário em volta; `cena.js` cuida só do cenário, das vistas e das cotas.
 
 `prototipos/index.html` (`ambientes.js`, `navegacao.js`) reúne os protótipos com um botão por cômodo. O arquivo único é `prototipos/prototipo-apartamento.html`.

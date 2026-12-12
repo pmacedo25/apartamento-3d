@@ -29,6 +29,8 @@ const LIVING_DATA = {
         // as portas e o modulo da caixa de som. Os dois nichos tem moduleWidth; as portas
         // dividem por igual o que sobra.
         moduleWidth: 0.63, doorCount: 6, drawerSlots: 1,
+        // Portas a esquerda do vao com gaveta: 4 deixa o receiver no meio, abaixo da TV.
+        doorsBefore: 4,
         // Medidas tipicas de um receiver Pioneer; conferir com o modelo.
         receiver: { width: 0.435, height: 0.173, depth: 0.37, margin: 0.025, nicheHeight: 0.20 },
         board: 0.018,
@@ -53,9 +55,7 @@ const LIVING_DATA = {
         { type: "books", x: 2.98, y: 1.12, count: 5 },
         { type: "frame", x: 0.20, y: 0.63, width: 0.22, height: 0.28 },
         { type: "lamp", x: 0.56, y: 0.63, height: 0.55 },
-        { type: "books", x: 0.90, y: 0.63, count: 3, lying: true },
-        { type: "vase", x: 2.54, y: 0.63, radius: 0.09, height: 0.17, color: 0x2b2723 },
-        { type: "bush", x: 2.54, y: 0.80 }
+        { type: "books", x: 0.90, y: 0.63, count: 3, lying: true }
     ]
 };
 

@@ -1,13 +1,14 @@
 // Regras de montagem do movel da sala, sem renderizacao.
 const LivingLayout = (function () {
-    // Vaos ate o nicho da caixa de som: primeiro os de gaveta (moduleWidth), depois as
-    // portas, que repartem o resto da largura.
+    // Vaos ate o nicho da caixa de som. O de gaveta (moduleWidth) vem depois de
+    // "doorsBefore" portas (0 = na ponta esquerda); as portas repartem o resto da largura.
     function slots(data) {
-        const { x0, moduleWidth, doorCount, drawerSlots } = data.cabinet;
+        const { x0, moduleWidth, doorCount, drawerSlots, doorsBefore = 0 } = data.cabinet;
         const doorWidth = (niche(data).x0 - x0 - drawerSlots * moduleWidth) / doorCount;
         let left = x0;
         return Array.from({ length: drawerSlots + doorCount }, (_, i) => {
-            const slot = { x0: left, x1: left + (i < drawerSlots ? moduleWidth : doorWidth) };
+            const drawer = i >= doorsBefore && i < doorsBefore + drawerSlots;
+            const slot = { x0: left, x1: left + (drawer ? moduleWidth : doorWidth), drawer };
             left = slot.x1;
             return slot;
         });
@@ -15,10 +16,10 @@ const LivingLayout = (function () {
 
     // Folhas do armario, em pares com as dobradicas nas bordas externas.
     function doors(data) {
-        const { y0, y1, depth, board, drawerSlots } = data.cabinet;
-        return slots(data).map((slot, i) => Object.assign({}, slot, {
-            y0: y0 + board, y1: y1 - board, depth, hinge: (i - drawerSlots) % 2 === 0 ? "left" : "right"
-        })).slice(drawerSlots);
+        const { y0, y1, depth, board } = data.cabinet;
+        return slots(data).filter(slot => !slot.drawer).map((slot, i) => Object.assign({}, slot, {
+            y0: y0 + board, y1: y1 - board, depth, hinge: i % 2 === 0 ? "left" : "right"
+        }));
     }
 
     // Altura do eixo da chapa que separa o nicho (em cima) da gaveta (embaixo).
@@ -28,16 +29,17 @@ const LivingLayout = (function () {
     }
 
     function drawers(data) {
-        const { y0, depth, board, drawerSlots } = data.cabinet;
-        return slots(data).slice(0, drawerSlots).map(slot => Object.assign({}, slot, {
+        const { y0, depth, board } = data.cabinet;
+        return slots(data).filter(slot => slot.drawer).map(slot => Object.assign({}, slot, {
             y0: y0 + board, y1: split(data) - board / 2, depth
         }));
     }
 
     function openNiches(data) {
-        const { y1, depth, board, drawerSlots } = data.cabinet;
-        return slots(data).slice(0, drawerSlots).map((slot, i) => {
-            const x0 = slot.x0 + (i === 0 ? board : board / 2);
+        const { x0: start, y1, depth, board } = data.cabinet;
+        return slots(data).filter(slot => slot.drawer).map(slot => {
+            // Na ponta a chapa fica inteira dentro do vao; no meio, metade de cada lado.
+            const x0 = slot.x0 + (slot.x0 === start ? board : board / 2);
             const x1 = slot.x1 - board / 2;
             return Object.assign({}, slot, {
                 y0: split(data) + board / 2, y1: y1 - board, depth, clear: { x0, x1, width: x1 - x0 }
@@ -54,16 +56,18 @@ const LivingLayout = (function () {
             width: width - 1.5 * board, height: y1 - y0 - 2 * board } };
     }
 
-    // Posicao (face esquerda) das chapas verticais do armario: em cada vao com gaveta,
-    // a cada par de portas e nos dois lados do nicho da caixa de som.
+    // Posicao (face esquerda) das chapas verticais do armario: nos dois lados do vao
+    // com gaveta, a cada par de portas e nos dois lados do nicho da caixa de som.
     function dividers(data) {
-        const { x0, x1, board, drawerSlots } = data.cabinet;
+        const { x0, x1, board } = data.cabinet;
         const list = slots(data);
-        const count = list.length;
-        const inner = [];
-        for (let i = 0; i <= drawerSlots; i++) inner.push(i);
-        for (let i = drawerSlots + 2; i < count; i += 2) inner.push(i);
-        return inner.map(i => i === 0 ? x0 : list[i].x0 - board / 2).concat(niche(data).x0 - board / 2, x1 - board);
+        const result = [x0];
+        let run = 0;
+        for (let i = 1; i < list.length; i++) {
+            run = list[i - 1].drawer ? 0 : run + 1;
+            if (list[i].drawer || list[i - 1].drawer || run % 2 === 0) result.push(list[i].x0 - board / 2);
+        }
+        return result.concat(niche(data).x0 - board / 2, x1 - board);
     }
 
     // Laterais nos dois cantos da parede.

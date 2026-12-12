@@ -4,7 +4,7 @@
     const W = data.wall.width;
     const H = data.wall.height;
 
-    const state = { view: "front", open: false, dims: true, detail: false };
+    const state = { view: "room", open: false, sofa: false, dims: true, detail: false };
 
     const canvas = document.getElementById("cena");
     const overlay = document.getElementById("cotas");
@@ -38,12 +38,80 @@
         return add(mesh, parent);
     }
 
-    // Cenario do prototipo (piso, parede e quinas) mais o movel.
+    // Cenario das vistas da TV (piso, parede e quinas).
+    const stage = new THREE.Group();
+
     function build() {
-        box(-1, W + 1, -0.05, 0, 0, 2.5, paint.floor);
-        box(-1, W + 1, 0, H, -0.1, 0, paint.wall);
-        box(-0.16, 0, 0, H, -0.1, 0.02, paint.side);
-        box(W, W + 0.16, 0, H, -0.1, 0.6, paint.side);
+        scene.add(stage);
+        box(-1, W + 1, -0.05, 0, 0, 2.5, paint.floor, stage);
+        box(-1, W + 1, 0, H, -0.1, 0, paint.wall, stage);
+        box(-0.16, 0, 0, H, -0.1, 0.02, paint.side, stage);
+        box(W, W + 0.16, 0, H, -0.1, 0.6, paint.side, stage);
+    }
+
+    // --- Sala inteira ---
+    // A sala e desenhada em coordenadas da planta e girada para as do movel da TV.
+    const living = buildRoom(ROOM_DATA, data, KITCHEN_DATA);
+    living.group.rotation.y = Math.PI / 2;
+    living.group.position.set(-data.placement.z, 0, data.placement.x);
+    scene.add(living.group);
+
+    const fromPlan = (x, y, z) => new THREE.Vector3(z - data.placement.z, y, data.placement.x - x);
+    const isRoomView = () => state.view === "room" || state.view === "plan";
+
+    // Vista a partir da cozinha, olhando para a parede dos quartos.
+    const roomCamera = new THREE.PerspectiveCamera(55, 1, 0.1, 60);
+    roomCamera.position.copy(fromPlan(7.3, 3.1, -0.2));
+    const roomControls = new THREE.OrbitControls(roomCamera, canvas);
+    roomControls.target.copy(fromPlan(7.8, 0.6, 4.5));
+    roomControls.update();
+
+    // Planta: norte no alto, parede da TV a direita.
+    const planCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
+
+    function planFrame(w, h) {
+        const { x0, x1, z0, z1 } = ROOM_DATA.bounds;
+        const center = fromPlan((x0 + x1) / 2, 0, (z0 + z1) / 2);
+        const halfW = Math.max((x1 - x0 + 0.9) / 2, (z1 - z0 + 1.1) / 2 * w / h);
+        const halfH = halfW * h / w;
+        Object.assign(planCamera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
+        planCamera.position.set(center.x, 10, center.z);
+        planCamera.up.set(-1, 0, 0);
+        planCamera.lookAt(center.x, 0, center.z);
+        planCamera.updateProjectionMatrix();
+        planCamera.updateMatrixWorld();
+    }
+
+    function planDimensions() {
+        const at = (x, z) => {
+            const p = fromPlan(x, 0, z).project(planCamera);
+            return [(p.x + 1) / 2 * canvas.clientWidth, (1 - p.y) / 2 * canvas.clientHeight];
+        };
+        const { bounds } = ROOM_DATA;
+        const xs = RoomLayout.widthChain(ROOM_DATA, data);
+        const row = bounds.z1 + 0.28;
+        let svg = line(at(xs[0], row), at(xs[xs.length - 1], row));
+        xs.forEach(x => { svg += line(at(x, row - 0.06), at(x, row + 0.06)); });
+        for (let i = 1; i < xs.length; i++) svg += text(at((xs[i - 1] + xs[i]) / 2, row), cm(xs[i] - xs[i - 1]), 18);
+
+        const table = RoomLayout.table(ROOM_DATA);
+        const sofa = RoomLayout.sofa(ROOM_DATA, data);
+        const stools = KITCHEN_DATA.island.placement.z + KITCHEN_DATA.island.width + 0.06;
+        const gap = (x, from, to) => {
+            svg += line(at(x, from), at(x, to)) + text(at(x, (from + to) / 2), cm(to - from), 4);
+        };
+        const middle = (table.x0 + table.x1) / 2;
+        gap(middle, stools, table.z0);
+        gap(middle, table.z1, bounds.z1);
+        gap((sofa.x0 + sofa.x1) / 2, sofa.z1, bounds.z1);
+
+        const size = (box, name, dy) => {
+            const p = at((box.x0 + box.x1) / 2, (box.z0 + box.z1) / 2);
+            svg += text(p, name, dy - 8) + text(p, cm(box.z1 - box.z0) + " × " + cm(box.x1 - box.x0), dy + 8);
+        };
+        size(table, "mesa", -34);
+        size(sofa, "sofá", 0);
+        return svg;
     }
 
     function applyDoors() {
@@ -77,6 +145,7 @@
     }
 
     function drawDimensions() {
+        if (state.dims && state.view === "plan") { overlay.innerHTML = planDimensions(); return; }
         if (!state.dims || state.view !== "front") { overlay.innerHTML = ""; return; }
         const { cabinet, tv } = data;
         let svg = chain("x", -0.14, LivingLayout.widthChain(data)) +
@@ -120,16 +189,26 @@
         frontCamera.position.set(W / 2 + 0.05, H / 2, 10);
         frontCamera.updateProjectionMatrix();
         frontCamera.updateMatrixWorld();
+        roomCamera.aspect = w / h;
+        roomCamera.updateProjectionMatrix();
+        planFrame(w, h);
     }
 
     function frame() {
         controls.enabled = state.view === "orbit";
-        renderer.render(scene, state.view === "orbit" ? orbitCamera : frontCamera);
+        roomControls.enabled = state.view === "room";
+        renderer.render(scene, { front: frontCamera, orbit: orbitCamera, room: roomCamera, plan: planCamera }[state.view]);
         requestAnimationFrame(frame);
     }
 
     function refresh() {
         document.getElementById("medidas").hidden = !state.detail;
+        stage.visible = !isRoomView();
+        living.group.visible = isRoomView();
+        living.hanging.visible = state.view !== "plan";
+        living.seats.forEach(seat => { seat.position.x = state.sofa ? living.extend : 0; });
+        document.getElementById("btn-sofa").hidden = !isRoomView();
+        document.getElementById("btn-sofa").classList.toggle("active", state.sofa);
         resize();
         applyDoors();
         drawDimensions();
@@ -142,6 +221,7 @@
 
     document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => { state.view = b.dataset.view; refresh(); }));
     document.getElementById("btn-doors").addEventListener("click", () => { state.open = !state.open; refresh(); });
+    document.getElementById("btn-sofa").addEventListener("click", () => { state.sofa = !state.sofa; refresh(); });
     document.getElementById("btn-dims").addEventListener("click", () => { state.dims = !state.dims; refresh(); });
     document.getElementById("btn-detail").addEventListener("click", () => { state.detail = !state.detail; refresh(); });
     window.addEventListener("resize", refresh);

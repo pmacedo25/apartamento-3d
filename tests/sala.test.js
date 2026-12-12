@@ -92,18 +92,26 @@ test("o vao do receiver fecha as contas: gaveta, chapa de 18 mm e nicho de 20 cm
     assert.ok(Math.abs(board + (drawer.y1 - drawer.y0) + board + (open.y1 - open.y0) + board - (y1 - y0)) < 1e-9);
 });
 
-test("os modulos do receiver e da caixa de som tem a mesma largura e o mesmo vao livre", () => {
+test("os modulos do receiver e da caixa de som tem a mesma largura e vaos quase iguais", () => {
     const speaker = layout.niche(data);
     const [receiver] = layout.drawers(data);
     assert.ok(Math.abs((speaker.x1 - speaker.x0) - (receiver.x1 - receiver.x0)) < 1e-9);
-    assert.ok(Math.abs(layout.openNiches(data)[0].clear.width - speaker.clear.width) < 1e-9);
+    // No meio o vao do receiver divide as duas chapas; na ponta, a lateral entra inteira: 9 mm.
+    const difference = layout.openNiches(data)[0].clear.width - speaker.clear.width;
+    assert.ok(Math.abs(difference - data.cabinet.board / 2) < 1e-9);
 });
 
-test("a cota de baixo soma a largura da parede: 3 + 63 + 6 x 35 + 63 + 3", () => {
+test("a cota de baixo soma a largura da parede: 3 + 4 x 35 + 63 + 2 x 35 + 63 + 3", () => {
     const xs = layout.widthChain(data);
     const sizes = xs.slice(1).map((x, i) => Math.round((x - xs[i]) * 1000) / 10);
-    assert.deepStrictEqual(sizes, [3, 63, 35, 35, 35, 35, 35, 35, 63, 3]);
+    assert.deepStrictEqual(sizes, [3, 35, 35, 35, 35, 63, 35, 35, 63, 3]);
     assert.strictEqual(xs.at(-1), data.wall.width);
+});
+
+test("o receiver fica no meio, abaixo da TV", () => {
+    const [receiver] = layout.drawers(data);
+    assert.ok(Math.abs((receiver.x0 + receiver.x1) / 2 - data.tv.centerX) <= 0.05);
+    assert.strictEqual(layout.dividers(data).length, 6);
 });
 
 test("as divisorias de cima vao ate o teto", () => {

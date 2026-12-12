@@ -26,12 +26,15 @@
 </head>
 <body>
   <header>
-    <h1>Sala: parede da TV (protótipo)</h1>
-    <button type="button" data-view="front">Vista frontal</button>
-    <button type="button" data-view="orbit">3D</button>
+    <h1>Sala (protótipo)</h1>
+    <button type="button" data-view="room">Sala inteira</button>
+    <button type="button" data-view="plan">Planta</button>
+    <button type="button" data-view="front">TV de frente</button>
+    <button type="button" data-view="orbit">TV em 3D</button>
     <button type="button" id="btn-dims">Medidas</button>
     <button type="button" id="btn-detail">Medidas de cada peça</button>
     <button type="button" id="btn-doors">Abrir portas</button>
+    <button type="button" id="btn-sofa">Abrir sofá</button>
   </header>
   <main>
     <canvas id="cena"></canvas>
@@ -46,10 +49,16 @@
   </section>
   <script src="../../lib/three.min.js"></script>
   <script src="../../lib/OrbitControls.js"></script>
+  <script src="../../data/kitchen.js"></script>
+  <script src="../../src/scene/kitchen-layout.js"></script>
   <script src="../../src/scene/kitchen-build.js"></script>
   <script src="../../data/living.js"></script>
   <script src="../../src/scene/living-layout.js"></script>
   <script src="../../src/scene/living-build.js"></script>
+  <script src="../../data/living-room.js"></script>
+  <script src="../../src/scene/living-room-layout.js"></script>
+  <script src="../../src/scene/living-room-build.js"></script>
+  <script src="ambiente-build.js"></script>
   <script src="cena.js"></script>
 </body>
 </html>
