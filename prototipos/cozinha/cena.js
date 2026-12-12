@@ -14,6 +14,8 @@
     scene.background = new THREE.Color(0x8d857c);
 
     const frontCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
+    // Bancada vista da cozinha: camera entre a parede da pia e a bancada.
+    const benchCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 40);
     const orbitCamera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
     orbitCamera.position.set(W * 0.85, 2.3, 7.4);
     const controls = new THREE.OrbitControls(orbitCamera, canvas);
@@ -60,8 +62,8 @@
     }
 
     // --- Cotas e sentido de abertura (vista frontal) ---
-    function toScreen(x, y, z) {
-        const p = new THREE.Vector3(x, y, z || 0.72).project(frontCamera);
+    function toScreen(x, y, z, camera) {
+        const p = new THREE.Vector3(x, y, z || 0.72).project(camera || frontCamera);
         return [(p.x + 1) / 2 * canvas.clientWidth, (1 - p.y) / 2 * canvas.clientHeight];
     }
 
@@ -149,7 +151,61 @@
             islandRows();
     }
 
+    // Posicao da bancada nas coordenadas da cena: x local cresce para a direita na vista.
+    function benchFrame() {
+        const { placement, length, thickness, width, overhang } = data.island;
+        const origin = placement.x - data.placement.x + length - thickness;
+        // Face das portas, virada para a parede da pia.
+        const front = placement.z - data.placement.z;
+        return { x: local => origin - local, front, length, thickness, center: origin - length / 2 + thickness };
+    }
+
+    function drawBenchDimensions() {
+        const bench = data.island;
+        const frame = benchFrame();
+        const at = (local, y) => toScreen(frame.x(local), y, frame.front, benchCamera);
+        const columns = KitchenLayout.islandColumns(bench);
+        let svg = "";
+        const size = (x0, x1, y0, y1) => {
+            const p = at((x0 + x1) / 2, (y0 + y1) / 2);
+            svg += `<text class="peca" x="${p[0]}" y="${p[1] + 4}">${cm(x1 - x0)} × ${cm(y1 - y0)}</text>`;
+        };
+        columns.forEach(column => column.zones.forEach(zone => {
+            if (zone.type === "doors") {
+                KitchenLayout.doorLeaves(column, zone).forEach(leaf => { if (!state.open) size(leaf.x0, leaf.x1, leaf.y0, leaf.y1); });
+            } else if (zone.type === "drawers") {
+                const height = (zone.y1 - zone.y0) / zone.count;
+                for (let i = 0; i < zone.count && !state.open; i++) {
+                    size(column.x0, column.x1, zone.y0 + i * height, zone.y0 + (i + 1) * height);
+                }
+            } else if (zone.type === "niche") {
+                const p = at((column.x0 + column.x1) / 2, zone.y1);
+                svg += `<text class="peca" x="${p[0]}" y="${p[1] - 8}">nicho ${cm(column.width)} × ${cm(zone.y1 - zone.y0)}</text>`;
+            }
+        }));
+        const total = [-bench.thickness, bench.length - bench.thickness];
+        svg += line(at(total[0], bench.height + 0.16), at(total[1], bench.height + 0.16), "cota") +
+            text(at((total[0] + total[1]) / 2, bench.height + 0.16), meters(bench.length), -7);
+        svg += line(at(total[0] - 0.12, 0), at(total[0] - 0.12, bench.height), "cota") +
+            text(at(total[0] - 0.12, bench.height / 2), meters(bench.height), -7);
+        columns.forEach(column => {
+            svg += line(at(column.x0, -0.1), at(column.x1, -0.1), "cota");
+            [column.x0, column.x1].forEach(x => { svg += line(at(x, -0.06), at(x, -0.14), "cota"); });
+            svg += text(at((column.x0 + column.x1) / 2, -0.1), meters(column.width), 18);
+        });
+        return svg;
+    }
+
+    // Nome do modulo em linhas curtas; some quando o modulo fica estreito demais na tela.
+    function moduleLabel(column, mid) {
+        const width = toScreen(column.x1, 0)[0] - toScreen(column.x0, 0)[0];
+        if (width < 60) return "";
+        return column.label.split(" + ").map((part, i, all) =>
+            text(mid, part + (i < all.length - 1 ? " +" : ""), 34 + i * 15)).join("");
+    }
+
     function drawDimensions() {
+        if (state.dims && state.view === "bench") { overlay.innerHTML = drawBenchDimensions(); return; }
         if (!state.dims || state.view !== "front") { overlay.innerHTML = ""; return; }
         let svg = line(toScreen(0, H + 0.16), toScreen(W, H + 0.16), "cota") + text(toScreen(W / 2, H + 0.16), meters(W) + " (parede)", -7);
         if (state.detail) {
@@ -166,7 +222,7 @@
             svg += line(toScreen(column.x0, -0.06), toScreen(column.x0, -0.14), "cota");
             svg += line(toScreen(column.x1, -0.06), toScreen(column.x1, -0.14), "cota");
             const mid = toScreen((column.x0 + column.x1) / 2, -0.1);
-            svg += text(mid, meters(column.width), 18) + (state.detail ? "" : text(mid, column.label, 34));
+            svg += text(mid, meters(column.width), 18) + (state.detail ? "" : moduleLabel(column, mid));
             column.zones.filter(z => z.type === "doors").forEach(zone => {
                 KitchenLayout.doorLeaves(column, zone).forEach(leaf => {
                     if (state.open || state.detail) return;
@@ -196,13 +252,22 @@
         frontCamera.position.set(W / 2, H / 2 - 0.05, 10);
         frontCamera.updateProjectionMatrix();
         frontCamera.updateMatrixWorld();
+
+        const bench = benchFrame();
+        const benchW = Math.max((bench.length + 0.6) / 2, (data.island.height + 0.8) / 2 * w / h);
+        const benchH = benchW * h / w;
+        Object.assign(benchCamera, { left: -benchW, right: benchW, top: benchH, bottom: -benchH });
+        benchCamera.position.set(bench.center, data.island.height / 2, bench.front - 0.7);
+        benchCamera.lookAt(bench.center, data.island.height / 2, bench.front);
+        benchCamera.updateProjectionMatrix();
+        benchCamera.updateMatrixWorld();
     }
 
     function frame() {
         controls.enabled = state.view === "orbit";
         // De frente a bancada esconderia os armarios de baixo.
-        island.visible = state.view === "orbit";
-        renderer.render(scene, state.view === "orbit" ? orbitCamera : frontCamera);
+        island.visible = state.view !== "front";
+        renderer.render(scene, { front: frontCamera, bench: benchCamera, orbit: orbitCamera }[state.view]);
         requestAnimationFrame(frame);
     }
 
