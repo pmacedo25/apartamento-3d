@@ -61,6 +61,7 @@ function init() {
 
         // Generate Procedural Metric Textures
         initTextures();
+        enableWallCut();
 
         // Setup Bright Clear Lighting (No murky shadows)
         setupLighting('day');
@@ -73,6 +74,8 @@ function init() {
         buildFixtures();
         buildFloorPlanOverlay();
         buildRoomLabels();
+
+        buildRoomBar();
 
         // Setup Initial Camera Mode
         setMode('orbit');
@@ -121,6 +124,7 @@ function animate() {
     });
 
     if (currentMode === 'orbit' || currentMode === 'plan') {
+        updateNavigation(dt);
         if (orbitControls) orbitControls.update();
     } else if (currentMode === 'fps') {
         updateFPSMovement(dt);
@@ -135,6 +139,10 @@ function animate() {
 // Expose functions to window
 window.setMode = setMode;
 window.teleportTo = teleportTo;
+window.goToRoom = goToRoom;
+window.toggleLowWalls = toggleLowWalls;
+window.zoomView = zoomView;
+window.resetView = resetView;
 window.setWallsHeight = setWallsHeight;
 window.setupLighting = setupLighting;
 window.setObserverHeight = setObserverHeight;

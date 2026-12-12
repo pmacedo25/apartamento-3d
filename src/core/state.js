@@ -13,7 +13,7 @@ const LAYOUT = APARTMENT_DATA.layout;
 // Menu lateral usa as mesmas áreas das legendas 3D (fonte única: apartment_geometry.js)
 (function syncSidebarAreas() {
     const run = () => (APARTMENT_DATA.rooms || []).forEach(r => {
-        const badge = document.querySelector(`.room-btn[onclick="teleportTo('${r.id}')"] .badge`);
+        const badge = document.querySelector(`.room-btn[onclick="goToRoom('${r.id}')"] .badge`);
         if (badge) badge.textContent = r.area.toFixed(1).replace('.', ',') + ' m²';
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
@@ -43,10 +43,12 @@ const player = {
 };
 const keys = { w: false, a: false, s: false, d: false, shift: false };
 const touchJoystick = { active: false, startX: 0, startY: 0, moveX: 0, moveZ: 0 };
-let isPointerLocked = false;
 let isDraggingFPS = false;
 let prevMousePos = { x: 0, y: 0 };
 let currentRoom = null;
+
+// Altura de corte das paredes escolhida pelo usuario, em metros.
+let wallsHeight = 2.7;
 
 // Interactive Doors
 const interactiveDoors = [];

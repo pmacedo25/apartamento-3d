@@ -22,8 +22,9 @@ function handleMeasureClick(e) {
     raycaster.setFromCamera(mouse, camera);
 
     const intersects = raycaster.intersectObjects([...floorsGroup.children, ...wallsGroup.children, ...pillarsGroup.children, ...fixturesGroup.children], true);
-    if (intersects.length > 0) {
-        const pt = intersects[0].point;
+    const visibleHit = intersects.find(hit => !renderer.localClippingEnabled || cutPlane.distanceToPoint(hit.point) >= 0);
+    if (visibleHit) {
+        const pt = visibleHit.point;
         measurePoints.push(pt);
 
         const dotGeo = new THREE.SphereGeometry(0.08, 10, 10);

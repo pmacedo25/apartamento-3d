@@ -36,6 +36,7 @@ function buildSlidingGlassWall(group, len, h, thick, wallData) {
         const topMesh = new THREE.Mesh(topGeo, wallMaterial);
         topMesh.position.set(len / 2, doorH + lintelH / 2, 0);
         group.add(topMesh);
+        addWallCap(group, len / 2, 0, len, thick, doorH, h);
     }
 
     // Trilho superior e inferior de alumínio (sistema de 3 pistas)

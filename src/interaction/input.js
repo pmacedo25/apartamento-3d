@@ -17,6 +17,9 @@ function setupEvents() {
         if (e.key === '2') setMode('orbit');
         if (e.key === '3') setMode('plan');
         if (e.key === 'm') toggleMeasure();
+        if (k === 'p') toggleLowWalls();
+        if (k === 'r') resetView();
+        if (keys.w || keys.a || keys.s || keys.d) cancelAutoWalk();
         if (k === 'e') triggerNearestDoor();
     });
 
@@ -31,21 +34,11 @@ function setupEvents() {
 
     // Mouse Controls
     const canvas = renderer.domElement;
+    setupTapNavigation(canvas);
     canvas.addEventListener('mousedown', (e) => {
-        if (isMeasuring) {
-            handleMeasureClick(e);
-            return;
-        }
-
-        const doorClicked = checkDoorClick(e.clientX, e.clientY);
-        if (doorClicked) return;
-
-        if (currentMode === 'fps') {
+        if (currentMode === 'fps' && !isMeasuring) {
             isDraggingFPS = true;
             prevMousePos = { x: e.clientX, y: e.clientY };
-            if (e.button === 0) {
-                try { canvas.requestPointerLock?.(); } catch(_) {}
-            }
         }
     });
 
@@ -53,19 +46,12 @@ function setupEvents() {
         isDraggingFPS = false;
     });
 
-    document.addEventListener('pointerlockchange', () => {
-        isPointerLocked = (document.pointerLockElement === canvas);
-    });
-
     window.addEventListener('mousemove', (e) => {
         if (currentMode === 'fps') {
             let movementX = 0;
             let movementY = 0;
 
-            if (isPointerLocked) {
-                movementX = e.movementX || 0;
-                movementY = e.movementY || 0;
-            } else if (isDraggingFPS) {
+            if (isDraggingFPS) {
                 movementX = e.clientX - prevMousePos.x;
                 movementY = e.clientY - prevMousePos.y;
                 prevMousePos = { x: e.clientX, y: e.clientY };
@@ -90,16 +76,14 @@ function setupTouchControls() {
     const canvas = renderer.domElement;
     let touchLookStart = { x: 0, y: 0 };
     let isLookingTouch = false;
-    let touchStartTime = 0;
 
     canvas.addEventListener('touchstart', (e) => {
         if (e.touches.length === 0) return;
-        touchStartTime = Date.now();
 
         if (currentMode === 'fps') {
             for (let i = 0; i < e.touches.length; i++) {
                 const t = e.touches[i];
-                if (t.clientX > window.innerWidth * 0.32) {
+                if (t.target === canvas) {
                     isLookingTouch = true;
                     touchLookStart = { x: t.clientX, y: t.clientY };
                     break;
@@ -112,7 +96,7 @@ function setupTouchControls() {
         if (currentMode === 'fps' && isLookingTouch) {
             for (let i = 0; i < e.touches.length; i++) {
                 const t = e.touches[i];
-                if (t.clientX > window.innerWidth * 0.32) {
+                if (t.target === canvas) {
                     const dx = t.clientX - touchLookStart.x;
                     const dy = t.clientY - touchLookStart.y;
                     touchLookStart = { x: t.clientX, y: t.clientY };
@@ -128,12 +112,8 @@ function setupTouchControls() {
         }
     }, { passive: true });
 
-    canvas.addEventListener('touchend', (e) => {
+    canvas.addEventListener('touchend', () => {
         isLookingTouch = false;
-        if (Date.now() - touchStartTime < 250 && e.changedTouches.length > 0) {
-            const t = e.changedTouches[0];
-            checkDoorClick(t.clientX, t.clientY);
-        }
     }, { passive: true });
 
     setupVirtualJoystick();
@@ -150,6 +130,7 @@ function setupVirtualJoystick() {
         e.preventDefault();
         const t = e.changedTouches[0];
         touchId = t.identifier;
+        cancelAutoWalk();
         const rect = zone.getBoundingClientRect();
         touchJoystick.active = true;
         touchJoystick.startX = rect.left + rect.width / 2;
@@ -203,4 +184,5 @@ function onWindowResize() {
     camera.aspect = window.innerWidth / window.innerHeight;
     updateCameraFov();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    if (currentMode !== 'fps') frameApartment(false);
 }

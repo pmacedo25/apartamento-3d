@@ -13,18 +13,18 @@ function setupLighting(preset = 'day') {
     if (preset === 'day') {
         scene.background = new THREE.Color(0x16181d);
 
-        hemiLight = new THREE.HemisphereLight(0xffffff, 0x4a505b, 0.95);
+        hemiLight = new THREE.HemisphereLight(0xffffff, 0x4a505b, 0.8);
         scene.add(hemiLight);
 
-        dirLight = new THREE.DirectionalLight(0xfffbf2, 0.85);
+        dirLight = new THREE.DirectionalLight(0xfffbf2, 0.62);
         dirLight.position.set(-12, 18, 6);
         scene.add(dirLight);
 
-        fillLight = new THREE.DirectionalLight(0xe8f0fc, 0.45);
+        fillLight = new THREE.DirectionalLight(0xe8f0fc, 0.3);
         fillLight.position.set(12, 14, -8);
         scene.add(fillLight);
 
-        ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+        ambientLight = new THREE.AmbientLight(0xffffff, 0.24);
         scene.add(ambientLight);
 
     } else if (preset === 'sunset') {

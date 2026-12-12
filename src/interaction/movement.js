@@ -4,6 +4,8 @@
 function updateFPSMovement(dt) {
     if (currentMode !== 'fps') return;
 
+    autoWalkStep(dt);
+
     let moveX = 0;
     let moveZ = 0;
 

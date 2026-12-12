@@ -36,7 +36,7 @@ Mapa do código: [docs/agent/repository-map.md](docs/agent/repository-map.md).
 - **🚶 1ª Pessoa (Walkthrough)**:
   - Movimentação: Teclas `W`, `A`, `S`, `D` ou `Setas do Teclado`.
   - Correr: Segure `Shift`.
-  - Olhar: Clique e arraste o mouse ou dê 1 clique para travar a mira (Pointer Lock).
+  - Olhar: clique e arraste. Clicar ou tocar no piso caminha até o ponto.
   - Altura dos olhos calibrada a 1,68 m com colisão física nas paredes.
   - O cabeçalho no topo da tela identifica automaticamente o cômodo e a metragem onde você está pisando.
 
@@ -44,7 +44,7 @@ Mapa do código: [docs/agent/repository-map.md](docs/agent/repository-map.md).
   - Girar em órbita: Botão esquerdo do mouse e arraste.
   - Zoom: Roda do mouse (scroll).
   - Pan: Botão direito do mouse e arraste.
-  - Slider para regular a altura de corte das paredes (de 0,80 m a 2,70 m).
+  - Botão "Paredes baixas" (tecla `P`) e controle de altura de corte (0,80 m a 2,70 m), com tijolo aparente no topo.
 
 - **📐 Planta 2D (Zenital Técnica)**:
   - Vista superior ortográfica para conferência de layout e medidas.
@@ -65,17 +65,17 @@ Mapa do código: [docs/agent/repository-map.md](docs/agent/repository-map.md).
 
 | Ambiente | Dimensões Úteis (L × P) | Área Estimada | Acabamento do Piso |
 | :--- | :--- | :--- | :--- |
-| **Sala de Estar / Jantar** | 5,20 m × 4,45 m | 23,1 m² | Porcelanato Acetinado |
-| **Terraço Gourmet** | 3,97 m × 3,77 m | 15,0 m² | Porcelanato Externo / Deck |
-| **Suíte Master** | 2,81 m × 4,11 m | 11,6 m² | Piso Vinílico / Madeira |
-| **Cozinha** | 5,13 m × 1,82 m | 10,0 m² | Porcelanato Acetinado |
-| **Suíte 1** | 2,50 m × 2,84 m | 7,1 m² | Piso Vinílico / Madeira |
-| **Suíte 2** | 2,50 m × 2,50 m | 7,1 m² | Piso Vinílico / Madeira |
-| **Área de Serviço** | 2,69 m × 1,78 m | 4,4 m² | Cerâmica Técnica |
-| **Banho 1 (Suíte 1)** | 2,50 m × 1,33 m | 3,0 m² | Cerâmica Clara |
-| **Hall de Entrada** | 1,81 m × 2,17 m | 3,7 m² | Porcelanato Acetinado |
-| **Terraço Técnico (AC)** | 2,46 m × 1,10 m | 2,7 m² | Piso Cimentício |
-| **Banho 2 (Suíte 2)** | 1,34 m × 2,45 m | 2,9 m² | Cerâmica Clara |
-| **Circulação Íntima** | 2,50 m × 0,91 m | 2,7 m² | Piso Vinílico / Madeira |
-| **Banho Master (Cuba Dupla)** | 1,75 m × 2,45 m | 3,8 m² | Mármore / Porcelanato Polido |
-| **Lavabo Social** | 1,18 m × 1,54 m | 1,8 m² | Cerâmica Escura |
+| **Sala de Estar / Jantar** | 5,20 m × 4,45 m | 23,1 m² | Laminado Madeira Média |
+| **Terraço Gourmet** | 3,97 m × 3,77 m | 15,0 m² | Piso Frio 60×60 Cinza Claro |
+| **Suíte Master** | 2,81 m × 4,11 m | 11,6 m² | Laminado Madeira Média |
+| **Cozinha** | 5,13 m × 1,82 m | 10,0 m² | Piso Frio 60×60 Cinza Claro |
+| **Suíte 1** | 2,50 m × 2,84 m | 7,1 m² | Laminado Madeira Média |
+| **Suíte 2** | 2,50 m × 2,50 m | 7,1 m² | Laminado Madeira Média |
+| **Área de Serviço** | 2,69 m × 1,78 m | 4,4 m² | Piso Frio 60×60 Cinza Claro |
+| **Banho 1 (Suíte 1)** | 2,50 m × 1,33 m | 3,0 m² | Piso Frio 60×60 Cinza Claro |
+| **Hall de Entrada** | 1,81 m × 2,17 m | 3,7 m² | Laminado Madeira Média |
+| **Terraço Técnico (AC)** | 2,46 m × 1,10 m | 2,7 m² | Piso Frio 60×60 Cinza Claro |
+| **Banho 2 (Suíte 2)** | 1,34 m × 2,45 m | 2,9 m² | Piso Frio 60×60 Cinza Claro |
+| **Circulação Íntima** | 2,50 m × 0,91 m | 2,7 m² | Laminado Madeira Média |
+| **Banho Master (Cuba Dupla)** | 1,75 m × 2,45 m | 3,8 m² | Piso Frio 60×60 Cinza Claro |
+| **Lavabo Social** | 1,18 m × 1,54 m | 1,8 m² | Piso Frio 60×60 Cinza Claro |

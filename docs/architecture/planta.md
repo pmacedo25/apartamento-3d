@@ -28,10 +28,11 @@ Arquivo `data/rooms.js`.
 
 - `extraBoxes`: retângulos adicionais para cômodos em L.
 - `box`: `[x1, z1, x2, z2]`; define piso, forro, rótulo, minimapa e detecção do cômodo.
-- `floor`: `wood`, `deck_or_tile`, `tile_light`, `tile_dark`, `tile_service` (usa a textura padrão).
+- `floor`: `wood` (laminado madeira média) ou `tile_gray` (piso frio 60x60 cinza claro).
+- `short`: rótulo usado na barra de cômodos.
 - `spawn`: `[x, y, z, rotaçãoY]` do teleporte; `y` é substituído pela altura do observador.
 - `area`: valor informado, não é calculado a partir de `box`.
-- Cômodo novo também precisa de um botão em `index.html` (`onclick="teleportTo('<id>')"`).
+- Cômodo novo também precisa de um botão em `index.html` (`onclick="goToRoom('<id>')"`).
   A área do botão é atualizada por `src/core/state.js :: syncSidebarAreas`.
 
 ## Pilares, shafts e equipamentos
@@ -53,8 +54,9 @@ Arquivo `data/rooms.js`.
 - `minimap`: extensão representada no minimapa.
 - `planImage`: tamanho em metros da planta desenhada no piso.
 - `start`: posição inicial do observador.
+- `lowWallHeight` e `planWallHeight`: altura do modo paredes baixas e da planta 2D.
 
-Enquadramento da câmera da maquete e da planta 2D: `src/interaction/view-modes.js :: setMode`.
+Enquadramento da câmera da maquete e da planta 2D: `src/interaction/navigation.js :: frameApartment`.
 
 ## Lacunas conhecidas
 

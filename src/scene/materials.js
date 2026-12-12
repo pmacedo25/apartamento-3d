@@ -1,65 +1,68 @@
 // Texturas procedurais e materiais.
 
 // Procedural Canvas Textures for PBR (High albedo, bright and clean)
+function createRepeatingTexture(width, height, paint) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    paint(canvas.getContext('2d'), width, height);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 8;
+    return texture;
+}
+
+// Laminado madeira media: a textura cobre 1,20 m x 0,80 m (4 reguas de 20 cm).
+function paintWood(ctx, width, height) {
+    const rows = [
+        { joint: 0, shades: ['#70451f', '#683f1c'] },
+        { joint: 340, shades: ['#774b24', '#6c421e'] },
+        { joint: 170, shades: ['#643c1a', '#724822'] },
+        { joint: 430, shades: ['#6e441f', '#754a23'] }
+    ];
+    const rowHeight = height / rows.length;
+    rows.forEach((row, index) => {
+        const y = index * rowHeight;
+        ctx.fillStyle = row.shades[0];
+        ctx.fillRect(0, y, width, rowHeight);
+        ctx.fillStyle = row.shades[1];
+        ctx.fillRect(row.joint, y, width / 2, rowHeight);
+        ctx.fillRect(row.joint - width, y, width / 2, rowHeight);
+        ctx.fillStyle = 'rgba(60, 35, 15, 0.18)';
+        for (let grain = 1; grain < 5; grain++) {
+            ctx.fillRect(0, y + grain * rowHeight / 5, width, 1);
+        }
+        ctx.fillStyle = 'rgba(45, 26, 12, 0.65)';
+        ctx.fillRect(0, y, width, 2);
+        ctx.fillRect(row.joint, y, 2, rowHeight);
+    });
+}
+
+// Piso frio 60x60 cinza claro com rejunte.
+function paintTile(ctx, width, height) {
+    ctx.fillStyle = '#adb3b9';
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = '#5f666e';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(0, 0, width, height);
+}
+
+// Tijolo aparente no topo (corte) das paredes: a textura cobre 0,40 m x 0,20 m.
+function paintBrick(ctx, width, height) {
+    ctx.fillStyle = '#d9c3ad';
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#b4532f';
+    ctx.fillRect(2, 3, width / 2 - 4, height - 6);
+    ctx.fillStyle = '#a84a2a';
+    ctx.fillRect(width / 2 + 2, 3, width / 2 - 4, height - 6);
+}
+
 function initTextures() {
     try {
-        // 1. Porcelain Tile (Living / Kitchen / Hall) - Light Grey contrasting with white walls
-        const cvPorcelain = document.createElement('canvas');
-        cvPorcelain.width = 256; cvPorcelain.height = 256;
-        const ctxP = cvPorcelain.getContext('2d');
-        ctxP.fillStyle = '#b8bec6';
-        ctxP.fillRect(0, 0, 256, 256);
-        ctxP.strokeStyle = '#9ca4ae';
-        ctxP.lineWidth = 4;
-        ctxP.strokeRect(1, 1, 254, 254);
-        const texPorcelain = new THREE.CanvasTexture(cvPorcelain);
-        texPorcelain.wrapS = THREE.RepeatWrapping;
-        texPorcelain.wrapT = THREE.RepeatWrapping;
-        textures.porcelain = texPorcelain;
-
-        // 2. Wood Laminate Planks (Suites & Circulation)
-        const cvWood = document.createElement('canvas');
-        cvWood.width = 256; cvWood.height = 256;
-        const ctxW = cvWood.getContext('2d');
-        ctxW.fillStyle = '#ceb494';
-        ctxW.fillRect(0, 0, 256, 256);
-        for (let y = 0; y < 256; y += 42) {
-            ctxW.strokeStyle = '#ab8e6a';
-            ctxW.lineWidth = 2;
-            ctxW.beginPath(); ctxW.moveTo(0, y); ctxW.lineTo(256, y); ctxW.stroke();
-        }
-        const texWood = new THREE.CanvasTexture(cvWood);
-        texWood.wrapS = THREE.RepeatWrapping;
-        texWood.wrapT = THREE.RepeatWrapping;
-        textures.wood = texWood;
-
-        // 3. Terrace Outdoor Tile (Gourmet) - Distinct Outdoor Grey
-        const cvTerrace = document.createElement('canvas');
-        cvTerrace.width = 256; cvTerrace.height = 256;
-        const ctxT = cvTerrace.getContext('2d');
-        ctxT.fillStyle = '#a8b0b8';
-        ctxT.fillRect(0, 0, 256, 256);
-        ctxT.strokeStyle = '#858e98';
-        ctxT.lineWidth = 4;
-        ctxT.strokeRect(1, 1, 254, 254);
-        const texTerrace = new THREE.CanvasTexture(cvTerrace);
-        texTerrace.wrapS = THREE.RepeatWrapping;
-        texTerrace.wrapT = THREE.RepeatWrapping;
-        textures.terrace = texTerrace;
-
-        // 4. Bath Tile / Ceramic - Soft Light Grey Tile
-        const cvBath = document.createElement('canvas');
-        cvBath.width = 256; cvBath.height = 256;
-        const ctxB = cvBath.getContext('2d');
-        ctxB.fillStyle = '#b2b8c0';
-        ctxB.fillRect(0, 0, 256, 256);
-        ctxB.strokeStyle = '#929aa5';
-        ctxB.lineWidth = 4;
-        ctxB.strokeRect(1, 1, 254, 254);
-        const texBath = new THREE.CanvasTexture(cvBath);
-        texBath.wrapS = THREE.RepeatWrapping;
-        texBath.wrapT = THREE.RepeatWrapping;
-        textures.bath = texBath;
+        textures.wood = createRepeatingTexture(512, 512, paintWood);
+        textures.tile = createRepeatingTexture(256, 256, paintTile);
+        textures.brick = createRepeatingTexture(128, 64, paintBrick);
     } catch(e) {
         console.warn('Erro ao criar texturas procedurais:', e);
     }

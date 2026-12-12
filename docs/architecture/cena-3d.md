@@ -14,11 +14,17 @@
 | Luz dia, ocaso, noite | `src/scene/lighting.js` | `setupLighting` |
 | Pisos, forro, laje | `src/scene/floors.js` | `buildFloors` |
 | Paredes e recorte dos vãos | `src/scene/walls.js` | `buildWalls` |
+| Corte horizontal e tijolo no topo | `src/scene/cut.js` | `enableWallCut`, `addWallCap`, `applyWallCut` |
 | Portas, janelas, correr, guarda-corpo | `src/scene/openings.js` | `buildDoorFrameAndLeaf`, `buildSlidingGlassWall`, `buildSlidingDoor2Leaves` |
 | Pilares e shafts | `src/scene/structure.js` | `buildPillars`, `buildShafts` |
 | Bancadas, louças, boxes | `src/scene/fixtures.js` | `buildFixtures`, `buildFaucet` |
 | Planta no piso e rótulos | `src/scene/annotations.js` | `buildFloorPlanOverlay`, `buildRoomLabels` |
 | Renderer WebGL | `src/core/renderer.js` | `createSafeRenderer` |
+
+## Corte das paredes
+
+- O corte é um plano de recorte aplicado aos materiais de alvenaria e esquadrias; nada é escalado.
+- Todo bloco novo de alvenaria precisa de `addWallCap`, senão fica oco quando cortado.
 
 ## Planta no piso
 

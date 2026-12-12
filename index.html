@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>HI VIEW - Tour 3D Interativo (125,79 m²)</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -11,7 +11,7 @@
   <!-- Top Bar -->
   <header>
     <div class="header-left">
-      <button class="btn-menu-toggle" onclick="toggleSidebar()">☰ Cômodos</button>
+      <button class="btn-menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰<span> Menu</span></button>
       <div class="header-title">
         <span>HI VIEW</span>
         <span class="tag">125,79 m²</span>
@@ -20,18 +20,18 @@
     </div>
 
     <div id="current-room-badge" class="current-room">
-      📍 <b>Sala de Estar / Jantar</b> <span style="opacity:0.75">(29.4 m²)</span>
+      📍 <b>Sala de Estar / Jantar</b> <span style="opacity:0.75">(23.1 m²)</span>
     </div>
 
     <div class="mode-switcher">
       <button id="btn-fps" class="mode-btn" onclick="setMode('fps')">
-        🚶 1ª Pessoa
+        🚶 <span>1ª Pessoa</span>
       </button>
       <button id="btn-orbit" class="mode-btn active" onclick="setMode('orbit')">
-        🏠 Maquete 3D
+        🏠 <span>Maquete</span>
       </button>
       <button id="btn-plan" class="mode-btn" onclick="setMode('plan')">
-        📐 Planta 2D
+        📐 <span>Planta</span>
       </button>
     </div>
   </header>
@@ -46,65 +46,65 @@
       
       <!-- Room Teleports -->
       <div>
-        <div class="nav-section-title">Ir para Cômodo (Teleporte)</div>
+        <div class="nav-section-title">Ir para Cômodo</div>
         <div class="room-list">
-          <button class="room-btn" onclick="teleportTo('sala')">
+          <button class="room-btn" onclick="goToRoom('sala')">
             <span>🛋️ Sala de Estar / Jantar</span>
             <span class="badge">29,4 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('terraco')">
+          <button class="room-btn" onclick="goToRoom('terraco')">
             <span>🍷 Terraço Gourmet</span>
             <span class="badge">16,0 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('cozinha')">
+          <button class="room-btn" onclick="goToRoom('cozinha')">
             <span>🍳 Cozinha</span>
             <span class="badge">9,0 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('servico')">
+          <button class="room-btn" onclick="goToRoom('servico')">
             <span>🧺 Área de Serviço</span>
             <span class="badge">5,4 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('hall')">
+          <button class="room-btn" onclick="goToRoom('hall')">
             <span>🚪 Hall de Entrada</span>
             <span class="badge">4,1 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('lavabo')">
+          <button class="room-btn" onclick="goToRoom('lavabo')">
             <span>🚻 Lavabo Social</span>
             <span class="badge">2,7 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('circulacao')">
+          <button class="room-btn" onclick="goToRoom('circulacao')">
             <span>🚶 Circulação Íntima</span>
             <span class="badge">4,3 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('suite_master')">
+          <button class="room-btn" onclick="goToRoom('suite_master')">
             <span>👑 Suíte Master</span>
             <span class="badge">14,5 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('closet_master')">
+          <button class="room-btn" onclick="goToRoom('closet_master')">
             <span>👔 Closet Master</span>
             <span class="badge">5,2 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('banho_master')">
+          <button class="room-btn" onclick="goToRoom('banho_master')">
             <span>🚿 Banho Master (Cuba Dupla)</span>
             <span class="badge">4,8 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('suite2')">
+          <button class="room-btn" onclick="goToRoom('suite2')">
             <span>🛏️ Suíte 2</span>
             <span class="badge">6,4 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('banho2')">
+          <button class="room-btn" onclick="goToRoom('banho2')">
             <span>🚿 Banho 2</span>
             <span class="badge">3,6 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('suite1')">
+          <button class="room-btn" onclick="goToRoom('suite1')">
             <span>🛏️ Suíte 1</span>
             <span class="badge">8,4 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('banho1')">
+          <button class="room-btn" onclick="goToRoom('banho1')">
             <span>🚿 Banho 1</span>
             <span class="badge">4,7 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('terraco_tecnico')">
+          <button class="room-btn" onclick="goToRoom('terraco_tecnico')">
             <span>❄️ Terraço Técnico (AC)</span>
             <span class="badge">3,4 m²</span>
           </button>
@@ -176,6 +176,17 @@
   <!-- 3D Canvas Viewport -->
   <div id="viewport-container"></div>
 
+  <!-- Controles de vista -->
+  <div id="view-tools">
+    <button id="btn-low-walls" class="tool-btn tool-wide" onclick="toggleLowWalls()" aria-pressed="false">🧱 Paredes baixas</button>
+    <button class="tool-btn" onclick="zoomView(0.75)" data-hide-fps aria-label="Aproximar">+</button>
+    <button class="tool-btn" onclick="zoomView(1.33)" data-hide-fps aria-label="Afastar">−</button>
+    <button class="tool-btn tool-wide" onclick="resetView()">⤢ Ver tudo</button>
+  </div>
+
+  <!-- Atalhos de comodo -->
+  <nav id="room-bar" aria-label="Cômodos"></nav>
+
   <!-- FPS Crosshair -->
   <div id="fps-crosshair"></div>
 
@@ -184,8 +195,9 @@
 
   <!-- Navigation Help HUD (Desktop only) -->
   <div id="navigation-help">
-    <span><b>1ª Pessoa:</b> W, A, S, D para andar | Arraste mouse para olhar | <b>[E]</b> ou Clique para abrir portas | Shift corre</span>
-    <span><b>Maquete:</b> Botão esquerdo gira órbita | Roda mouse zoom</span>
+    <span><b>Clique no piso:</b> aproxima · <b>duplo clique:</b> entra ali</span>
+    <span><b>Arraste:</b> gira · <b>WASD:</b> move · <b>Roda:</b> zoom</span>
+    <span><b>P:</b> paredes baixas · <b>R:</b> ver tudo · <b>E:</b> porta</span>
   </div>
 
   <!-- Door Interaction HUD (Desktop & Mobile) -->
@@ -241,6 +253,7 @@
   <script src="src/core/renderer.js"></script>
   <script src="src/scene/materials.js"></script>
   <script src="src/scene/lighting.js"></script>
+  <script src="src/scene/cut.js"></script>
   <script src="src/scene/floors.js"></script>
   <script src="src/scene/walls.js"></script>
   <script src="src/scene/structure.js"></script>
@@ -249,6 +262,7 @@
   <script src="src/scene/annotations.js"></script>
   <script src="src/interaction/doors.js"></script>
   <script src="src/interaction/view-modes.js"></script>
+  <script src="src/interaction/navigation.js"></script>
   <script src="src/interaction/input.js"></script>
   <script src="src/interaction/movement.js"></script>
   <script src="src/interaction/measure.js"></script>

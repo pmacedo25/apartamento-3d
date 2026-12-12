@@ -15,6 +15,8 @@ window.APARTMENT_GEOMETRY = {
         "walkBounds": { "minX": 0.85, "maxX": 13.0, "minZ": 0.35, "maxZ": 10.75 },
         "minimap": { "w": 14.0, "d": 12.0 },
         "planImage": { "w": 13.494, "d": 11.377 },
-        "start": { "x": 7.60, "z": 4.40 }
+        "start": { "x": 7.60, "z": 4.40 },
+        "lowWallHeight": 1.0,
+        "planWallHeight": 1.2
     }
 };

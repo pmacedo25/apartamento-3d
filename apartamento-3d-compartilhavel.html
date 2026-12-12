@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>HI VIEW - Tour 3D Interativo (125,79 m²)</title>
   <style>
 :root {
@@ -339,6 +339,66 @@ aside {
   50% { transform: translateX(-50%) scale(1.03); }
 }
 
+/* Menu recolhivel e barra de ferramentas */
+.btn-menu-toggle { display: block; }
+aside.collapsed { transform: translateX(-110%); }
+body.sidebar-collapsed #navigation-help,
+body.sidebar-collapsed #room-bar { left: 12px; }
+
+#view-tools {
+  position: absolute; right: 16px; top: 74px; z-index: 95;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.tool-btn {
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--panel-border); border-radius: 12px;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  touch-action: manipulation;
+}
+.tool-wide { font-size: 12px; }
+.tool-btn.active { background: var(--accent); color: #121316; }
+body[data-mode="fps"] [data-hide-fps] { display: none; }
+
+#room-bar {
+  position: absolute; left: 306px; right: 200px; bottom: 16px; z-index: 92;
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px;
+  touch-action: pan-x; scrollbar-width: thin;
+}
+.room-chip {
+  flex: 0 0 auto; min-height: 40px; padding: 0 14px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--panel-border); border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  touch-action: pan-x;
+}
+.room-chip.active { background: var(--accent); color: #121316; }
+#navigation-help { bottom: 68px; right: 200px; width: max-content; max-width: calc(100vw - 520px); flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+  .btn-menu-toggle span, .header-title, .mode-btn span { display: none; }
+  .btn-menu-toggle, .mode-btn { min-width: 44px; min-height: 38px; justify-content: center; }
+  .mode-btn { font-size: 18px; }
+  .mode-btn.active span { display: inline; font-size: 12px; }
+  aside.collapsed { transform: translateX(-110%); }
+  aside.collapsed.open { transform: translateX(0); }
+  #navigation-help { display: none; }
+  #view-tools { right: 8px; top: 64px; }
+  #room-bar {
+    left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  #minimap-container { display: none; }
+  body[data-mode="fps"] #minimap-container {
+    display: flex; bottom: calc(64px + env(safe-area-inset-bottom)); right: 8px;
+  }
+  #virtual-joystick-container { bottom: calc(68px + env(safe-area-inset-bottom)); left: 16px; }
+  .door-mobile-btn {
+    bottom: calc(184px + env(safe-area-inset-bottom)); right: 8px; max-width: 60vw;
+  }
+  .door-toast { top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); white-space: nowrap; }
+}
+
 </style>
 </head>
 <body>
@@ -346,7 +406,7 @@ aside {
   <!-- Top Bar -->
   <header>
     <div class="header-left">
-      <button class="btn-menu-toggle" onclick="toggleSidebar()">☰ Cômodos</button>
+      <button class="btn-menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰<span> Menu</span></button>
       <div class="header-title">
         <span>HI VIEW</span>
         <span class="tag">125,79 m²</span>
@@ -355,18 +415,18 @@ aside {
     </div>
 
     <div id="current-room-badge" class="current-room">
-      📍 <b>Sala de Estar / Jantar</b> <span style="opacity:0.75">(29.4 m²)</span>
+      📍 <b>Sala de Estar / Jantar</b> <span style="opacity:0.75">(23.1 m²)</span>
     </div>
 
     <div class="mode-switcher">
       <button id="btn-fps" class="mode-btn" onclick="setMode('fps')">
-        🚶 1ª Pessoa
+        🚶 <span>1ª Pessoa</span>
       </button>
       <button id="btn-orbit" class="mode-btn active" onclick="setMode('orbit')">
-        🏠 Maquete 3D
+        🏠 <span>Maquete</span>
       </button>
       <button id="btn-plan" class="mode-btn" onclick="setMode('plan')">
-        📐 Planta 2D
+        📐 <span>Planta</span>
       </button>
     </div>
   </header>
@@ -381,65 +441,65 @@ aside {
       
       <!-- Room Teleports -->
       <div>
-        <div class="nav-section-title">Ir para Cômodo (Teleporte)</div>
+        <div class="nav-section-title">Ir para Cômodo</div>
         <div class="room-list">
-          <button class="room-btn" onclick="teleportTo('sala')">
+          <button class="room-btn" onclick="goToRoom('sala')">
             <span>🛋️ Sala de Estar / Jantar</span>
             <span class="badge">29,4 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('terraco')">
+          <button class="room-btn" onclick="goToRoom('terraco')">
             <span>🍷 Terraço Gourmet</span>
             <span class="badge">16,0 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('cozinha')">
+          <button class="room-btn" onclick="goToRoom('cozinha')">
             <span>🍳 Cozinha</span>
             <span class="badge">9,0 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('servico')">
+          <button class="room-btn" onclick="goToRoom('servico')">
             <span>🧺 Área de Serviço</span>
             <span class="badge">5,4 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('hall')">
+          <button class="room-btn" onclick="goToRoom('hall')">
             <span>🚪 Hall de Entrada</span>
             <span class="badge">4,1 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('lavabo')">
+          <button class="room-btn" onclick="goToRoom('lavabo')">
             <span>🚻 Lavabo Social</span>
             <span class="badge">2,7 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('circulacao')">
+          <button class="room-btn" onclick="goToRoom('circulacao')">
             <span>🚶 Circulação Íntima</span>
             <span class="badge">4,3 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('suite_master')">
+          <button class="room-btn" onclick="goToRoom('suite_master')">
             <span>👑 Suíte Master</span>
             <span class="badge">14,5 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('closet_master')">
+          <button class="room-btn" onclick="goToRoom('closet_master')">
             <span>👔 Closet Master</span>
             <span class="badge">5,2 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('banho_master')">
+          <button class="room-btn" onclick="goToRoom('banho_master')">
             <span>🚿 Banho Master (Cuba Dupla)</span>
             <span class="badge">4,8 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('suite2')">
+          <button class="room-btn" onclick="goToRoom('suite2')">
             <span>🛏️ Suíte 2</span>
             <span class="badge">6,4 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('banho2')">
+          <button class="room-btn" onclick="goToRoom('banho2')">
             <span>🚿 Banho 2</span>
             <span class="badge">3,6 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('suite1')">
+          <button class="room-btn" onclick="goToRoom('suite1')">
             <span>🛏️ Suíte 1</span>
             <span class="badge">8,4 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('banho1')">
+          <button class="room-btn" onclick="goToRoom('banho1')">
             <span>🚿 Banho 1</span>
             <span class="badge">4,7 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('terraco_tecnico')">
+          <button class="room-btn" onclick="goToRoom('terraco_tecnico')">
             <span>❄️ Terraço Técnico (AC)</span>
             <span class="badge">3,4 m²</span>
           </button>
@@ -511,6 +571,17 @@ aside {
   <!-- 3D Canvas Viewport -->
   <div id="viewport-container"></div>
 
+  <!-- Controles de vista -->
+  <div id="view-tools">
+    <button id="btn-low-walls" class="tool-btn tool-wide" onclick="toggleLowWalls()" aria-pressed="false">🧱 Paredes baixas</button>
+    <button class="tool-btn" onclick="zoomView(0.75)" data-hide-fps aria-label="Aproximar">+</button>
+    <button class="tool-btn" onclick="zoomView(1.33)" data-hide-fps aria-label="Afastar">−</button>
+    <button class="tool-btn tool-wide" onclick="resetView()">⤢ Ver tudo</button>
+  </div>
+
+  <!-- Atalhos de comodo -->
+  <nav id="room-bar" aria-label="Cômodos"></nav>
+
   <!-- FPS Crosshair -->
   <div id="fps-crosshair"></div>
 
@@ -519,8 +590,9 @@ aside {
 
   <!-- Navigation Help HUD (Desktop only) -->
   <div id="navigation-help">
-    <span><b>1ª Pessoa:</b> W, A, S, D para andar | Arraste mouse para olhar | <b>[E]</b> ou Clique para abrir portas | Shift corre</span>
-    <span><b>Maquete:</b> Botão esquerdo gira órbita | Roda mouse zoom</span>
+    <span><b>Clique no piso:</b> aproxima · <b>duplo clique:</b> entra ali</span>
+    <span><b>Arraste:</b> gira · <b>WASD:</b> move · <b>Roda:</b> zoom</span>
+    <span><b>P:</b> paredes baixas · <b>R:</b> ver tudo · <b>E:</b> porta</span>
   </div>
 
   <!-- Door Interaction HUD (Desktop & Mobile) -->
@@ -1643,7 +1715,9 @@ window.APARTMENT_GEOMETRY = {
         "walkBounds": { "minX": 0.85, "maxX": 13.0, "minZ": 0.35, "maxZ": 10.75 },
         "minimap": { "w": 14.0, "d": 12.0 },
         "planImage": { "w": 13.494, "d": 11.377 },
-        "start": { "x": 7.60, "z": 4.40 }
+        "start": { "x": 7.60, "z": 4.40 },
+        "lowWallHeight": 1.0,
+        "planWallHeight": 1.2
     }
 };
 
@@ -1652,21 +1726,21 @@ window.APARTMENT_GEOMETRY = {
 // Comodos. box = [x1, z1, x2, z2] ate o eixo das paredes; extraBoxes completa comodos em L.
 // area = area interna em m2 medida na planta. spawn = [x, y, z, rotacaoY] do teleporte.
 window.APARTMENT_GEOMETRY.rooms = [
-    { id: "sala", name: "Living & Estar / Jantar", area: 23.1, box: [5.12, 2.09, 10.52, 6.7], floor: "tile_light", spawn: [7.6, 1.6, 4.4, 1.57] },
-    { id: "terraco", name: "Terraço Gourmet", area: 15.0, box: [0.63, 2.7, 5.12, 6.67], extraBoxes: [[0.63, 2.07, 3.85, 2.7]], floor: "deck_or_tile", spawn: [2.8, 1.6, 4.5, 0.0] },
-    { id: "cozinha", name: "Cozinha", area: 10.0, box: [3.85, 0.07, 9.16, 2.09], extraBoxes: [[3.85, 2.09, 5.12, 2.7]], floor: "tile_light", spawn: [6.4, 1.6, 1.3, 1.57] },
-    { id: "servico", name: "Área de Serviço", area: 4.4, box: [0.63, 0.07, 3.85, 2.07], floor: "tile_service", spawn: [2.2, 1.6, 1.3, -1.57] },
-    { id: "hall", name: "Hall Social Privativo", area: 3.7, box: [10.52, 0.93, 12.34, 3.28], floor: "tile_light", spawn: [11.4, 1.6, 2.3, 1.57] },
-    { id: "lavabo", name: "Lavabo Social", area: 1.8, box: [9.16, 0.07, 10.52, 2.09], floor: "tile_dark", spawn: [9.65, 1.6, 1.6, 0.0] },
-    { id: "circulacao", name: "Circulação Íntima & Roupeiro", area: 2.7, box: [7.84, 6.7, 10.52, 7.77], extraBoxes: [[7.84, 7.77, 8.84, 8.31]], floor: "wood", spawn: [9.2, 1.6, 7.2, 1.57] },
-    { id: "suite_master", name: "Suíte Master", area: 11.6, box: [1.46, 6.7, 4.45, 11.0], floor: "wood", spawn: [3.0, 1.6, 8.8, -1.57] },
-    { id: "closet_master", name: "Closet Master", area: 5.1, box: [4.45, 6.7, 7.84, 8.36], floor: "wood", spawn: [6.0, 1.6, 7.5, 1.57] },
-    { id: "banho_master", name: "Banho Master (Cuba Dupla)", area: 3.8, box: [4.45, 8.36, 6.345, 11.0], floor: "tile_light", spawn: [5.45, 1.6, 9.1, 3.14] },
-    { id: "suite2", name: "Suíte 2", area: 7.1, box: [7.84, 8.31, 10.52, 11.0], extraBoxes: [[8.84, 7.77, 10.52, 8.31]], floor: "wood", spawn: [9.2, 1.6, 9.6, 3.14] },
-    { id: "banho2", name: "Banho 2", area: 2.9, box: [6.345, 8.36, 7.84, 11.0], floor: "tile_light", spawn: [7.3, 1.6, 9.2, 3.14] },
-    { id: "suite1", name: "Suíte 1", area: 7.1, box: [10.52, 4.77, 13.23, 7.8], floor: "wood", spawn: [11.9, 1.6, 6.2, 3.14] },
-    { id: "banho1", name: "Banho 1", area: 3.0, box: [10.52, 3.28, 13.23, 4.77], floor: "tile_light", spawn: [11.3, 1.6, 4.2, -1.57] },
-    { id: "terraco_tecnico", name: "Terraço Técnico (AC)", area: 2.7, box: [10.52, 7.8, 13.23, 9.05], floor: "deck_or_tile", spawn: [11.6, 1.6, 8.4, 0.0] }
+    { id: "sala", short: "Sala", name: "Living & Estar / Jantar", area: 23.1, box: [5.12, 2.09, 10.52, 6.7], floor: "wood", spawn: [7.6, 1.6, 4.4, 1.57] },
+    { id: "terraco", short: "Terraço", name: "Terraço Gourmet", area: 15.0, box: [0.63, 2.7, 5.12, 6.67], extraBoxes: [[0.63, 2.07, 3.85, 2.7]], floor: "tile_gray", spawn: [2.8, 1.6, 4.5, 0.0] },
+    { id: "cozinha", short: "Cozinha", name: "Cozinha", area: 10.0, box: [3.85, 0.07, 9.16, 2.09], extraBoxes: [[3.85, 2.09, 5.12, 2.7]], floor: "tile_gray", spawn: [6.4, 1.6, 1.3, 1.57] },
+    { id: "servico", short: "Serviço", name: "Área de Serviço", area: 4.4, box: [0.63, 0.07, 3.85, 2.07], floor: "tile_gray", spawn: [2.2, 1.6, 1.3, -1.57] },
+    { id: "hall", short: "Hall", name: "Hall Social Privativo", area: 3.7, box: [10.52, 0.93, 12.34, 3.28], floor: "wood", spawn: [11.4, 1.6, 2.3, 1.57] },
+    { id: "lavabo", short: "Lavabo", name: "Lavabo Social", area: 1.8, box: [9.16, 0.07, 10.52, 2.09], floor: "tile_gray", spawn: [9.65, 1.6, 1.6, 0.0] },
+    { id: "circulacao", short: "Corredor", name: "Circulação Íntima & Roupeiro", area: 2.7, box: [7.84, 6.7, 10.52, 7.77], extraBoxes: [[7.84, 7.77, 8.84, 8.31]], floor: "wood", spawn: [9.2, 1.6, 7.2, 1.57] },
+    { id: "suite_master", short: "Suíte Master", name: "Suíte Master", area: 11.6, box: [1.46, 6.7, 4.45, 11.0], floor: "wood", spawn: [3.0, 1.6, 8.8, -1.57] },
+    { id: "closet_master", short: "Closet", name: "Closet Master", area: 5.1, box: [4.45, 6.7, 7.84, 8.36], floor: "wood", spawn: [6.0, 1.6, 7.5, 1.57] },
+    { id: "banho_master", short: "Banho Master", name: "Banho Master (Cuba Dupla)", area: 3.8, box: [4.45, 8.36, 6.345, 11.0], floor: "tile_gray", spawn: [5.45, 1.6, 9.1, 3.14] },
+    { id: "suite2", short: "Suíte 2", name: "Suíte 2", area: 7.1, box: [7.84, 8.31, 10.52, 11.0], extraBoxes: [[8.84, 7.77, 10.52, 8.31]], floor: "wood", spawn: [9.2, 1.6, 9.6, 3.14] },
+    { id: "banho2", short: "Banho 2", name: "Banho 2", area: 2.9, box: [6.345, 8.36, 7.84, 11.0], floor: "tile_gray", spawn: [7.3, 1.6, 9.2, 3.14] },
+    { id: "suite1", short: "Suíte 1", name: "Suíte 1", area: 7.1, box: [10.52, 4.77, 13.23, 7.8], floor: "wood", spawn: [11.9, 1.6, 6.2, 3.14] },
+    { id: "banho1", short: "Banho 1", name: "Banho 1", area: 3.0, box: [10.52, 3.28, 13.23, 4.77], floor: "tile_gray", spawn: [11.3, 1.6, 4.2, -1.57] },
+    { id: "terraco_tecnico", short: "Varanda AC", name: "Terraço Técnico (AC)", area: 2.7, box: [10.52, 7.8, 13.23, 9.05], floor: "tile_gray", spawn: [11.6, 1.6, 8.4, 0.0] }
 ];
 
 </script>
@@ -1698,11 +1772,6 @@ window.APARTMENT_GEOMETRY.walls = [
     { id: "kitchen_terrace", x1: 3.85, z1: 2.7, x2: 5.12, z2: 2.7, thick: 0.17, height: 2.7, type: "interior",
       openings: [
         { type: "door", start: 0.19, width: 0.91, height: 2.1, hinge: "start", opens: "n", label: "Porta Cozinha / Terraço" }
-      ] },
-    { id: "kitchen_living_return", x1: 5.12, z1: 2.09, x2: 5.12, z2: 2.7, thick: 0.2, height: 2.7, type: "interior", openings: [] },
-    { id: "kitchen_living", x1: 5.12, z1: 2.09, x2: 9.16, z2: 2.09, thick: 0.16, height: 2.7, type: "interior",
-      openings: [
-        { type: "door", start: 2.99, width: 0.85, height: 2.1, hinge: "end", opens: "n", label: "Porta Cozinha / Sala" }
       ] },
     { id: "lavabo_west", x1: 9.16, z1: 0.07, x2: 9.16, z2: 2.09, thick: 0.15, height: 2.7, type: "interior", openings: [] },
     { id: "lavabo_south", x1: 9.16, z1: 2.09, x2: 10.62, z2: 2.09, thick: 0.16, height: 2.7, type: "interior",
@@ -1854,7 +1923,7 @@ const LAYOUT = APARTMENT_DATA.layout;
 // Menu lateral usa as mesmas áreas das legendas 3D (fonte única: apartment_geometry.js)
 (function syncSidebarAreas() {
     const run = () => (APARTMENT_DATA.rooms || []).forEach(r => {
-        const badge = document.querySelector(`.room-btn[onclick="teleportTo('${r.id}')"] .badge`);
+        const badge = document.querySelector(`.room-btn[onclick="goToRoom('${r.id}')"] .badge`);
         if (badge) badge.textContent = r.area.toFixed(1).replace('.', ',') + ' m²';
     });
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
@@ -1884,10 +1953,12 @@ const player = {
 };
 const keys = { w: false, a: false, s: false, d: false, shift: false };
 const touchJoystick = { active: false, startX: 0, startY: 0, moveX: 0, moveZ: 0 };
-let isPointerLocked = false;
 let isDraggingFPS = false;
 let prevMousePos = { x: 0, y: 0 };
 let currentRoom = null;
+
+// Altura de corte das paredes escolhida pelo usuario, em metros.
+let wallsHeight = 2.7;
 
 // Interactive Doors
 const interactiveDoors = [];
@@ -2007,65 +2078,68 @@ function createSafeRenderer(container) {
 // Texturas procedurais e materiais.
 
 // Procedural Canvas Textures for PBR (High albedo, bright and clean)
+function createRepeatingTexture(width, height, paint) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    paint(canvas.getContext('2d'), width, height);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 8;
+    return texture;
+}
+
+// Laminado madeira media: a textura cobre 1,20 m x 0,80 m (4 reguas de 20 cm).
+function paintWood(ctx, width, height) {
+    const rows = [
+        { joint: 0, shades: ['#70451f', '#683f1c'] },
+        { joint: 340, shades: ['#774b24', '#6c421e'] },
+        { joint: 170, shades: ['#643c1a', '#724822'] },
+        { joint: 430, shades: ['#6e441f', '#754a23'] }
+    ];
+    const rowHeight = height / rows.length;
+    rows.forEach((row, index) => {
+        const y = index * rowHeight;
+        ctx.fillStyle = row.shades[0];
+        ctx.fillRect(0, y, width, rowHeight);
+        ctx.fillStyle = row.shades[1];
+        ctx.fillRect(row.joint, y, width / 2, rowHeight);
+        ctx.fillRect(row.joint - width, y, width / 2, rowHeight);
+        ctx.fillStyle = 'rgba(60, 35, 15, 0.18)';
+        for (let grain = 1; grain < 5; grain++) {
+            ctx.fillRect(0, y + grain * rowHeight / 5, width, 1);
+        }
+        ctx.fillStyle = 'rgba(45, 26, 12, 0.65)';
+        ctx.fillRect(0, y, width, 2);
+        ctx.fillRect(row.joint, y, 2, rowHeight);
+    });
+}
+
+// Piso frio 60x60 cinza claro com rejunte.
+function paintTile(ctx, width, height) {
+    ctx.fillStyle = '#adb3b9';
+    ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = '#5f666e';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(0, 0, width, height);
+}
+
+// Tijolo aparente no topo (corte) das paredes: a textura cobre 0,40 m x 0,20 m.
+function paintBrick(ctx, width, height) {
+    ctx.fillStyle = '#d9c3ad';
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = '#b4532f';
+    ctx.fillRect(2, 3, width / 2 - 4, height - 6);
+    ctx.fillStyle = '#a84a2a';
+    ctx.fillRect(width / 2 + 2, 3, width / 2 - 4, height - 6);
+}
+
 function initTextures() {
     try {
-        // 1. Porcelain Tile (Living / Kitchen / Hall) - Light Grey contrasting with white walls
-        const cvPorcelain = document.createElement('canvas');
-        cvPorcelain.width = 256; cvPorcelain.height = 256;
-        const ctxP = cvPorcelain.getContext('2d');
-        ctxP.fillStyle = '#b8bec6';
-        ctxP.fillRect(0, 0, 256, 256);
-        ctxP.strokeStyle = '#9ca4ae';
-        ctxP.lineWidth = 4;
-        ctxP.strokeRect(1, 1, 254, 254);
-        const texPorcelain = new THREE.CanvasTexture(cvPorcelain);
-        texPorcelain.wrapS = THREE.RepeatWrapping;
-        texPorcelain.wrapT = THREE.RepeatWrapping;
-        textures.porcelain = texPorcelain;
-
-        // 2. Wood Laminate Planks (Suites & Circulation)
-        const cvWood = document.createElement('canvas');
-        cvWood.width = 256; cvWood.height = 256;
-        const ctxW = cvWood.getContext('2d');
-        ctxW.fillStyle = '#ceb494';
-        ctxW.fillRect(0, 0, 256, 256);
-        for (let y = 0; y < 256; y += 42) {
-            ctxW.strokeStyle = '#ab8e6a';
-            ctxW.lineWidth = 2;
-            ctxW.beginPath(); ctxW.moveTo(0, y); ctxW.lineTo(256, y); ctxW.stroke();
-        }
-        const texWood = new THREE.CanvasTexture(cvWood);
-        texWood.wrapS = THREE.RepeatWrapping;
-        texWood.wrapT = THREE.RepeatWrapping;
-        textures.wood = texWood;
-
-        // 3. Terrace Outdoor Tile (Gourmet) - Distinct Outdoor Grey
-        const cvTerrace = document.createElement('canvas');
-        cvTerrace.width = 256; cvTerrace.height = 256;
-        const ctxT = cvTerrace.getContext('2d');
-        ctxT.fillStyle = '#a8b0b8';
-        ctxT.fillRect(0, 0, 256, 256);
-        ctxT.strokeStyle = '#858e98';
-        ctxT.lineWidth = 4;
-        ctxT.strokeRect(1, 1, 254, 254);
-        const texTerrace = new THREE.CanvasTexture(cvTerrace);
-        texTerrace.wrapS = THREE.RepeatWrapping;
-        texTerrace.wrapT = THREE.RepeatWrapping;
-        textures.terrace = texTerrace;
-
-        // 4. Bath Tile / Ceramic - Soft Light Grey Tile
-        const cvBath = document.createElement('canvas');
-        cvBath.width = 256; cvBath.height = 256;
-        const ctxB = cvBath.getContext('2d');
-        ctxB.fillStyle = '#b2b8c0';
-        ctxB.fillRect(0, 0, 256, 256);
-        ctxB.strokeStyle = '#929aa5';
-        ctxB.lineWidth = 4;
-        ctxB.strokeRect(1, 1, 254, 254);
-        const texBath = new THREE.CanvasTexture(cvBath);
-        texBath.wrapS = THREE.RepeatWrapping;
-        texBath.wrapT = THREE.RepeatWrapping;
-        textures.bath = texBath;
+        textures.wood = createRepeatingTexture(512, 512, paintWood);
+        textures.tile = createRepeatingTexture(256, 256, paintTile);
+        textures.brick = createRepeatingTexture(128, 64, paintBrick);
     } catch(e) {
         console.warn('Erro ao criar texturas procedurais:', e);
     }
@@ -2104,18 +2178,18 @@ function setupLighting(preset = 'day') {
     if (preset === 'day') {
         scene.background = new THREE.Color(0x16181d);
 
-        hemiLight = new THREE.HemisphereLight(0xffffff, 0x4a505b, 0.95);
+        hemiLight = new THREE.HemisphereLight(0xffffff, 0x4a505b, 0.8);
         scene.add(hemiLight);
 
-        dirLight = new THREE.DirectionalLight(0xfffbf2, 0.85);
+        dirLight = new THREE.DirectionalLight(0xfffbf2, 0.62);
         dirLight.position.set(-12, 18, 6);
         scene.add(dirLight);
 
-        fillLight = new THREE.DirectionalLight(0xe8f0fc, 0.45);
+        fillLight = new THREE.DirectionalLight(0xe8f0fc, 0.3);
         fillLight.position.set(12, 14, -8);
         scene.add(fillLight);
 
-        ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+        ambientLight = new THREE.AmbientLight(0xffffff, 0.24);
         scene.add(ambientLight);
 
     } else if (preset === 'sunset') {
@@ -2160,6 +2234,53 @@ function setupLighting(preset = 'day') {
 
 </script>
   <script>
+// Corte horizontal das paredes: recorta a alvenaria na altura pedida e tampa o topo com tijolo.
+// As portas continuam abertas no corte porque a verga acima da altura deixa de ser desenhada.
+
+const cutPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 2.7);
+const wallCaps = [];
+
+function enableWallCut() {
+    renderer.localClippingEnabled = true;
+    wallCaps.length = 0;
+    [wallMaterial, baseboardMaterial, pillarMaterial, shaftMaterial, beamMaterial, frameMaterial,
+        doorWoodMaterial, glassMaterial, showerGlassMat, chromeMat].forEach(material => {
+        material.clippingPlanes = [cutPlane];
+    });
+}
+
+// Tampa de um bloco de alvenaria que vai de y0 a y1, com centro (x, z) dentro de parent.
+function addWallCap(parent, x, z, width, depth, y0, y1) {
+    const texture = textures.brick ? textures.brick.clone() : null;
+    if (texture) {
+        texture.needsUpdate = true;
+        const along = Math.max(width, depth);
+        const across = Math.min(width, depth);
+        texture.repeat.set(along / 0.4, Math.max(1, Math.round(across / 0.2)));
+        if (depth > width) {
+            texture.center.set(0.5, 0.5);
+            texture.rotation = Math.PI / 2;
+        }
+    }
+    const material = new THREE.MeshBasicMaterial({ map: texture, color: texture ? 0xffffff : 0xb4532f });
+    const cap = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), material);
+    cap.rotation.x = -Math.PI / 2;
+    cap.position.set(x, y1, z);
+    cap.userData = { y0: y0, y1: y1 };
+    parent.add(cap);
+    wallCaps.push(cap);
+}
+
+function applyWallCut(height) {
+    cutPlane.constant = height + 0.002;
+    wallCaps.forEach(cap => {
+        cap.visible = cap.userData.y0 < height && height <= cap.userData.y1 + 0.001;
+        cap.position.y = height + 0.001;
+    });
+}
+
+</script>
+  <script>
 // Pisos, forro e laje.
 
 // Build Floors with Exact Real-World Metric Tile Scale
@@ -2171,28 +2292,12 @@ function buildFloors() {
         const cx = x1 + w / 2;
         const cz = z1 + d / 2;
 
-        let floorBaseTex = textures.porcelain;
-        let tileW = 0.90; // 90cm porcelain slabs
-        let tileD = 0.90;
-        let roughness = 0.35;
-        let metalness = 0.05;
-
-        if (room.floor === 'wood') {
-            floorBaseTex = textures.wood;
-            tileW = 1.20; // 1.20m wood planks
-            tileD = 0.20;
-            roughness = 0.55;
-        } else if (room.floor === 'deck_or_tile') {
-            floorBaseTex = textures.terrace;
-            tileW = 0.60;
-            tileD = 0.60;
-            roughness = 0.6;
-        } else if (room.floor === 'tile_light' || room.floor === 'tile_dark' || room.floor === 'concrete') {
-            floorBaseTex = textures.bath;
-            tileW = 0.60;
-            tileD = 0.60;
-            roughness = 0.35;
-        }
+        const isWood = room.floor === 'wood';
+        const floorBaseTex = isWood ? textures.wood : textures.tile;
+        const tileW = isWood ? 1.20 : 0.60;
+        const tileD = isWood ? 0.80 : 0.60;
+        const roughness = isWood ? 0.7 : 0.45;
+        const metalness = 0.05;
 
         let roomTex = null;
         if (floorBaseTex) {
@@ -2232,7 +2337,7 @@ function buildFloors() {
     const slabGeo = new THREE.BoxGeometry(LAYOUT.slab.w, 0.2, LAYOUT.slab.d);
     const slabMat = new THREE.MeshStandardMaterial({ color: 0x1f2229, roughness: 0.9 });
     const slabMesh = new THREE.Mesh(slabGeo, slabMat);
-    slabMesh.position.set(LAYOUT.center.x, -0.1, LAYOUT.center.z);
+    slabMesh.position.set(LAYOUT.center.x, -0.11, LAYOUT.center.z);
     floorsGroup.add(slabMesh);
 }
 
@@ -2295,6 +2400,7 @@ function buildWalls() {
             const solidMesh = new THREE.Mesh(solidGeo, wallMaterial);
             solidMesh.position.set(len / 2, wallHeight / 2, 0);
             wallObj.add(solidMesh);
+            addWallCap(wallObj, len / 2, 0, len, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
             const bbGeo = new THREE.BoxGeometry(len, 0.14, thick + 0.02);
             const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
@@ -2314,6 +2420,7 @@ function buildWalls() {
                     const segMesh = new THREE.Mesh(segGeo, wallMaterial);
                     segMesh.position.set(currentX + segLen / 2, wallHeight / 2, 0);
                     wallObj.add(segMesh);
+                    addWallCap(wallObj, currentX + segLen / 2, 0, segLen, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
                     const bbGeo = new THREE.BoxGeometry(segLen, 0.14, thick + 0.02);
                     const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
@@ -2331,6 +2438,7 @@ function buildWalls() {
                         const lintelMesh = new THREE.Mesh(lintelGeo, wallMaterial);
                         lintelMesh.position.set(opStart + opW / 2, dh + lintelH / 2, 0);
                         wallObj.add(lintelMesh);
+                        addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, dh + lintelH / 2 - lintelH / 2, dh + lintelH / 2 + lintelH / 2);
                     }
 
                     if (op.type === 'door') {
@@ -2344,6 +2452,7 @@ function buildWalls() {
                         const sillMesh = new THREE.Mesh(sillGeo, wallMaterial);
                         sillMesh.position.set(opStart + opW / 2, sill / 2, 0);
                         wallObj.add(sillMesh);
+                        addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, sill / 2 - sill / 2, sill / 2 + sill / 2);
 
                         const bbGeo = new THREE.BoxGeometry(opW, 0.14, thick + 0.02);
                         const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
@@ -2358,6 +2467,7 @@ function buildWalls() {
                         const lintelMesh = new THREE.Mesh(lintelGeo, wallMaterial);
                         lintelMesh.position.set(opStart + opW / 2, topY + lintelH / 2, 0);
                         wallObj.add(lintelMesh);
+                        addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, topY + lintelH / 2 - lintelH / 2, topY + lintelH / 2 + lintelH / 2);
                     }
 
                     buildWindowFrameAndGlass(wallObj, opStart, opW, sill, wh, thick);
@@ -2381,6 +2491,7 @@ function buildWalls() {
                         const lintelMesh = new THREE.Mesh(lintelGeo, wallMaterial);
                         lintelMesh.position.set(opStart + opW / 2, topY + lintelH / 2, 0);
                         wallObj.add(lintelMesh);
+                        addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, topY + lintelH / 2 - lintelH / 2, topY + lintelH / 2 + lintelH / 2);
                     }
 
                     buildSlidingDoor2Leaves(wallObj, opStart, opW, sill, dh, thick, op);
@@ -2395,6 +2506,7 @@ function buildWalls() {
                 const segMesh = new THREE.Mesh(segGeo, wallMaterial);
                 segMesh.position.set(currentX + remLen / 2, wallHeight / 2, 0);
                 wallObj.add(segMesh);
+                addWallCap(wallObj, currentX + remLen / 2, 0, remLen, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
                 const bbGeo = new THREE.BoxGeometry(remLen, 0.14, thick + 0.02);
                 const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
@@ -2423,6 +2535,7 @@ function buildPillars() {
         const mesh = new THREE.Mesh(geo, pillarMaterial);
         mesh.position.set(p.w / 2, (p.h || 2.70) / 2, p.d / 2);
         pObj.add(mesh);
+        addWallCap(pObj, p.w / 2, p.d / 2, p.w, p.d, 0, p.h || 2.70);
 
         // Skirting / Baseboard around pillar
         const bbGeo = new THREE.BoxGeometry(p.w + 0.02, 0.14, p.d + 0.02);
@@ -2446,6 +2559,7 @@ function buildShafts() {
         const mesh = new THREE.Mesh(geo, shaftMaterial);
         mesh.position.set(s.w / 2, (s.h || 2.70) / 2, s.d / 2);
         sObj.add(mesh);
+        addWallCap(sObj, s.w / 2, s.d / 2, s.w, s.d, 0, s.h || 2.70);
 
         // Baseboard
         const bbGeo = new THREE.BoxGeometry(s.w + 0.02, 0.14, s.d + 0.02);
@@ -2731,6 +2845,7 @@ function buildSlidingGlassWall(group, len, h, thick, wallData) {
         const topMesh = new THREE.Mesh(topGeo, wallMaterial);
         topMesh.position.set(len / 2, doorH + lintelH / 2, 0);
         group.add(topMesh);
+        addWallCap(group, len / 2, 0, len, thick, doorH, h);
     }
 
     // Trilho superior e inferior de alumínio (sistema de 3 pistas)
@@ -3301,73 +3416,53 @@ function updateCameraFov() {
     } else if (currentMode === 'plan') {
         camera.fov = 40;
     }
+    // Longe da maquete o plano proximo precisa ser maior, senao piso e laje disputam profundidade.
+    camera.near = currentMode === 'fps' ? 0.08 : 0.5;
+    applyViewOffset();
     camera.updateProjectionMatrix();
 }
 
 // Switch View Mode
 function setMode(mode) {
     currentMode = mode;
+    cancelAutoWalk();
     ['fps', 'orbit', 'plan'].forEach(m => {
         const btn = document.getElementById(`btn-${m}`);
         if (btn) btn.classList.toggle('active', m === mode);
     });
+    document.body.dataset.mode = mode;
 
-    const fpsHUD = document.getElementById('fps-crosshair');
-    const cutControl = document.getElementById('cut-height-control');
-    const joystickEl = document.getElementById('virtual-joystick-container');
-    const navHelp = document.getElementById('navigation-help');
+    const isWalking = mode === 'fps';
+    const show = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = value;
+    };
+    show('fps-crosshair', isWalking && !isMobile ? 'block' : 'none');
+    show('virtual-joystick-container', isWalking && isMobile ? 'block' : 'none');
+    if (!isMobile) show('navigation-help', 'flex');
 
-    if (mode === 'orbit') {
-        if (orbitControls) orbitControls.enabled = true;
-        camera.position.set(0, 14, 16);
-        if (orbitControls) {
-            orbitControls.target.set(0, 1.2, 0);
-            orbitControls.update();
-        }
-        if (fpsHUD) fpsHUD.style.display = 'none';
-        if (cutControl) cutControl.style.display = 'flex';
-        if (joystickEl) joystickEl.style.display = 'none';
-        if (navHelp && !isMobile) navHelp.style.display = 'flex';
-        
-        const toggleLabels = document.getElementById('toggle-labels');
-        labelsGroup.visible = toggleLabels ? toggleLabels.checked : true;
+    const toggleLabels = document.getElementById('toggle-labels');
+    labelsGroup.visible = !isWalking && (toggleLabels ? toggleLabels.checked : true);
 
-        const slider = document.getElementById('wall-height-slider');
-        if (slider) setWallsHeight(slider.value);
-
-    } else if (mode === 'plan') {
-        if (orbitControls) orbitControls.enabled = true;
-        camera.position.set(0, 22, 0.001);
-        if (orbitControls) {
-            orbitControls.target.set(0, 0, 0);
-            orbitControls.update();
-        }
-        if (fpsHUD) fpsHUD.style.display = 'none';
-        if (cutControl) cutControl.style.display = 'none';
-        if (joystickEl) joystickEl.style.display = 'none';
-        if (navHelp && !isMobile) navHelp.style.display = 'flex';
-
-        const toggleLabels = document.getElementById('toggle-labels');
-        labelsGroup.visible = toggleLabels ? toggleLabels.checked : true;
-
-        setWallsHeight(1.2);
-
-    } else if (mode === 'fps') {
-        if (orbitControls) orbitControls.enabled = false;
-        camera.position.copy(player.pos).add(apartmentGroup.position);
-        updateCameraRotation();
-        if (fpsHUD) fpsHUD.style.display = isMobile ? 'none' : 'block';
-        if (cutControl) cutControl.style.display = 'none';
-        if (joystickEl) joystickEl.style.display = isMobile ? 'block' : 'none';
-        if (navHelp && !isMobile) navHelp.style.display = 'flex';
-
-        // Hide room labels in First Person
-        labelsGroup.visible = false;
-
-        setWallsHeight(2.70);
+    if (orbitControls) {
+        orbitControls.enabled = !isWalking;
+        const isPlan = mode === 'plan';
+        // Na planta, arrastar move o desenho; na maquete, gira.
+        orbitControls.enableRotate = !isPlan;
+        orbitControls.screenSpacePanning = true;
+        orbitControls.mouseButtons.LEFT = isPlan ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+        orbitControls.touches.ONE = isPlan ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
     }
 
     updateCameraFov();
+    if (isWalking) {
+        camera.position.copy(player.pos).add(apartmentGroup.position);
+        updateCameraRotation();
+    } else {
+        frameApartment(false);
+    }
+
+    applyCurrentWallHeight();
     updateNearestDoorHUD();
 
     if (isMobile) {
@@ -3380,6 +3475,7 @@ function teleportTo(roomId) {
     const room = APARTMENT_DATA.rooms.find(r => r.id === roomId);
     if (!room) return;
 
+    cancelAutoWalk();
     player.pos.set(room.spawn[0], player.height, room.spawn[2]);
     player.rotY = room.spawn[3];
     player.pitch = 0;
@@ -3398,27 +3494,34 @@ function teleportTo(roomId) {
     }
 }
 
-// Wall Cut Height
+// Wall Cut Height: o valor escolhido vale para todos os modos.
 function setWallsHeight(heightVal) {
-    const h = parseFloat(heightVal);
+    wallsHeight = parseFloat(heightVal);
+    applyCurrentWallHeight();
+}
+
+function toggleLowWalls() {
+    const isLow = wallsHeight <= LAYOUT.lowWallHeight;
+    setWallsHeight(isLow ? APARTMENT_DATA.dimensions.height : LAYOUT.lowWallHeight);
+}
+
+function applyCurrentWallHeight() {
+    // A planta 2D sempre corta baixo o bastante para enxergar os vaos.
+    const h = currentMode === 'plan' ? Math.min(wallsHeight, LAYOUT.planWallHeight) : wallsHeight;
+
     const valEl = document.getElementById('wall-height-val');
     if (valEl) valEl.innerText = `${h.toFixed(1)}m`;
+    const slider = document.getElementById('wall-height-slider');
+    if (slider) slider.value = wallsHeight;
+    const lowButton = document.getElementById('btn-low-walls');
+    if (lowButton) {
+        const isLow = wallsHeight <= LAYOUT.lowWallHeight;
+        lowButton.classList.toggle('active', isLow);
+        lowButton.setAttribute('aria-pressed', String(isLow));
+    }
 
-    wallsGroup.children.forEach(wObj => {
-        const baseH = wObj.userData.baseHeight || 2.70;
-        const targetScaleY = Math.min(1.0, h / baseH);
-        wObj.scale.y = targetScaleY;
-    });
-
-    pillarsGroup.children.forEach(pObj => {
-        const baseH = pObj.userData.baseHeight || 2.70;
-        pObj.scale.y = Math.min(1.0, h / baseH);
-    });
-
-    shaftsGroup.children.forEach(sObj => {
-        const baseH = sObj.userData.baseHeight || 2.70;
-        sObj.scale.y = Math.min(1.0, h / baseH);
-    });
+    applyWallCut(h);
+    labelsGroup.children.forEach(label => { label.position.y = Math.min(1.95, h + 0.45); });
 
     const ceilCheckbox = document.getElementById('toggle-ceiling');
     ceilingGroup.visible = (h >= 2.65 && ceilCheckbox && ceilCheckbox.checked);
@@ -3430,6 +3533,272 @@ function updateCameraRotation() {
     euler.x = player.pitch;
     euler.y = player.rotY;
     camera.quaternion.setFromEuler(euler);
+}
+
+</script>
+  <script>
+// Navegacao: enquadramento, foco em comodo, toque para ir, zoom e deslocamento da camera.
+
+const TAP_MAX_MOVE_PX = 10;
+const TAP_MAX_MS = 400;
+const DOUBLE_TAP_MS = 350;
+const AUTO_WALK_SPEED = 3.2;
+const FOCUS_DISTANCE = 7.5;
+// Faixas da tela ocupadas pelo cabecalho e pela barra de comodos.
+const HUD_TOP_PX = 72;
+const HUD_BOTTOM_PX = 100;
+
+let cameraTween = null;
+let walkTarget = null;
+let lastTap = { time: 0, x: 0, y: 0 };
+let focusedRoom = null;
+
+function roomCenter(room) {
+    return { x: (room.box[0] + room.box[2]) / 2, z: (room.box[1] + room.box[3]) / 2 };
+}
+
+function toWorld(x, z) {
+    return new THREE.Vector3(x, 0, z).add(apartmentGroup.position);
+}
+
+// Area da tela livre do menu lateral (so ha menu fixo em telas largas).
+function sidebarWidth() {
+    const aside = document.querySelector('aside');
+    const isFixed = window.innerWidth > 768 && aside && !aside.classList.contains('collapsed');
+    return isFixed ? aside.offsetWidth + 12 : 0;
+}
+
+function applyViewOffset() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (currentMode === 'fps') camera.clearViewOffset();
+    else camera.setViewOffset(w, h, -sidebarWidth() / 2, (HUD_BOTTOM_PX - HUD_TOP_PX) / 2, w, h);
+}
+
+// Distancia para o apartamento inteiro caber na tela, na vertical e na horizontal.
+function fitDistance(width, depth) {
+    const freeWidth = window.innerWidth - sidebarWidth();
+    const vertical = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+    const horizontal = vertical * (freeWidth / window.innerHeight);
+    const freeShare = (window.innerHeight - HUD_TOP_PX - HUD_BOTTOM_PX) / window.innerHeight;
+    return Math.max(depth / 2 / (vertical * freeShare), width / 2 / horizontal);
+}
+
+// Vista geral. Em tela em pe, gira a planta para o lado maior ficar na vertical.
+function frameApartment(animate) {
+    const portrait = window.innerWidth < window.innerHeight;
+    const size = APARTMENT_DATA.dimensions;
+    const width = portrait ? size.depth : size.width;
+    const depth = portrait ? size.width : size.depth;
+    const distance = fitDistance(width, depth) * 1.05;
+    const tilt = currentMode === 'plan' ? 0.001 : THREE.MathUtils.degToRad(40);
+    const azimuth = portrait ? Math.PI / 2 : 0;
+    const target = new THREE.Vector3(0, currentMode === 'plan' ? 0 : 0.8, 0);
+    const position = new THREE.Vector3().setFromSphericalCoords(distance, tilt, azimuth).add(target);
+    moveCamera(position, target, animate);
+}
+
+function moveCamera(position, target, animate) {
+    if (!orbitControls) {
+        camera.position.copy(position);
+        camera.lookAt(target);
+        return;
+    }
+    if (!animate) {
+        cameraTween = null;
+        camera.position.copy(position);
+        orbitControls.target.copy(target);
+        orbitControls.update();
+        return;
+    }
+    cameraTween = { position: position, target: target };
+}
+
+// Aproxima a maquete ou a planta de um ponto, mantendo o angulo atual.
+function focusPoint(x, z, distance) {
+    const target = toWorld(x, z);
+    const offset = camera.position.clone().sub(orbitControls.target);
+    offset.setLength(Math.min(offset.length(), distance));
+    moveCamera(target.clone().add(offset), target, true);
+}
+
+function goToRoom(roomId) {
+    const room = APARTMENT_DATA.rooms.find(r => r.id === roomId);
+    if (!room) return;
+    focusedRoom = room;
+    markActiveRoom(room.id);
+    if (currentMode === 'fps') {
+        teleportTo(room.id);
+    } else {
+        const center = roomCenter(room);
+        focusPoint(center.x, center.z, FOCUS_DISTANCE);
+        showRoomName(room);
+    }
+    if (isMobile) closeSidebar();
+}
+
+function walkFrom(x, z) {
+    player.pos.set(x, player.height, z);
+    setMode('fps');
+    updateCurrentRoomDisplay();
+}
+
+function zoomView(factor) {
+    if (currentMode === 'fps' || !orbitControls) return;
+    const offset = camera.position.clone().sub(orbitControls.target);
+    const length = THREE.MathUtils.clamp(offset.length() * factor, orbitControls.minDistance, orbitControls.maxDistance);
+    moveCamera(orbitControls.target.clone().add(offset.setLength(length)), orbitControls.target.clone(), true);
+}
+
+function resetView() {
+    if (currentMode === 'fps') setMode('orbit');
+    else frameApartment(true);
+    markActiveRoom(null);
+    focusedRoom = null;
+}
+
+// WASD/setas na maquete e na planta deslocam a vista.
+function panWithKeys(dt) {
+    const x = (keys.d ? 1 : 0) - (keys.a ? 1 : 0);
+    const z = (keys.s ? 1 : 0) - (keys.w ? 1 : 0);
+    if (!x && !z) return;
+    cameraTween = null;
+    const speed = camera.position.distanceTo(orbitControls.target) * 0.8 * dt;
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion).setY(0).normalize();
+    const forward = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), right);
+    const delta = right.multiplyScalar(x * speed).addScaledVector(forward, -z * speed);
+    camera.position.add(delta);
+    orbitControls.target.add(delta);
+}
+
+function updateNavigation(dt) {
+    if (currentMode === 'fps') return;
+    if (cameraTween) {
+        const step = 1 - Math.pow(0.001, dt);
+        camera.position.lerp(cameraTween.position, step);
+        orbitControls.target.lerp(cameraTween.target, step);
+        if (camera.position.distanceTo(cameraTween.position) < 0.03) cameraTween = null;
+    }
+    panWithKeys(dt);
+    scaleRoomLabels();
+}
+
+// Rotulos encolhem quando a camera se aproxima, para nao cobrir o comodo.
+function scaleRoomLabels() {
+    const distance = camera.position.distanceTo(orbitControls.target);
+    const scale = THREE.MathUtils.clamp(distance / 18, 0.4, 1.1);
+    labelsGroup.children.forEach(label => label.scale.set(1.4 * scale, 0.7 * scale, 1));
+}
+
+// Passo automatico ate o ponto tocado; teclado ou joystick cancelam.
+function autoWalkStep(dt) {
+    if (!walkTarget) return false;
+    const dx = walkTarget.x - player.pos.x;
+    const dz = walkTarget.z - player.pos.z;
+    const distance = Math.hypot(dx, dz);
+    const step = AUTO_WALK_SPEED * dt;
+    if (distance <= step) {
+        player.pos.x = walkTarget.x;
+        player.pos.z = walkTarget.z;
+        walkTarget = null;
+    } else {
+        player.pos.x += dx / distance * step;
+        player.pos.z += dz / distance * step;
+    }
+    camera.position.copy(player.pos).add(apartmentGroup.position);
+    updateCurrentRoomDisplay();
+    return true;
+}
+
+function cancelAutoWalk() {
+    walkTarget = null;
+}
+
+function pickFloor(clientX, clientY) {
+    const pointer = new THREE.Vector2(
+        (clientX / window.innerWidth) * 2 - 1,
+        -(clientY / window.innerHeight) * 2 + 1
+    );
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(floorsGroup.children.filter(m => m.userData.room))[0];
+    if (!hit) return null;
+    return { point: hit.point.clone().sub(apartmentGroup.position), room: hit.object.userData.room };
+}
+
+function handleTap(clientX, clientY) {
+    if (isMeasuring) {
+        handleMeasureClick({ clientX: clientX, clientY: clientY });
+        return;
+    }
+    if (checkDoorClick(clientX, clientY)) return;
+
+    const now = Date.now();
+    const isDouble = now - lastTap.time < DOUBLE_TAP_MS &&
+        Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 30;
+    lastTap = { time: isDouble ? 0 : now, x: clientX, y: clientY };
+
+    const picked = pickFloor(clientX, clientY);
+    if (!picked) return;
+
+    if (currentMode === 'fps') {
+        walkTarget = { x: picked.point.x, z: picked.point.z };
+    } else if (isDouble) {
+        walkFrom(picked.point.x, picked.point.z);
+    } else {
+        focusedRoom = picked.room;
+        markActiveRoom(picked.room.id);
+        showRoomName(picked.room);
+        focusPoint(picked.point.x, picked.point.z, FOCUS_DISTANCE);
+    }
+}
+
+// Um toque curto e parado e um "toque"; arrastar continua girando a camera.
+function setupTapNavigation(canvas) {
+    let start = null;
+    let pointers = 0;
+    canvas.addEventListener('pointerdown', (e) => {
+        pointers++;
+        cameraTween = null;
+        start = pointers === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY, time: Date.now() } : null;
+    });
+    const release = (e) => {
+        pointers = Math.max(0, pointers - 1);
+        if (start && e.type === 'pointerup' && Date.now() - start.time < TAP_MAX_MS &&
+            Math.hypot(e.clientX - start.x, e.clientY - start.y) < TAP_MAX_MOVE_PX) {
+            handleTap(e.clientX, e.clientY);
+        }
+        start = null;
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    canvas.addEventListener('wheel', () => { cameraTween = null; }, { passive: true });
+}
+
+function markActiveRoom(roomId) {
+    document.querySelectorAll('.room-chip').forEach(chip => {
+        const active = chip.dataset.room === roomId;
+        chip.classList.toggle('active', active);
+        if (active) chip.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+    });
+}
+
+function showRoomName(room) {
+    showDoorToast(`${room.name} · ${room.area.toFixed(1).replace('.', ',')} m²`);
+}
+
+function buildRoomBar() {
+    const bar = document.getElementById('room-bar');
+    if (!bar) return;
+    bar.innerHTML = '';
+    APARTMENT_DATA.rooms.forEach(room => {
+        const chip = document.createElement('button');
+        chip.className = 'room-chip';
+        chip.dataset.room = room.id;
+        chip.textContent = room.short || room.name;
+        chip.addEventListener('click', () => goToRoom(room.id));
+        bar.appendChild(chip);
+    });
 }
 
 </script>
@@ -3453,6 +3822,9 @@ function setupEvents() {
         if (e.key === '2') setMode('orbit');
         if (e.key === '3') setMode('plan');
         if (e.key === 'm') toggleMeasure();
+        if (k === 'p') toggleLowWalls();
+        if (k === 'r') resetView();
+        if (keys.w || keys.a || keys.s || keys.d) cancelAutoWalk();
         if (k === 'e') triggerNearestDoor();
     });
 
@@ -3467,21 +3839,11 @@ function setupEvents() {
 
     // Mouse Controls
     const canvas = renderer.domElement;
+    setupTapNavigation(canvas);
     canvas.addEventListener('mousedown', (e) => {
-        if (isMeasuring) {
-            handleMeasureClick(e);
-            return;
-        }
-
-        const doorClicked = checkDoorClick(e.clientX, e.clientY);
-        if (doorClicked) return;
-
-        if (currentMode === 'fps') {
+        if (currentMode === 'fps' && !isMeasuring) {
             isDraggingFPS = true;
             prevMousePos = { x: e.clientX, y: e.clientY };
-            if (e.button === 0) {
-                try { canvas.requestPointerLock?.(); } catch(_) {}
-            }
         }
     });
 
@@ -3489,19 +3851,12 @@ function setupEvents() {
         isDraggingFPS = false;
     });
 
-    document.addEventListener('pointerlockchange', () => {
-        isPointerLocked = (document.pointerLockElement === canvas);
-    });
-
     window.addEventListener('mousemove', (e) => {
         if (currentMode === 'fps') {
             let movementX = 0;
             let movementY = 0;
 
-            if (isPointerLocked) {
-                movementX = e.movementX || 0;
-                movementY = e.movementY || 0;
-            } else if (isDraggingFPS) {
+            if (isDraggingFPS) {
                 movementX = e.clientX - prevMousePos.x;
                 movementY = e.clientY - prevMousePos.y;
                 prevMousePos = { x: e.clientX, y: e.clientY };
@@ -3526,16 +3881,14 @@ function setupTouchControls() {
     const canvas = renderer.domElement;
     let touchLookStart = { x: 0, y: 0 };
     let isLookingTouch = false;
-    let touchStartTime = 0;
 
     canvas.addEventListener('touchstart', (e) => {
         if (e.touches.length === 0) return;
-        touchStartTime = Date.now();
 
         if (currentMode === 'fps') {
             for (let i = 0; i < e.touches.length; i++) {
                 const t = e.touches[i];
-                if (t.clientX > window.innerWidth * 0.32) {
+                if (t.target === canvas) {
                     isLookingTouch = true;
                     touchLookStart = { x: t.clientX, y: t.clientY };
                     break;
@@ -3548,7 +3901,7 @@ function setupTouchControls() {
         if (currentMode === 'fps' && isLookingTouch) {
             for (let i = 0; i < e.touches.length; i++) {
                 const t = e.touches[i];
-                if (t.clientX > window.innerWidth * 0.32) {
+                if (t.target === canvas) {
                     const dx = t.clientX - touchLookStart.x;
                     const dy = t.clientY - touchLookStart.y;
                     touchLookStart = { x: t.clientX, y: t.clientY };
@@ -3564,12 +3917,8 @@ function setupTouchControls() {
         }
     }, { passive: true });
 
-    canvas.addEventListener('touchend', (e) => {
+    canvas.addEventListener('touchend', () => {
         isLookingTouch = false;
-        if (Date.now() - touchStartTime < 250 && e.changedTouches.length > 0) {
-            const t = e.changedTouches[0];
-            checkDoorClick(t.clientX, t.clientY);
-        }
     }, { passive: true });
 
     setupVirtualJoystick();
@@ -3586,6 +3935,7 @@ function setupVirtualJoystick() {
         e.preventDefault();
         const t = e.changedTouches[0];
         touchId = t.identifier;
+        cancelAutoWalk();
         const rect = zone.getBoundingClientRect();
         touchJoystick.active = true;
         touchJoystick.startX = rect.left + rect.width / 2;
@@ -3639,6 +3989,7 @@ function onWindowResize() {
     camera.aspect = window.innerWidth / window.innerHeight;
     updateCameraFov();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    if (currentMode !== 'fps') frameApartment(false);
 }
 
 </script>
@@ -3648,6 +3999,8 @@ function onWindowResize() {
 // First Person Movement with Natural Stride Pace
 function updateFPSMovement(dt) {
     if (currentMode !== 'fps') return;
+
+    autoWalkStep(dt);
 
     let moveX = 0;
     let moveZ = 0;
@@ -3743,8 +4096,9 @@ function handleMeasureClick(e) {
     raycaster.setFromCamera(mouse, camera);
 
     const intersects = raycaster.intersectObjects([...floorsGroup.children, ...wallsGroup.children, ...pillarsGroup.children, ...fixturesGroup.children], true);
-    if (intersects.length > 0) {
-        const pt = intersects[0].point;
+    const visibleHit = intersects.find(hit => !renderer.localClippingEnabled || cutPlane.distanceToPoint(hit.point) >= 0);
+    if (visibleHit) {
+        const pt = visibleHit.point;
         measurePoints.push(pt);
 
         const dotGeo = new THREE.SphereGeometry(0.08, 10, 10);
@@ -3818,7 +4172,15 @@ function showDoorToast(msg) {
 // Sidebar Drawer Toggle for Mobile
 function toggleSidebar() {
     const aside = document.querySelector('aside');
-    if (aside) aside.classList.toggle('open');
+    if (!aside) return;
+    if (window.innerWidth > 768) {
+        aside.classList.toggle('collapsed');
+        document.body.classList.toggle('sidebar-collapsed', aside.classList.contains('collapsed'));
+        updateCameraFov();
+        if (currentMode !== 'fps') frameApartment(true);
+    } else {
+        aside.classList.toggle('open');
+    }
 }
 
 function closeSidebar() {
@@ -3842,8 +4204,10 @@ function initMinimap() {
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
 
-        const aptX = (mx / minimapCanvas.width) * LAYOUT.minimap.w;
-        const aptZ = (my / minimapCanvas.height) * LAYOUT.minimap.d;
+        const aptX = (mx / rect.width) * LAYOUT.minimap.w;
+        const aptZ = (my / rect.height) * LAYOUT.minimap.d;
+
+        cancelAutoWalk();
 
         player.pos.set(aptX, player.height, aptZ);
         if (currentMode !== 'fps') setMode('fps');
@@ -3964,6 +4328,7 @@ function init() {
 
         // Generate Procedural Metric Textures
         initTextures();
+        enableWallCut();
 
         // Setup Bright Clear Lighting (No murky shadows)
         setupLighting('day');
@@ -3976,6 +4341,8 @@ function init() {
         buildFixtures();
         buildFloorPlanOverlay();
         buildRoomLabels();
+
+        buildRoomBar();
 
         // Setup Initial Camera Mode
         setMode('orbit');
@@ -4024,6 +4391,7 @@ function animate() {
     });
 
     if (currentMode === 'orbit' || currentMode === 'plan') {
+        updateNavigation(dt);
         if (orbitControls) orbitControls.update();
     } else if (currentMode === 'fps') {
         updateFPSMovement(dt);
@@ -4038,6 +4406,10 @@ function animate() {
 // Expose functions to window
 window.setMode = setMode;
 window.teleportTo = teleportTo;
+window.goToRoom = goToRoom;
+window.toggleLowWalls = toggleLowWalls;
+window.zoomView = zoomView;
+window.resetView = resetView;
 window.setWallsHeight = setWallsHeight;
 window.setupLighting = setupLighting;
 window.setObserverHeight = setObserverHeight;

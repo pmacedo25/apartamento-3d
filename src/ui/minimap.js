@@ -12,8 +12,10 @@ function initMinimap() {
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
 
-        const aptX = (mx / minimapCanvas.width) * LAYOUT.minimap.w;
-        const aptZ = (my / minimapCanvas.height) * LAYOUT.minimap.d;
+        const aptX = (mx / rect.width) * LAYOUT.minimap.w;
+        const aptZ = (my / rect.height) * LAYOUT.minimap.d;
+
+        cancelAutoWalk();
 
         player.pos.set(aptX, player.height, aptZ);
         if (currentMode !== 'fps') setMode('fps');

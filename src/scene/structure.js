@@ -12,6 +12,7 @@ function buildPillars() {
         const mesh = new THREE.Mesh(geo, pillarMaterial);
         mesh.position.set(p.w / 2, (p.h || 2.70) / 2, p.d / 2);
         pObj.add(mesh);
+        addWallCap(pObj, p.w / 2, p.d / 2, p.w, p.d, 0, p.h || 2.70);
 
         // Skirting / Baseboard around pillar
         const bbGeo = new THREE.BoxGeometry(p.w + 0.02, 0.14, p.d + 0.02);
@@ -35,6 +36,7 @@ function buildShafts() {
         const mesh = new THREE.Mesh(geo, shaftMaterial);
         mesh.position.set(s.w / 2, (s.h || 2.70) / 2, s.d / 2);
         sObj.add(mesh);
+        addWallCap(sObj, s.w / 2, s.d / 2, s.w, s.d, 0, s.h || 2.70);
 
         // Baseboard
         const bbGeo = new THREE.BoxGeometry(s.w + 0.02, 0.14, s.d + 0.02);

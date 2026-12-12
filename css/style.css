@@ -331,3 +331,63 @@ aside {
   0%, 100% { transform: translateX(-50%) scale(1); }
   50% { transform: translateX(-50%) scale(1.03); }
 }
+
+/* Menu recolhivel e barra de ferramentas */
+.btn-menu-toggle { display: block; }
+aside.collapsed { transform: translateX(-110%); }
+body.sidebar-collapsed #navigation-help,
+body.sidebar-collapsed #room-bar { left: 12px; }
+
+#view-tools {
+  position: absolute; right: 16px; top: 74px; z-index: 95;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+}
+.tool-btn {
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--panel-border); border-radius: 12px;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  touch-action: manipulation;
+}
+.tool-wide { font-size: 12px; }
+.tool-btn.active { background: var(--accent); color: #121316; }
+body[data-mode="fps"] [data-hide-fps] { display: none; }
+
+#room-bar {
+  position: absolute; left: 306px; right: 200px; bottom: 16px; z-index: 92;
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px;
+  touch-action: pan-x; scrollbar-width: thin;
+}
+.room-chip {
+  flex: 0 0 auto; min-height: 40px; padding: 0 14px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--panel-border); border-radius: 20px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  touch-action: pan-x;
+}
+.room-chip.active { background: var(--accent); color: #121316; }
+#navigation-help { bottom: 68px; right: 200px; width: max-content; max-width: calc(100vw - 520px); flex-wrap: wrap; }
+
+@media (max-width: 768px) {
+  .btn-menu-toggle span, .header-title, .mode-btn span { display: none; }
+  .btn-menu-toggle, .mode-btn { min-width: 44px; min-height: 38px; justify-content: center; }
+  .mode-btn { font-size: 18px; }
+  .mode-btn.active span { display: inline; font-size: 12px; }
+  aside.collapsed { transform: translateX(-110%); }
+  aside.collapsed.open { transform: translateX(0); }
+  #navigation-help { display: none; }
+  #view-tools { right: 8px; top: 64px; }
+  #room-bar {
+    left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  #minimap-container { display: none; }
+  body[data-mode="fps"] #minimap-container {
+    display: flex; bottom: calc(64px + env(safe-area-inset-bottom)); right: 8px;
+  }
+  #virtual-joystick-container { bottom: calc(68px + env(safe-area-inset-bottom)); left: 16px; }
+  .door-mobile-btn {
+    bottom: calc(184px + env(safe-area-inset-bottom)); right: 8px; max-width: 60vw;
+  }
+  .door-toast { top: auto; bottom: calc(64px + env(safe-area-inset-bottom)); white-space: nowrap; }
+}

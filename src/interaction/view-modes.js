@@ -30,73 +30,53 @@ function updateCameraFov() {
     } else if (currentMode === 'plan') {
         camera.fov = 40;
     }
+    // Longe da maquete o plano proximo precisa ser maior, senao piso e laje disputam profundidade.
+    camera.near = currentMode === 'fps' ? 0.08 : 0.5;
+    applyViewOffset();
     camera.updateProjectionMatrix();
 }
 
 // Switch View Mode
 function setMode(mode) {
     currentMode = mode;
+    cancelAutoWalk();
     ['fps', 'orbit', 'plan'].forEach(m => {
         const btn = document.getElementById(`btn-${m}`);
         if (btn) btn.classList.toggle('active', m === mode);
     });
+    document.body.dataset.mode = mode;
 
-    const fpsHUD = document.getElementById('fps-crosshair');
-    const cutControl = document.getElementById('cut-height-control');
-    const joystickEl = document.getElementById('virtual-joystick-container');
-    const navHelp = document.getElementById('navigation-help');
+    const isWalking = mode === 'fps';
+    const show = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = value;
+    };
+    show('fps-crosshair', isWalking && !isMobile ? 'block' : 'none');
+    show('virtual-joystick-container', isWalking && isMobile ? 'block' : 'none');
+    if (!isMobile) show('navigation-help', 'flex');
 
-    if (mode === 'orbit') {
-        if (orbitControls) orbitControls.enabled = true;
-        camera.position.set(0, 14, 16);
-        if (orbitControls) {
-            orbitControls.target.set(0, 1.2, 0);
-            orbitControls.update();
-        }
-        if (fpsHUD) fpsHUD.style.display = 'none';
-        if (cutControl) cutControl.style.display = 'flex';
-        if (joystickEl) joystickEl.style.display = 'none';
-        if (navHelp && !isMobile) navHelp.style.display = 'flex';
-        
-        const toggleLabels = document.getElementById('toggle-labels');
-        labelsGroup.visible = toggleLabels ? toggleLabels.checked : true;
+    const toggleLabels = document.getElementById('toggle-labels');
+    labelsGroup.visible = !isWalking && (toggleLabels ? toggleLabels.checked : true);
 
-        const slider = document.getElementById('wall-height-slider');
-        if (slider) setWallsHeight(slider.value);
-
-    } else if (mode === 'plan') {
-        if (orbitControls) orbitControls.enabled = true;
-        camera.position.set(0, 22, 0.001);
-        if (orbitControls) {
-            orbitControls.target.set(0, 0, 0);
-            orbitControls.update();
-        }
-        if (fpsHUD) fpsHUD.style.display = 'none';
-        if (cutControl) cutControl.style.display = 'none';
-        if (joystickEl) joystickEl.style.display = 'none';
-        if (navHelp && !isMobile) navHelp.style.display = 'flex';
-
-        const toggleLabels = document.getElementById('toggle-labels');
-        labelsGroup.visible = toggleLabels ? toggleLabels.checked : true;
-
-        setWallsHeight(1.2);
-
-    } else if (mode === 'fps') {
-        if (orbitControls) orbitControls.enabled = false;
-        camera.position.copy(player.pos).add(apartmentGroup.position);
-        updateCameraRotation();
-        if (fpsHUD) fpsHUD.style.display = isMobile ? 'none' : 'block';
-        if (cutControl) cutControl.style.display = 'none';
-        if (joystickEl) joystickEl.style.display = isMobile ? 'block' : 'none';
-        if (navHelp && !isMobile) navHelp.style.display = 'flex';
-
-        // Hide room labels in First Person
-        labelsGroup.visible = false;
-
-        setWallsHeight(2.70);
+    if (orbitControls) {
+        orbitControls.enabled = !isWalking;
+        const isPlan = mode === 'plan';
+        // Na planta, arrastar move o desenho; na maquete, gira.
+        orbitControls.enableRotate = !isPlan;
+        orbitControls.screenSpacePanning = true;
+        orbitControls.mouseButtons.LEFT = isPlan ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+        orbitControls.touches.ONE = isPlan ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
     }
 
     updateCameraFov();
+    if (isWalking) {
+        camera.position.copy(player.pos).add(apartmentGroup.position);
+        updateCameraRotation();
+    } else {
+        frameApartment(false);
+    }
+
+    applyCurrentWallHeight();
     updateNearestDoorHUD();
 
     if (isMobile) {
@@ -109,6 +89,7 @@ function teleportTo(roomId) {
     const room = APARTMENT_DATA.rooms.find(r => r.id === roomId);
     if (!room) return;
 
+    cancelAutoWalk();
     player.pos.set(room.spawn[0], player.height, room.spawn[2]);
     player.rotY = room.spawn[3];
     player.pitch = 0;
@@ -127,27 +108,34 @@ function teleportTo(roomId) {
     }
 }
 
-// Wall Cut Height
+// Wall Cut Height: o valor escolhido vale para todos os modos.
 function setWallsHeight(heightVal) {
-    const h = parseFloat(heightVal);
+    wallsHeight = parseFloat(heightVal);
+    applyCurrentWallHeight();
+}
+
+function toggleLowWalls() {
+    const isLow = wallsHeight <= LAYOUT.lowWallHeight;
+    setWallsHeight(isLow ? APARTMENT_DATA.dimensions.height : LAYOUT.lowWallHeight);
+}
+
+function applyCurrentWallHeight() {
+    // A planta 2D sempre corta baixo o bastante para enxergar os vaos.
+    const h = currentMode === 'plan' ? Math.min(wallsHeight, LAYOUT.planWallHeight) : wallsHeight;
+
     const valEl = document.getElementById('wall-height-val');
     if (valEl) valEl.innerText = `${h.toFixed(1)}m`;
+    const slider = document.getElementById('wall-height-slider');
+    if (slider) slider.value = wallsHeight;
+    const lowButton = document.getElementById('btn-low-walls');
+    if (lowButton) {
+        const isLow = wallsHeight <= LAYOUT.lowWallHeight;
+        lowButton.classList.toggle('active', isLow);
+        lowButton.setAttribute('aria-pressed', String(isLow));
+    }
 
-    wallsGroup.children.forEach(wObj => {
-        const baseH = wObj.userData.baseHeight || 2.70;
-        const targetScaleY = Math.min(1.0, h / baseH);
-        wObj.scale.y = targetScaleY;
-    });
-
-    pillarsGroup.children.forEach(pObj => {
-        const baseH = pObj.userData.baseHeight || 2.70;
-        pObj.scale.y = Math.min(1.0, h / baseH);
-    });
-
-    shaftsGroup.children.forEach(sObj => {
-        const baseH = sObj.userData.baseHeight || 2.70;
-        sObj.scale.y = Math.min(1.0, h / baseH);
-    });
+    applyWallCut(h);
+    labelsGroup.children.forEach(label => { label.position.y = Math.min(1.95, h + 0.45); });
 
     const ceilCheckbox = document.getElementById('toggle-ceiling');
     ceilingGroup.visible = (h >= 2.65 && ceilCheckbox && ceilCheckbox.checked);

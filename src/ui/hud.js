@@ -32,7 +32,15 @@ function showDoorToast(msg) {
 // Sidebar Drawer Toggle for Mobile
 function toggleSidebar() {
     const aside = document.querySelector('aside');
-    if (aside) aside.classList.toggle('open');
+    if (!aside) return;
+    if (window.innerWidth > 768) {
+        aside.classList.toggle('collapsed');
+        document.body.classList.toggle('sidebar-collapsed', aside.classList.contains('collapsed'));
+        updateCameraFov();
+        if (currentMode !== 'fps') frameApartment(true);
+    } else {
+        aside.classList.toggle('open');
+    }
 }
 
 function closeSidebar() {

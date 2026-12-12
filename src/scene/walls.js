@@ -55,6 +55,7 @@ function buildWalls() {
             const solidMesh = new THREE.Mesh(solidGeo, wallMaterial);
             solidMesh.position.set(len / 2, wallHeight / 2, 0);
             wallObj.add(solidMesh);
+            addWallCap(wallObj, len / 2, 0, len, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
             const bbGeo = new THREE.BoxGeometry(len, 0.14, thick + 0.02);
             const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
@@ -74,6 +75,7 @@ function buildWalls() {
                     const segMesh = new THREE.Mesh(segGeo, wallMaterial);
                     segMesh.position.set(currentX + segLen / 2, wallHeight / 2, 0);
                     wallObj.add(segMesh);
+                    addWallCap(wallObj, currentX + segLen / 2, 0, segLen, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
                     const bbGeo = new THREE.BoxGeometry(segLen, 0.14, thick + 0.02);
                     const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
@@ -91,6 +93,7 @@ function buildWalls() {
                         const lintelMesh = new THREE.Mesh(lintelGeo, wallMaterial);
                         lintelMesh.position.set(opStart + opW / 2, dh + lintelH / 2, 0);
                         wallObj.add(lintelMesh);
+                        addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, dh + lintelH / 2 - lintelH / 2, dh + lintelH / 2 + lintelH / 2);
                     }
 
                     if (op.type === 'door') {
@@ -104,6 +107,7 @@ function buildWalls() {
                         const sillMesh = new THREE.Mesh(sillGeo, wallMaterial);
                         sillMesh.position.set(opStart + opW / 2, sill / 2, 0);
                         wallObj.add(sillMesh);
+                        addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, sill / 2 - sill / 2, sill / 2 + sill / 2);
 
                         const bbGeo = new THREE.BoxGeometry(opW, 0.14, thick + 0.02);
                         const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
@@ -118,6 +122,7 @@ function buildWalls() {
                         const lintelMesh = new THREE.Mesh(lintelGeo, wallMaterial);
                         lintelMesh.position.set(opStart + opW / 2, topY + lintelH / 2, 0);
                         wallObj.add(lintelMesh);
+                        addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, topY + lintelH / 2 - lintelH / 2, topY + lintelH / 2 + lintelH / 2);
                     }
 
                     buildWindowFrameAndGlass(wallObj, opStart, opW, sill, wh, thick);
@@ -141,6 +146,7 @@ function buildWalls() {
                         const lintelMesh = new THREE.Mesh(lintelGeo, wallMaterial);
                         lintelMesh.position.set(opStart + opW / 2, topY + lintelH / 2, 0);
                         wallObj.add(lintelMesh);
+                        addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, topY + lintelH / 2 - lintelH / 2, topY + lintelH / 2 + lintelH / 2);
                     }
 
                     buildSlidingDoor2Leaves(wallObj, opStart, opW, sill, dh, thick, op);
@@ -155,6 +161,7 @@ function buildWalls() {
                 const segMesh = new THREE.Mesh(segGeo, wallMaterial);
                 segMesh.position.set(currentX + remLen / 2, wallHeight / 2, 0);
                 wallObj.add(segMesh);
+                addWallCap(wallObj, currentX + remLen / 2, 0, remLen, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
                 const bbGeo = new THREE.BoxGeometry(remLen, 0.14, thick + 0.02);
                 const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);

@@ -17,7 +17,7 @@ Escolha uma rota, leia a seção indicada do guia e abra só o arquivo e símbol
 | Ajustar pilar, shaft, bancada, louça ou box | [planta.md](../architecture/planta.md#pilares-shafts-e-equipamentos) | `data/structure.js`, `data/fixtures.js` |
 | Planta cresceu ou mudou o contorno externo | [planta.md](../architecture/planta.md#contorno-externo) | `data/apartment.js` |
 | Mudar aparência 3D: materiais, luz, geometria | [cena-3d.md](../architecture/cena-3d.md#rotas-de-mudança) | `src/scene/` (ver guia) |
-| Mudar navegação, portas, trena, minimapa | [interacao.md](../architecture/interacao.md#rotas-de-mudança) | `src/interaction/`, `src/ui/` (ver guia) |
+| Mudar navegação, paredes baixas, portas, trena, minimapa | [interacao.md](../architecture/interacao.md#rotas-de-mudança) | `src/interaction/`, `src/ui/` (ver guia) |
 | Mudar telas, botões ou estilo | [interacao.md](../architecture/interacao.md#interface) | `index.html`, `css/style.css` |
 | Gerar o HTML único para compartilhar | [interacao.md](../architecture/interacao.md#ferramentas) | `tools/bundle_single_file.py` |
 

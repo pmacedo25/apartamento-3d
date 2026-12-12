@@ -26,11 +26,6 @@ window.APARTMENT_GEOMETRY.walls = [
       openings: [
         { type: "door", start: 0.19, width: 0.91, height: 2.1, hinge: "start", opens: "n", label: "Porta Cozinha / Terraço" }
       ] },
-    { id: "kitchen_living_return", x1: 5.12, z1: 2.09, x2: 5.12, z2: 2.7, thick: 0.2, height: 2.7, type: "interior", openings: [] },
-    { id: "kitchen_living", x1: 5.12, z1: 2.09, x2: 9.16, z2: 2.09, thick: 0.16, height: 2.7, type: "interior",
-      openings: [
-        { type: "door", start: 2.99, width: 0.85, height: 2.1, hinge: "end", opens: "n", label: "Porta Cozinha / Sala" }
-      ] },
     { id: "lavabo_west", x1: 9.16, z1: 0.07, x2: 9.16, z2: 2.09, thick: 0.15, height: 2.7, type: "interior", openings: [] },
     { id: "lavabo_south", x1: 9.16, z1: 2.09, x2: 10.62, z2: 2.09, thick: 0.16, height: 2.7, type: "interior",
       openings: [
