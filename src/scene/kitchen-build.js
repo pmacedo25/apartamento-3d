@@ -29,18 +29,14 @@ function createKitchenMaterials() {
         steelDark: std(0x77736d, { metalness: 0.2, roughness: 0.4 }),
         black: std(0x171513, { roughness: 0.25 }),
         dark: std(0x3b2a1d),
-        bottle: std(0x4f8a5b, { roughness: 0.2 }),
-        cap: std(0xc24a55),
-        leaf: std(0x5f8f4e, { roughness: 0.8 }),
-        books: [std(0x8c3b32), std(0x2f4a6b), std(0xd8cbb0), std(0x4d5a45)],
         led: new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
     };
 }
 
-function buildKitchenUnit(data, mat) {
+// Pecas basicas (caixas, portas, gavetas...) compartilhadas pela parede e pela bancada.
+function createJoinery(data, mat) {
     const GAP = 0.004;
     const OPEN_ANGLE = Math.PI * 0.55;
-    const LIFT_ANGLE = Math.PI * 0.42;
     const DRAWER_TRAVEL = 0.35;
     const kitchen = new THREE.Group();
     const movable = [];
@@ -56,17 +52,11 @@ function buildKitchenUnit(data, mat) {
     function addDoor(leaf, material) {
         const pivot = new THREE.Group();
         const width = leaf.x1 - leaf.x0 - GAP;
-        if (leaf.hinge === "top") {
-            pivot.position.set(leaf.x0 + GAP / 2, leaf.y1 - 0.025, leaf.depth);
-            box(0, width, leaf.y0 - leaf.y1 + 0.025 + GAP, 0, -0.02, 0, material, pivot);
-            pivot.userData = { name: "porta basculante", property: "rotation", axis: "x", openValue: -LIFT_ANGLE };
-        } else {
-            const left = leaf.hinge === "left";
-            pivot.position.set(left ? leaf.x0 : leaf.x1, 0, leaf.depth);
-            const x0 = left ? GAP / 2 : -GAP / 2 - width;
-            box(x0, x0 + width, leaf.y0 + GAP, leaf.y1 - 0.025, -0.02, 0, material, pivot);
-            pivot.userData = { name: "porta do armário", property: "rotation", axis: "y", openValue: left ? -OPEN_ANGLE : OPEN_ANGLE };
-        }
+        const left = leaf.hinge === "left";
+        pivot.position.set(left ? leaf.x0 : leaf.x1, 0, leaf.depth);
+        const x0 = left ? GAP / 2 : -GAP / 2 - width;
+        box(x0, x0 + width, leaf.y0 + GAP, leaf.y1 - 0.025, -0.02, 0, material, pivot);
+        pivot.userData = { name: "porta do armário", property: "rotation", axis: "y", openValue: left ? -OPEN_ANGLE : OPEN_ANGLE };
         kitchen.add(pivot);
         movable.push(pivot);
     }
@@ -78,17 +68,6 @@ function buildKitchenUnit(data, mat) {
         box(x0, x0 + t, y0, y1, 0, depth - 0.02, mat.wood);
         box(x1 - t, x1, y0, y1, 0, depth - 0.02, mat.wood);
         box(x0, x1, y0, y1, 0, data.back, mat.dark);
-    }
-
-    // Garrafa deitada com o gargalo para a frente.
-    function bottle(x, y, depth, body) {
-        [[body, 0.21, 0.125, mat.bottle], [0.014, 0.08, 0.27, mat.bottle], [0.016, 0.025, 0.322, mat.cap]]
-            .forEach(([radius, length, z, material]) => {
-                const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 18), material);
-                mesh.rotation.x = Math.PI / 2;
-                mesh.position.set(x, y, Math.min(z, depth - length / 2));
-                kitchen.add(mesh);
-            });
     }
 
     const builders = {
@@ -118,48 +97,12 @@ function buildKitchenUnit(data, mat) {
             const x0 = column.x0 + zone.dx;
             box(x0, x0 + zone.width, zone.y0, zone.y1, 0, zone.depth, mat.wood);
         },
-        // Adega: trelica em X com uma garrafa deitada por losango.
-        wine(column, zone) {
-            const x0 = column.x0 + zone.dx;
-            carcass(x0, x0 + zone.width, zone.y0, zone.y1, zone.depth);
-            const lattice = KitchenLayout.wineLattice(zone);
-            const reach = (zone.depth - 0.03) / 2;
-            lattice.boards.forEach(line => {
-                const length = Math.hypot(line.x1 - line.x0, line.y1 - line.y0);
-                const board = box(-length / 2, length / 2, -zone.board / 2, zone.board / 2, -reach, reach, mat.wood);
-                board.position.set(x0 + (line.x0 + line.x1) / 2, zone.y0 + (line.y0 + line.y1) / 2, (zone.depth - 0.02) / 2);
-                board.rotation.z = Math.atan2(line.y1 - line.y0, line.x1 - line.x0);
-            });
-            lattice.slots.forEach(slot => bottle(x0 + slot.x, zone.y0 + slot.y, zone.depth, zone.bottleRadius));
-        },
-        // Prateleira aberta: vasos a esquerda e livros em pe a direita.
-        plants(column, zone) {
-            const x0 = column.x0 + zone.dx;
-            carcass(x0, x0 + zone.width, zone.y0, zone.y1, zone.depth);
-            const floor = zone.y0 + 0.018;
-            for (let i = 0; i < zone.pots; i++) {
-                const x = x0 + (i + 0.5) * zone.width * 0.6 / zone.pots;
-                const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.035, 0.07, 20), mat.quartz);
-                pot.position.set(x, floor + 0.035, zone.depth - 0.12);
-                kitchen.add(pot);
-                [[0, 0.105, 0, 0.045], [-0.038, 0.09, 0.01, 0.032], [0.038, 0.095, -0.01, 0.034]].forEach(([dx, dy, dz, radius]) => {
-                    const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(radius, 0), mat.leaf);
-                    leaves.position.set(x + dx, floor + dy, zone.depth - 0.12 + dz);
-                    kitchen.add(leaves);
-                });
-            }
-            let left = x0 + zone.width * 0.64;
-            (zone.books || []).forEach((height, i) => {
-                const thickness = 0.028 + (i % 3) * 0.007;
-                box(left, left + thickness, floor, floor + height, zone.depth - 0.2, zone.depth - 0.04, mat.books[i % mat.books.length]);
-                left += thickness + 0.003;
-            });
-        },
         niche(column, zone) {
             const x0 = column.x0 + zone.dx;
             const x1 = x0 + zone.width;
             carcass(x0, x1, zone.y0, zone.y1, zone.depth);
-            box(x0 + 0.03, x1 - 0.03, zone.y0 - 0.012, zone.y0, 0.06, 0.09, mat.led);
+            // Fita de LED so nos nichos aereos, que iluminam a bancada.
+            if (zone.y0 > data.counter.height) box(x0 + 0.03, x1 - 0.03, zone.y0 - 0.012, zone.y0, 0.06, 0.09, mat.led);
         },
         oven(column, zone) {
             const x0 = column.x0 + zone.dx;
@@ -176,15 +119,6 @@ function buildKitchenUnit(data, mat) {
             const x1 = x0 + zone.width;
             box(x0 + GAP, x1 - GAP, zone.y0, zone.y1, 0.05, zone.depth, mat.steel);
             box(x0 + GAP, x1 - GAP, zone.y1 - 0.09, zone.y1 - 0.01, zone.depth, zone.depth + 0.004, mat.black);
-        },
-        microwave(column, zone) {
-            const x0 = column.x0 + zone.dx;
-            const x1 = x0 + zone.width;
-            const d = zone.depth;
-            carcass(x0, x1, zone.y0, zone.y1, d);
-            box(x0 + 0.04, x1 - 0.04, zone.y0 + 0.02, zone.y1 - 0.06, 0.02, d - 0.02, mat.steelDark);
-            box(x0 + 0.06, x1 - 0.19, zone.y0 + 0.05, zone.y1 - 0.09, d - 0.02, d - 0.012, mat.black);
-            box(x1 - 0.16, x1 - 0.06, zone.y0 + 0.05, zone.y1 - 0.09, d - 0.02, d - 0.012, mat.black);
         },
         fridge(column, zone) {
             const x0 = column.x0 + zone.dx + 0.01;
@@ -227,6 +161,11 @@ function buildKitchenUnit(data, mat) {
         }
     };
 
+    return { group: kitchen, movable, box, builders };
+}
+
+function buildKitchenUnit(data, mat) {
+    const { group, movable, box, builders } = createJoinery(data, mat);
     const columns = KitchenLayout.columns(data);
     const run = columns.slice(0, data.run.length);
     const runStart = run[0].x0;
@@ -239,5 +178,38 @@ function buildKitchenUnit(data, mat) {
     box(runStart, runEnd, counter.height, counter.height + 0.08, 0, 0.025, mat.quartz);
     columns.forEach(column => column.zones.forEach(zone => builders[zone.type](column, zone)));
 
-    return { group: kitchen, movable };
+    return { group, movable };
+}
+
+// Coordenadas locais: x a partir da lateral de pedra, z = 0 no fundo dos armarios,
+// portas para +z e balanco das banquetas em -z.
+function buildIslandUnit(data, mat) {
+    const { group, movable, box, builders } = createJoinery(data, mat);
+    const island = data.island;
+    const columns = KitchenLayout.islandColumns(island);
+    const length = island.length - island.thickness;
+    const depth = island.width - island.overhang;
+    const underside = island.height - island.thickness;
+
+    box(0, length, 0, island.toeKick, 0, depth - 0.07, mat.quartz);
+    box(0, length, underside, island.height, -island.overhang, depth, mat.quartz);
+    box(-island.thickness, 0, 0, island.height, -island.overhang, depth, mat.quartz);
+    box(0, length, island.toeKick, underside, -data.board, 0, mat.wood);
+    columns.forEach(column => column.zones.forEach(zone => builders[zone.type](column, zone)));
+
+    const oven = KitchenLayout.islandMicrowave(data);
+    const front = oven.z1;
+    box(oven.x0, oven.x1, oven.y0, oven.y1, oven.z0, front - 0.012, mat.steelDark);
+    box(oven.x0 + 0.02, oven.x1 - 0.15, oven.y0 + 0.03, oven.y1 - 0.03, front - 0.012, front, mat.black);
+    box(oven.x1 - 0.12, oven.x1 - 0.02, oven.y0 + 0.03, oven.y1 - 0.03, front - 0.012, front, mat.black);
+
+    return { group, movable };
+}
+
+// Girada meia volta, para as portas abrirem para a cozinha. "origin" e o ponto da
+// planta que a cena usa como zero (o tour usa a propria planta).
+function placeIslandUnit(group, island, origin) {
+    const { placement, length, width, overhang, thickness } = island;
+    group.rotation.y = Math.PI;
+    group.position.set(placement.x - origin.x + length - thickness, 0, placement.z - origin.z + width - overhang);
 }

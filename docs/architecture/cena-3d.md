@@ -19,6 +19,7 @@
 | Pilares e shafts | `src/scene/structure.js` | `buildPillars`, `buildShafts` |
 | Bancadas, louças, boxes | `src/scene/fixtures.js` | `buildFixtures`, `buildFaucet` |
 | Móveis planejados da cozinha: medidas e módulos | `data/kitchen.js` | `KITCHEN_DATA` |
+| Bancada da passagem para a sala | `data/kitchen.js` | `KITCHEN_DATA.island`, `buildIslandUnit` |
 | Regras da marcenaria (colunas, portas, adega, medidas) | `src/scene/kitchen-layout.js` | `KitchenLayout` |
 | Geometria e materiais da marcenaria | `src/scene/kitchen-build.js` | `buildKitchenUnit`, `createKitchenMaterials` |
 | Cozinha no tour e portas clicáveis | `src/scene/kitchen.js` | `buildKitchen` |

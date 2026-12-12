@@ -30,6 +30,7 @@
     const room = { wall: std(0x9b938a), floor: std(0x8a8279) };
 
     let kitchen = null;
+    let island = null;
     let doors = [];
 
     function box(x0, x1, y0, y1, z0, z1, material) {
@@ -41,8 +42,11 @@
     function build() {
         const unit = buildKitchenUnit(data, mat);
         kitchen = unit.group;
-        doors = unit.movable;
-        scene.add(kitchen);
+        const bench = buildIslandUnit(data, mat);
+        island = bench.group;
+        placeIslandUnit(island, data.island, data.placement);
+        doors = unit.movable.concat(bench.movable);
+        scene.add(kitchen, island);
         box(-1.2, W + 1.2, -0.05, 0, 0, 3.0, room.floor);
         box(-1.2, W + 1.2, 0, data.ceilingHeight, -0.1, 0, room.wall);
         applyDoors();
@@ -101,6 +105,32 @@
         return svg;
     }
 
+    // Linhas da bancada da passagem, que fica fora da parede da pia.
+    function islandRows() {
+        const { island: bench, toeKick } = data;
+        const columns = KitchenLayout.islandColumns(bench);
+        const leaves = columns.flatMap(column => column.zones.filter(zone => zone.type === "doors")
+            .flatMap(zone => KitchenLayout.doorLeaves(column, zone)));
+        const sizes = new Map();
+        leaves.forEach(leaf => {
+            const key = cm(leaf.x1 - leaf.x0) + "x" + cm(leaf.y1 - leaf.y0);
+            sizes.set(key, Object.assign(sizes.get(key) || { count: 0 }, leaf, { count: (sizes.get(key)?.count || 0) + 1 }));
+        });
+        const niche = columns[columns.length - 1].zones.find(zone => zone.type === "niche");
+        const inner = bench.length - bench.thickness;
+        const row = (name, count, width, height, depth, note) =>
+            `<tr><td>bancada da passagem</td><td>${name}</td><td>${count}</td><td>${cm(width)}</td><td>${cm(height)}</td>` +
+            `<td>${cm(depth)}</td><td>${note || ""}</td></tr>`;
+        return row("tampo em quartzo branco", 1, bench.length, bench.thickness, bench.width,
+                "recuo de " + cm(bench.overhang) + " para banquetas") +
+            row("lateral em quartzo até o piso", 1, bench.thickness, bench.height - bench.thickness, bench.width) +
+            row("rodapé em quartzo branco", 1, inner, toeKick, bench.width - bench.overhang - 0.07) +
+            Array.from(sizes.values(), door =>
+                row("porta", door.count, door.x1 - door.x0, door.y1 - door.y0, door.depth)).join("") +
+            row("nicho do micro-ondas", 1, niche.width, niche.y1 - niche.y0, niche.depth,
+                "vão livre " + cm(niche.width - 2 * data.board) + " × " + cm(niche.y1 - niche.y0 - 2 * data.board));
+    }
+
     function fillTable() {
         const rows = KitchenLayout.summary(data).map(part => {
             let clear = part.clear ? cm(part.clear.width) + " × " + cm(part.clear.height) : "";
@@ -112,7 +142,8 @@
         const length = KitchenLayout.columns(data).slice(0, data.run.length).reduce((sum, c) => sum + c.width, 0);
         document.getElementById("linhas").innerHTML = rows.join("") +
             `<tr><td>bancada</td><td>tampo em quartzo branco</td><td>1</td><td>${cm(length)}</td><td>${cm(counter.thickness)}</td><td>${cm(counter.depth + 0.02)}</td><td>topo a ${cm(counter.height)} do piso</td></tr>` +
-            `<tr><td>bancada</td><td>rodapé em quartzo branco</td><td>1</td><td>${cm(length)}</td><td>${cm(data.toeKick)}</td><td>${cm(counter.depth - 0.07)}</td><td></td></tr>`;
+            `<tr><td>bancada</td><td>rodapé em quartzo branco</td><td>1</td><td>${cm(length)}</td><td>${cm(data.toeKick)}</td><td>${cm(counter.depth - 0.07)}</td><td></td></tr>` +
+            islandRows();
     }
 
     function drawDimensions() {
@@ -136,11 +167,6 @@
             column.zones.filter(z => z.type === "doors").forEach(zone => {
                 KitchenLayout.doorLeaves(column, zone).forEach(leaf => {
                     if (state.open || state.detail) return;
-                    if (leaf.hinge === "top") {
-                        const top = toScreen((leaf.x0 + leaf.x1) / 2, leaf.y1);
-                        svg += line(toScreen(leaf.x0, leaf.y0), top, "giro") + line(toScreen(leaf.x1, leaf.y0), top, "giro");
-                        return;
-                    }
                     const hingeX = leaf.hinge === "left" ? leaf.x0 : leaf.x1;
                     const freeX = leaf.hinge === "left" ? leaf.x1 : leaf.x0;
                     const tip = toScreen(hingeX, (leaf.y0 + leaf.y1) / 2);
@@ -171,6 +197,8 @@
 
     function frame() {
         controls.enabled = state.view === "orbit";
+        // De frente a bancada esconderia os armarios de baixo.
+        island.visible = state.view === "orbit";
         renderer.render(scene, state.view === "orbit" ? orbitCamera : frontCamera);
         requestAnimationFrame(frame);
     }

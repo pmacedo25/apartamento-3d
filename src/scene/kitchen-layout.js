@@ -28,25 +28,6 @@ const KitchenLayout = (function () {
         }));
     }
 
-    // Trelica em X: um losango inteiro por garrafa. Coordenadas relativas a zona.
-    function wineLattice(zone) {
-        const { cols, rows } = zone;
-        const px = zone.width / cols;
-        const py = (zone.y1 - zone.y0) / rows;
-        const boards = [];
-        const add = (u0, u1, v) => boards.push({ x0: u0 * px, y0: v(u0) * py, x1: u1 * px, y1: v(u1) * py });
-        for (let k = 1; k < cols + rows; k++) add(Math.max(0, k - rows), Math.min(cols, k), u => k - u);
-        for (let k = 1 - rows; k < cols; k++) add(Math.max(0, k), Math.min(cols, k + rows), u => u - k);
-
-        const slots = [];
-        for (let i = 0; i < cols; i++) for (let j = 1; j < rows; j++) slots.push({ x: (i + 0.5) * px, y: j * py });
-        for (let i = 1; i < cols; i++) for (let j = 0; j < rows; j++) slots.push({ x: i * px, y: (j + 0.5) * py });
-
-        // Raio livre dentro de um losango, ja descontada a tabua.
-        const clearRadius = (px / 2) * (py / 2) / Math.hypot(px / 2, py / 2) - zone.board / 2;
-        return { boards, slots, clearRadius };
-    }
-
     // Cada peca com medidas nominais (m). "clear" e o vao livre interno de caixas e nichos.
     function parts(data) {
         const list = [];
@@ -60,7 +41,7 @@ const KitchenLayout = (function () {
             }, extra));
             const clear = (width, height) => ({ clear: { width, height } });
             if (zone.type === "doors") {
-                doorLeaves(column, zone).forEach(leaf => add(leaf.hinge === "top" ? "porta basculante" : "porta",
+                doorLeaves(column, zone).forEach(leaf => add("porta",
                     { x0: leaf.x0, x1: leaf.x1, width: leaf.x1 - leaf.x0 }));
             } else if (zone.type === "drawers") {
                 const height = (zone.y1 - zone.y0) / zone.count;
@@ -69,17 +50,6 @@ const KitchenLayout = (function () {
                 }
             } else if (zone.type === "niche") {
                 add("nicho aberto", clear(inner(zone.width), inner(zone.y1 - zone.y0)));
-            } else if (zone.type === "plants") {
-                add("prateleira de plantas e livros", clear(inner(zone.width), inner(zone.y1 - zone.y0)));
-            } else if (zone.type === "microwave") {
-                add("nicho do micro-ondas", clear(inner(zone.width), inner(zone.y1 - zone.y0)));
-            } else if (zone.type === "wine") {
-                const { slots, clearRadius } = wineLattice(zone);
-                add("adega em X (" + slots.length + " garrafas)", clear(inner(zone.width), inner(zone.y1 - zone.y0)));
-                add("losango da adega", {
-                    count: slots.length, label: false, width: zone.width / zone.cols,
-                    height: (zone.y1 - zone.y0) / zone.rows, diameter: 2 * clearRadius
-                });
             } else if (zone.type === "panel") {
                 add("fechamento fixo");
             } else if (zone.type === "oven") {
@@ -105,7 +75,36 @@ const KitchenLayout = (function () {
         return Array.from(rows.values());
     }
 
-    return { columns, leftover, doorLeaves, wineLattice, parts, summary };
+    // Armarios da bancada da passagem, da lateral de pedra ate a parede: modulos iguais
+    // de duas portas e, no canto, o nicho do micro-ondas com portas embaixo.
+    function islandColumns(island) {
+        const { microwaveModule: oven, doorModules } = island;
+        const width = (island.length - island.thickness - oven.width) / doorModules;
+        const depth = island.width - island.overhang;
+        const top = island.height - island.thickness;
+        const doors = (size, y1) => ({ type: "doors", dx: 0, width: size, y0: island.toeKick, y1, depth, leaves: 2 });
+        const column = (id, x0, size, zones) => ({ id, x0, x1: x0 + size, width: size, zones });
+        const list = Array.from({ length: doorModules }, (_, i) =>
+            column("island_" + i, i * width, width, [doors(width, top)]));
+        const sill = top - oven.nicheHeight;
+        list.push(column("island_microwave", doorModules * width, oven.width, [
+            doors(oven.width, sill),
+            { type: "niche", dx: 0, width: oven.width, y0: sill, y1: top, depth }
+        ]));
+        return list;
+    }
+
+    // Micro-ondas centralizado no nicho, apoiado na prateleira, coordenadas da bancada.
+    function islandMicrowave(data) {
+        const column = islandColumns(data.island).pop();
+        const niche = column.zones.find(zone => zone.type === "niche");
+        const { width, height, depth } = data.island.microwave;
+        const x0 = column.x0 + (column.width - width) / 2;
+        const y0 = niche.y0 + data.board;
+        return { x0, x1: x0 + width, y0, y1: y0 + height, z0: niche.depth - depth, z1: niche.depth };
+    }
+
+    return { columns, leftover, doorLeaves, parts, summary, islandColumns, islandMicrowave };
 })();
 
 if (typeof module !== "undefined") module.exports = KitchenLayout;

@@ -1,7 +1,12 @@
 // Marcenaria da parede da cozinha. Medidas em metros.
 // x: da esquerda para a direita (olhando a parede); y: do piso para cima.
-// Portas: hinge "left" ou "right" abre para o lado; "top" e basculante.
+// Portas: hinge "left" ou "right"; em par, as dobradicas ficam nas bordas externas.
 // Cada coluna empilha zonas; "dx" e "width" posicionam uma zona dentro da coluna.
+// Profundidade de tudo o que fica acima da bancada.
+const UPPER_DEPTH = 0.40;
+// Modulo padrao a direita do fogao: duas folhas em cima e embaixo, alinhadas.
+const MODULE = 0.835;
+
 const KITCHEN_DATA = {
     // Canto na planta: x = face da parede do servico, z = face da parede norte.
     placement: { x: 3.96, z: 0.19 },
@@ -11,7 +16,19 @@ const KITCHEN_DATA = {
     board: 0.018,   // espessura das chapas das caixas
     back: 0.012,    // espessura do fundo
     counter: { height: 0.90, thickness: 0.04, depth: 0.60 },
-    upper: { depth: 0.35 },
+
+    // Bancada da passagem entre cozinha e sala, encostada na parede do terraco.
+    // x = face dessa parede; z = lado da cozinha. A pedra desce na ponta, ate o piso.
+    // O tampo avanca "overhang" para o lado da sala (banquetas); os armarios abrem para a cozinha.
+    island: {
+        placement: { x: 5.22, z: 2.09 },
+        length: 2.60, width: 0.70, overhang: 0.30,
+        height: 0.90, thickness: 0.04, toeKick: 0.10, doorModules: 2,
+        // Modulo junto a parede: nicho do micro-ondas em cima, portas embaixo.
+        // 64 cm de modulo deixam 60 cm livres no nicho.
+        microwaveModule: { width: 0.64, nicheHeight: 0.42 },
+        microwave: { width: 0.58, height: 0.34, depth: 0.36 }
+    },
 
     // Trecho da bancada, na ordem em que aparece.
     run: [
@@ -22,37 +39,33 @@ const KITCHEN_DATA = {
             { type: "cooktop", dx: 0.055, width: 0.75 },
             { type: "hood", dx: 0.00, width: 0.86, y0: 1.56, y1: 2.60 }
         ] },
-        { id: "dishwasher", label: "gavetas + lava-louças", width: 0.90, zones: [
-            { type: "drawers", dx: 0.00, width: 0.45, y0: 0.10, y1: 0.86, depth: 0.60, count: 4 },
-            { type: "dishwasher", dx: 0.45, width: 0.45, y0: 0.10, y1: 0.86, depth: 0.60 },
-            { type: "niche", dx: 0.00, width: 0.90, y0: 1.45, y1: 1.70, depth: 0.35 },
-            { type: "doors", dx: 0.00, width: 0.90, y0: 1.70, y1: 2.60, depth: 0.35, leaves: 2 }
+        { id: "dishwasher", label: "gavetas + lava-louças", width: MODULE, zones: [
+            { type: "drawers", dx: 0.00, width: MODULE - 0.45, y0: 0.10, y1: 0.86, depth: 0.60, count: 4 },
+            { type: "dishwasher", dx: MODULE - 0.45, width: 0.45, y0: 0.10, y1: 0.86, depth: 0.60 },
+            { type: "niche", dx: 0.00, width: MODULE, y0: 1.45, y1: 1.70, depth: UPPER_DEPTH },
+            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
         ] },
-        { id: "sink", label: "pia", width: 0.90, zones: [
-            { type: "doors", dx: 0.00, width: 0.90, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
-            { type: "sink", dx: 0.17, width: 0.56 },
-            { type: "niche", dx: 0.00, width: 0.90, y0: 1.45, y1: 1.70, depth: 0.35 },
-            { type: "doors", dx: 0.00, width: 0.90, y0: 1.70, y1: 2.60, depth: 0.35, leaves: 2 }
+        { id: "sink", label: "pia", width: MODULE, zones: [
+            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
+            { type: "sink", dx: 0.14, width: 0.56 },
+            { type: "niche", dx: 0.00, width: MODULE, y0: 1.45, y1: 1.70, depth: UPPER_DEPTH },
+            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
         ] },
-        { id: "base", label: "portas", width: 0.90, zones: [
-            { type: "doors", dx: 0.00, width: 0.90, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
-            { type: "niche", dx: 0.00, width: 0.90, y0: 1.45, y1: 1.70, depth: 0.35 },
-            { type: "doors", dx: 0.00, width: 0.90, y0: 1.70, y1: 2.60, depth: 0.35, leaves: 2 }
+        { id: "base", label: "portas", width: MODULE, zones: [
+            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
+            { type: "niche", dx: 0.00, width: MODULE, y0: 1.45, y1: 1.70, depth: UPPER_DEPTH },
+            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
         ] },
-        // 64 cm de modulo deixam 60 cm livres para o micro-ondas. Embaixo, gavetas.
-        { id: "microwave", label: "micro-ondas", width: 0.64, zones: [
-            { type: "drawers", dx: 0.00, width: 0.64, y0: 0.10, y1: 0.86, depth: 0.60, count: 4 },
-            { type: "microwave", dx: 0.00, width: 0.64, y0: 1.45, y1: 1.95, depth: 0.40 },
-            { type: "doors", dx: 0.00, width: 0.64, y0: 1.95, y1: 2.60, depth: 0.40, leaves: 1, hinge: "top" }
+        { id: "base_end", label: "portas", width: MODULE, zones: [
+            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
+            { type: "niche", dx: 0.00, width: MODULE, y0: 1.45, y1: 1.70, depth: UPPER_DEPTH },
+            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
         ] }
     ],
 
     fridge: { id: "fridge", label: "geladeira", width: 0.89, zones: [
         { type: "fridge", dx: 0.02, width: 0.85, y0: 0.00, y1: 1.95, depth: 0.70 },
-        { type: "wine", dx: 0.00, width: 0.89, y0: 1.95, y1: 2.25, depth: 0.35, cols: 6, rows: 2,
-            board: 0.012, bottleRadius: 0.038 },
-        { type: "plants", dx: 0.00, width: 0.89, y0: 2.25, y1: 2.60, depth: 0.35, pots: 2,
-            books: [0.23, 0.21, 0.24, 0.22, 0.20] }
+        { type: "doors", dx: 0.00, width: 0.89, y0: 1.95, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
     ] }
 };
 
