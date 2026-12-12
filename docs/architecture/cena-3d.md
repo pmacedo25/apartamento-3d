@@ -1,0 +1,26 @@
+# Guia da área: cena 3D
+
+## Leitura rápida
+
+- Responsabilidade: transformar os dados de `data/` em objetos Three.js.
+- Primeiro símbolo: `src/core/main.js :: init` (ordem de construção).
+- Estado compartilhado (grupos, cena, câmera): `src/core/state.js`.
+
+## Rotas de mudança
+
+| Intenção | Arquivo | Símbolos |
+| --- | --- | --- |
+| Texturas e materiais | `src/scene/materials.js` | `initTextures`, `wallMaterial` e demais constantes |
+| Luz dia, ocaso, noite | `src/scene/lighting.js` | `setupLighting` |
+| Pisos, forro, laje | `src/scene/floors.js` | `buildFloors` |
+| Paredes e recorte dos vãos | `src/scene/walls.js` | `buildWalls` |
+| Portas, janelas, correr, guarda-corpo | `src/scene/openings.js` | `buildDoorFrameAndLeaf`, `buildSlidingGlassWall`, `buildSlidingDoor2Leaves` |
+| Pilares e shafts | `src/scene/structure.js` | `buildPillars`, `buildShafts` |
+| Bancadas, louças, boxes | `src/scene/fixtures.js` | `buildFixtures`, `buildFaucet` |
+| Planta no piso e rótulos | `src/scene/annotations.js` | `buildFloorPlanOverlay`, `buildRoomLabels` |
+| Renderer WebGL | `src/core/renderer.js` | `createSafeRenderer` |
+
+## Planta no piso
+
+- `buildFloorPlanOverlay` lê `APARTMENT_PLAN_B64` de `assets/plan_image_b64.js`.
+- Tamanho em metros: `data/apartment.js :: layout.planImage`.

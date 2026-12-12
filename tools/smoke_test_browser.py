@@ -3,7 +3,7 @@
 import pathlib, sys
 from playwright.sync_api import sync_playwright
 
-root = pathlib.Path(__file__).parent.resolve()
+root = pathlib.Path(__file__).resolve().parent.parent
 targets = {
     "index": (root / "index.html").as_uri(),
     "bundle": (root / "apartamento-3d-compartilhavel.html").as_uri(),

@@ -4,341 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>HI VIEW - Tour 3D Interativo (125,79 m²)</title>
-  <style>
-    :root {
-      --bg: #121316;
-      --panel: rgba(24, 26, 32, 0.92);
-      --panel-border: rgba(255, 255, 255, 0.12);
-      --accent: #c5a882;
-      --accent-hover: #dbbe97;
-      --accent-bg: rgba(197, 168, 130, 0.18);
-      --text: #f0f1f5;
-      --text-muted: #9aa0ac;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
-    body, html {
-      width: 100%; height: 100%; overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg); color: var(--text);
-      touch-action: none; -webkit-touch-callout: none;
-    }
-
-    #viewport-container {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      touch-action: none; z-index: 1;
-    }
-
-    /* Top Bar Header */
-    header {
-      position: absolute;
-      top: 12px; left: 12px; right: 12px;
-      height: 52px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 14px;
-      background: var(--panel);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.45);
-      z-index: 100;
-    }
-    .header-left {
-      display: flex; align-items: center; gap: 10px;
-    }
-    .btn-menu-toggle {
-      display: none; /* Desktop default */
-      background: var(--accent-bg);
-      border: 1px solid var(--accent);
-      color: var(--accent);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .header-title {
-      display: flex; align-items: center; gap: 8px;
-      font-weight: 700; font-size: 14px; letter-spacing: 0.03em;
-    }
-    .header-title span.tag {
-      background: var(--accent); color: #121316;
-      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px;
-    }
-    .header-subtitle {
-      font-weight: 400; opacity: 0.6; font-size: 12px;
-    }
-    .current-room {
-      background: rgba(0,0,0,0.4);
-      border: 1px solid rgba(255,255,255,0.08);
-      padding: 5px 12px; border-radius: 20px;
-      font-size: 12px; color: var(--accent);
-      display: flex; align-items: center; gap: 6px;
-    }
-    .mode-switcher {
-      display: flex; background: rgba(0,0,0,0.4);
-      padding: 3px; border-radius: 8px; gap: 3px;
-    }
-    .mode-btn {
-      background: transparent; border: 0;
-      color: var(--text-muted);
-      padding: 6px 12px; border-radius: 6px;
-      font-size: 12px; font-weight: 600; cursor: pointer;
-      display: flex; align-items: center; gap: 5px;
-      transition: all 0.15s ease;
-    }
-    .mode-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
-    .mode-btn.active {
-      color: #121316; background: var(--accent);
-      box-shadow: 0 2px 8px rgba(197, 168, 130, 0.4);
-    }
-
-    /* Left Sidebar */
-    aside {
-      position: absolute;
-      top: 74px; left: 12px; bottom: 12px;
-      width: 280px;
-      background: var(--panel);
-      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.45);
-      z-index: 90;
-      display: flex; flex-direction: column; overflow: hidden;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .sidebar-header {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--panel-border);
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--accent);
-    }
-    .btn-close-sidebar {
-      display: none;
-      background: transparent; border: 0; color: var(--text-muted);
-      font-size: 18px; cursor: pointer; padding: 0 4px;
-    }
-    .sidebar-content {
-      flex: 1; overflow-y: auto; padding: 12px 14px;
-      display: flex; flex-direction: column; gap: 14px;
-      -webkit-overflow-scrolling: touch;
-    }
-    .sidebar-content::-webkit-scrollbar { width: 5px; }
-    .sidebar-content::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
-
-    .nav-section-title {
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 6px;
-    }
-    .room-list {
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .room-btn {
-      display: flex; align-items: center; justify-content: space-between;
-      width: 100%; background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.05);
-      padding: 7px 10px; border-radius: 6px;
-      color: var(--text); font-size: 12px; font-weight: 500;
-      cursor: pointer; text-align: left; transition: all 0.15s ease;
-    }
-    .room-btn span.badge {
-      font-size: 10px; color: var(--text-muted);
-      background: rgba(0,0,0,0.3); padding: 2px 5px; border-radius: 4px;
-      font-family: Consolas, monospace;
-    }
-    .room-btn:hover, .room-btn:active {
-      background: var(--accent-bg); border-color: rgba(197, 168, 130, 0.4); color: var(--accent);
-    }
-
-    .control-row { display: flex; flex-direction: column; gap: 5px; }
-    .control-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text); }
-    .slider {
-      -webkit-appearance: none; width: 100%; height: 5px;
-      border-radius: 3px; background: rgba(255,255,255,0.15); outline: none;
-    }
-    .slider::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none;
-      width: 16px; height: 16px; border-radius: 50%;
-      background: var(--accent); cursor: pointer;
-    }
-    .toggle-row {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; cursor: pointer; padding: 4px 0;
-    }
-    .toggle-row input { cursor: pointer; accent-color: var(--accent); width: 16px; height: 16px; }
-
-    .btn-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; }
-    .btn-small {
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
-      color: var(--text); font-size: 11px; padding: 6px 0; border-radius: 50px;
-      cursor: pointer; font-weight: 600; text-align: center;
-    }
-    .btn-small:hover { background: var(--accent-bg); color: var(--accent); border-color: var(--accent); }
-
-    .action-btn {
-      width: 100%; background: rgba(255,255,255,0.06);
-      border: 1px solid var(--panel-border); color: var(--text);
-      padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .action-btn:hover { background: var(--accent); color: #121316; }
-    .action-btn.active { background: #e04444; color: #fff; border-color: #ff5555; }
-
-    /* HUD elements */
-    #fps-crosshair {
-      display: none; position: absolute; top: 50%; left: 50%;
-      width: 8px; height: 8px; border: 2px solid rgba(255,255,255,0.7);
-      border-radius: 50%; transform: translate(-50%, -50%);
-      pointer-events: none; z-index: 80;
-    }
-    #navigation-help {
-      position: absolute; bottom: 16px; left: 306px;
-      background: var(--panel); backdrop-filter: blur(10px);
-      border: 1px solid var(--panel-border); padding: 8px 14px;
-      border-radius: 8px; font-size: 11px; color: var(--text-muted);
-      z-index: 80; display: flex; gap: 14px;
-    }
-    #navigation-help b { color: var(--text); }
-
-    #minimap-container {
-      position: absolute; bottom: 16px; right: 16px;
-      width: 170px; height: 145px;
-      background: var(--panel); backdrop-filter: blur(12px);
-      border: 1px solid var(--panel-border); border-radius: 12px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.45); z-index: 90;
-      overflow: hidden; display: flex; flex-direction: column;
-    }
-    #minimap-header {
-      padding: 4px 8px; font-size: 9px; font-weight: 800;
-      text-transform: uppercase; color: var(--accent);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      display: flex; justify-content: space-between;
-    }
-    #minimap-canvas { width: 100%; height: 100%; cursor: crosshair; }
-
-    #measure-info {
-      display: none; position: absolute; top: 74px; left: 306px;
-      background: rgba(200, 40, 40, 0.9); color: #fff;
-      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
-      z-index: 100;
-    }
-
-    /* Virtual Joystick for Mobile */
-    #virtual-joystick-container {
-      display: none;
-      position: absolute; bottom: 24px; left: 24px;
-      width: 100px; height: 100px; z-index: 95;
-      touch-action: none;
-    }
-    #joystick-zone {
-      width: 100%; height: 100%;
-      background: rgba(255,255,255,0.08);
-      border: 2px solid rgba(255,255,255,0.25);
-      border-radius: 50%; position: relative;
-      display: flex; align-items: center; justify-content: center;
-    }
-    #joystick-knob {
-      width: 44px; height: 44px;
-      background: var(--accent);
-      border-radius: 50%; box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-      pointer-events: none;
-    }
-
-    /* --- MOBILE RESPONSIVE STYLES (Screen width <= 768px) --- */
-    @media (max-width: 768px) {
-      header {
-        top: 8px; left: 8px; right: 8px; height: 48px; padding: 0 10px;
-      }
-      .btn-menu-toggle { display: block; }
-      .header-subtitle { display: none; }
-      .current-room { display: none; }
-      .header-title span:first-child { font-size: 13px; }
-      .mode-btn { padding: 5px 8px; font-size: 11px; }
-
-      aside {
-        top: 62px; left: 8px; bottom: 8px; width: 280px; max-width: 85vw;
-        transform: translateX(-110%); /* Closed by default on mobile! */
-        z-index: 150;
-      }
-      aside.open {
-        transform: translateX(0);
-      }
-      .btn-close-sidebar { display: block; }
-
-      #navigation-help { display: none; } /* Hide keyboard tips on mobile */
-      #minimap-container {
-        width: 125px; height: 105px; bottom: 10px; right: 10px;
-      }
-      #measure-info {
-        top: 62px; left: 10px; right: 10px; text-align: center;
-      }
-    }
-
-    .select-input {
-      width: 100%;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 6px;
-      color: var(--text);
-      padding: 6px 8px;
-      font-size: 11px;
-      outline: none;
-      cursor: pointer;
-    }
-    .select-input option {
-      background: #1c1e24;
-      color: #fff;
-    }
-    .door-hud {
-      position: absolute;
-      bottom: 80px; left: 50%;
-      transform: translateX(-50%);
-      background: rgba(18, 20, 24, 0.90);
-      backdrop-filter: blur(10px);
-      border: 1.5px solid var(--accent);
-      color: var(--accent);
-      padding: 8px 18px;
-      border-radius: 20px;
-      font-size: 12px; font-weight: 700;
-      display: flex; align-items: center; gap: 8px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
-      z-index: 100;
-      pointer-events: none;
-      animation: pulseDoor 1.8s infinite;
-    }
-    .door-mobile-btn {
-      position: absolute;
-      bottom: 24px; right: 24px;
-      background: var(--accent);
-      color: #121316;
-      border: 0;
-      padding: 12px 18px;
-      border-radius: 24px;
-      font-size: 13px; font-weight: 800;
-      box-shadow: 0 4px 16px rgba(197, 168, 130, 0.5);
-      z-index: 120;
-      cursor: pointer;
-      display: flex; align-items: center; gap: 6px;
-    }
-    .door-toast {
-      position: absolute;
-      top: 74px; left: 50%;
-      transform: translateX(-50%);
-      background: rgba(20, 22, 26, 0.92);
-      border: 1px solid rgba(255,255,255,0.2);
-      color: #fff;
-      padding: 6px 16px;
-      border-radius: 16px;
-      font-size: 12px; font-weight: 600;
-      z-index: 110;
-      pointer-events: none;
-      transition: opacity 0.3s;
-    }
-    @keyframes pulseDoor {
-      0%, 100% { transform: translateX(-50%) scale(1); }
-      50% { transform: translateX(-50%) scale(1.03); }
-    }
-  </style>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -414,7 +80,7 @@
             <span>👑 Suíte Master</span>
             <span class="badge">14,5 m²</span>
           </button>
-          <button class="room-btn" onclick="teleportTo('suite_master_closet')">
+          <button class="room-btn" onclick="teleportTo('closet_master')">
             <span>👔 Closet Master</span>
             <span class="badge">5,2 m²</span>
           </button>
@@ -565,8 +231,29 @@
       document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>');
     }
   </script>
-  <script src="plan_image_b64.js"></script>
-  <script src="apartment_geometry.js"></script>
-  <script src="app.js"></script>
+  <script src="assets/plan_image_b64.js"></script>
+  <script src="data/apartment.js"></script>
+  <script src="data/rooms.js"></script>
+  <script src="data/walls.js"></script>
+  <script src="data/structure.js"></script>
+  <script src="data/fixtures.js"></script>
+  <script src="src/core/state.js"></script>
+  <script src="src/core/renderer.js"></script>
+  <script src="src/scene/materials.js"></script>
+  <script src="src/scene/lighting.js"></script>
+  <script src="src/scene/floors.js"></script>
+  <script src="src/scene/walls.js"></script>
+  <script src="src/scene/structure.js"></script>
+  <script src="src/scene/fixtures.js"></script>
+  <script src="src/scene/openings.js"></script>
+  <script src="src/scene/annotations.js"></script>
+  <script src="src/interaction/doors.js"></script>
+  <script src="src/interaction/view-modes.js"></script>
+  <script src="src/interaction/input.js"></script>
+  <script src="src/interaction/movement.js"></script>
+  <script src="src/interaction/measure.js"></script>
+  <script src="src/ui/hud.js"></script>
+  <script src="src/ui/minimap.js"></script>
+  <script src="src/core/main.js"></script>
 </body>
 </html>

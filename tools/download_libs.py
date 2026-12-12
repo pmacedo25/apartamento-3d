@@ -1,11 +1,13 @@
+import pathlib
+LIB = pathlib.Path(__file__).resolve().parent.parent / "lib"
 import os
 import urllib.request
 
-os.makedirs(r'c:\Users\sport\Documents\apartamento\lib', exist_ok=True)
+os.makedirs(LIB, exist_ok=True)
 
 files = [
-    ('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', r'c:\Users\sport\Documents\apartamento\lib\three.min.js'),
-    ('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js', r'c:\Users\sport\Documents\apartamento\lib\OrbitControls.js')
+    ('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', LIB / 'three.min.js'),
+    ('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js', LIB / 'OrbitControls.js')
 ]
 
 for url, path in files:

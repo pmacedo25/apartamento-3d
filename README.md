@@ -6,8 +6,28 @@ Este projeto recria em escala **1:1** as proporções exatas da planta oficial d
 
 ## 🚀 Como Abrir
 
-1. Basta dar um duplo clique no arquivo [`abrir_tour_3d.bat`](file:///c:/Users/sport/Documents/apartamento/abrir_tour_3d.bat) ou abrir diretamente o [`index.html`](file:///c:/Users/sport/Documents/apartamento/index.html) no seu navegador (Google Chrome, Microsoft Edge, Firefox, etc.).
+1. Basta dar um duplo clique no arquivo [`abrir_tour_3d.bat`](abrir_tour_3d.bat) ou abrir diretamente o [`index.html`](index.html) no seu navegador (Google Chrome, Microsoft Edge, Firefox, etc.).
 2. O projeto funciona **100% offline**, sem necessidade de instalar programas ou dependências adicionais.
+
+---
+
+## Como ajustar a planta
+
+| O que mudar | Arquivo |
+| :--- | :--- |
+| Paredes, portas e janelas | `data/walls.js` |
+| Cômodos, áreas e pontos de teleporte | `data/rooms.js` |
+| Pilares e shafts | `data/structure.js` |
+| Bancadas, louças e boxes | `data/fixtures.js` |
+| Tamanho externo, minimapa, limites do caminhar | `data/apartment.js` |
+
+Salve e recarregue o `index.html`. Para atualizar o arquivo único de compartilhar:
+
+```powershell
+python tools/bundle_single_file.py
+```
+
+Mapa do código: [docs/agent/repository-map.md](docs/agent/repository-map.md).
 
 ---
 
@@ -33,7 +53,7 @@ Este projeto recria em escala **1:1** as proporções exatas da planta oficial d
 
 ## 🛠️ Recursos Integrados
 
-1. **Teletransporte Rápido**: Menu lateral com botões para ir diretamente para qualquer um dos 13 ambientes.
+1. **Teletransporte Rápido**: Menu lateral com botões para ir diretamente para qualquer um dos 15 ambientes.
 2. **Minimapa 2D em Tempo Real**: Localizado no canto inferior direito, exibe a sua posição e o cone de visão em tempo real. Clicar no minimapa teleporta você para aquele ponto.
 3. **Trena / Medidor Digital**: Clique em "Medir Vão" para selecionar dois pontos e verificar distâncias livres em metros e centímetros.
 4. **Iluminação Realista**: Alternância entre **Dia** (sol natural entrando pelo terraço a oeste), **Pôr do Sol** e **Noite** (iluminação pontual de teto conforme a planta elétrica).
@@ -45,17 +65,17 @@ Este projeto recria em escala **1:1** as proporções exatas da planta oficial d
 
 | Ambiente | Dimensões Úteis (L × P) | Área Estimada | Acabamento do Piso |
 | :--- | :--- | :--- | :--- |
-| **Sala de Estar / Jantar** | 6,50 m × 4,52 m | 29,38 m² | Porcelanato Acetinado |
-| **Terraço Gourmet** | 3,55 m × 4,52 m | 16,05 m² | Porcelanato Externo / Deck |
-| **Suíte Master** | 3,31 m × 4,13 m | 13,67 m² | Piso Vinílico / Madeira |
-| **Cozinha** | 5,00 m × 1,81 m | 9,05 m² | Porcelanato Acetinado |
-| **Suíte 1** | 2,90 m × 2,95 m | 8,55 m² | Piso Vinílico / Madeira |
-| **Suíte 2** | 2,95 m × 2,75 m | 8,11 m² | Piso Vinílico / Madeira |
-| **Área de Serviço** | 3,00 m × 1,81 m | 5,43 m² | Cerâmica Técnica |
-| **Banho 1 (Suíte 1)** | 2,90 m × 1,55 m | 4,50 m² | Cerâmica Clara |
-| **Hall de Entrada** | 1,85 m × 2,40 m | 4,44 m² | Porcelanato Acetinado |
-| **Terraço Técnico (AC)** | 2,90 m × 1,45 m | 4,21 m² | Piso Cimentício |
-| **Banho 2 (Suíte 2)** | 1,55 m × 2,65 m | 4,11 m² | Cerâmica Clara |
-| **Circulação Íntima** | 2,69 m × 1,48 m | 3,98 m² | Piso Vinílico / Madeira |
-| **Banho Master (Cuba Dupla)** | 1,50 m × 2,55 m | 3,82 m² | Mármore / Porcelanato Polido |
-| **Lavabo Social** | 1,50 m × 1,80 m | 2,70 m² | Cerâmica Escura |
+| **Sala de Estar / Jantar** | 5,20 m × 4,45 m | 23,1 m² | Porcelanato Acetinado |
+| **Terraço Gourmet** | 3,97 m × 3,77 m | 15,0 m² | Porcelanato Externo / Deck |
+| **Suíte Master** | 2,81 m × 4,11 m | 11,6 m² | Piso Vinílico / Madeira |
+| **Cozinha** | 5,13 m × 1,82 m | 10,0 m² | Porcelanato Acetinado |
+| **Suíte 1** | 2,50 m × 2,84 m | 7,1 m² | Piso Vinílico / Madeira |
+| **Suíte 2** | 2,50 m × 2,50 m | 7,1 m² | Piso Vinílico / Madeira |
+| **Área de Serviço** | 2,69 m × 1,78 m | 4,4 m² | Cerâmica Técnica |
+| **Banho 1 (Suíte 1)** | 2,50 m × 1,33 m | 3,0 m² | Cerâmica Clara |
+| **Hall de Entrada** | 1,81 m × 2,17 m | 3,7 m² | Porcelanato Acetinado |
+| **Terraço Técnico (AC)** | 2,46 m × 1,10 m | 2,7 m² | Piso Cimentício |
+| **Banho 2 (Suíte 2)** | 1,34 m × 2,45 m | 2,9 m² | Cerâmica Clara |
+| **Circulação Íntima** | 2,50 m × 0,91 m | 2,7 m² | Piso Vinílico / Madeira |
+| **Banho Master (Cuba Dupla)** | 1,75 m × 2,45 m | 3,8 m² | Mármore / Porcelanato Polido |
+| **Lavabo Social** | 1,18 m × 1,54 m | 1,8 m² | Cerâmica Escura |
