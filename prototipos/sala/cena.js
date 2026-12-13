@@ -26,7 +26,7 @@
     scene.add(sun);
 
     const std = color => new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
-    const paint = { wall: std(0xaab3bf), floor: std(0xb59c7d), side: std(0xd8d4ce) };
+    const paint = { floor: std(0xb59c7d), side: std(0xd8d4ce) };
     const unit = buildLivingUnit(data, createLivingMaterials(createKitchenMaterials().wood));
     scene.add(unit.group);
 
@@ -44,7 +44,8 @@
     function build() {
         scene.add(stage);
         box(-1, W + 1, -0.05, 0, 0, 2.5, paint.floor, stage);
-        box(-1, W + 1, 0, H, -0.1, 0, paint.wall, stage);
+        box(-1, W + 1, 0, H, -0.1, 0,
+            new THREE.MeshStandardMaterial({ roughness: 0.75, map: createLinenTexture(WALLPAPER, W + 2, H) }), stage);
         box(-0.16, 0, 0, H, -0.1, 0.02, paint.side, stage);
         box(W, W + 0.16, 0, H, -0.1, 0.6, paint.side, stage);
     }

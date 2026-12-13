@@ -15,3 +15,39 @@ let UPPER_COLOR = 0xf7fafd;
 // Os valores diferem para compensar a luz quente, que clareia o piso e escurece a parede.
 let FLOOR_COLOR = 0xb0b3b8;
 let SPLASH_COLOR = 0xcdd4e0;
+
+// Piso vinilico da sala: Biancogres Vita Colonna, regua de 130 x 19 cm usado no
+// tour e no prototipo. Cor aproximada da foto, compensando a luz quente do prototipo.
+const VINYL_FLOOR = {
+    base: "#aba595",
+    tones: ["rgba(255,248,235,0.09)", "rgba(85,70,52,0.08)", "rgba(255,255,255,0.03)"],
+    grain: "rgba(92,76,56,0.20)",
+    joint: "rgba(75,62,46,0.38)",
+    plank: { length: 1.30, width: 0.19 } // reguas correm da varanda para a TV
+};
+
+// Tapete geometrico da sala, tracado sobre a foto enviada.
+// view = recorte da foto em pixels [x, y, largura, altura]; formas desenhadas em ordem.
+// Multiplica a cor do tapete, para compensar a luz de cada cena (branco = sem ajuste).
+let RUG_TINT = 0xffffff;
+
+const RUG_PATTERN = {
+    view: [44, 58, 826, 1084],
+    base: "#dcd8cc", // creme
+    shapes: [
+        { color: "#a8a6a4", path: "M44,58 L216,58 C216,160 245,250 292,333 L168,333 L168,418 L44,418 Z" },
+        { color: "#666d76", path: "M216,58 L540,58 C545,230 690,350 866,353 L866,640 L722,640 L722,333 L292,333 C245,250 216,160 216,58 Z" },
+        { color: "#a8a6a4", path: "M298,333 L722,333 L722,637 C500,620 320,500 298,333 Z" },
+        { color: "#7d848d", path: "M168,333 L298,333 C320,500 500,620 722,637 L722,1014 L475,1014 L475,800 C475,725 425,672 360,670 L168,668 Z" },
+        { color: "#a8a6a4", path: "M275,670 L360,670 C425,672 475,725 475,800 L475,1142 L275,1142 Z" },
+        { color: "#72584b", path: "M722,637 L866,637 L866,1142 L566,1142 L566,1014 L722,1014 Z" }
+    ]
+};
+
+// Papel de parede de linho no fundo da parede da TV .
+// Cor aproximada da amostra, compensando a luz quente. tile = lado do padrao em metros.
+const WALLPAPER = {
+    base: "#c3c4c9",
+    threads: ["rgba(255,255,255,0.30)", "rgba(96,86,86,0.16)", "rgba(150,128,132,0.14)"],
+    tile: 0.45
+};

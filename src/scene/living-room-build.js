@@ -7,7 +7,7 @@ function buildRoomFurniture(room, living) {
 
     const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.75 }, extra));
     const paint = {
-        white: std(0xece9e4), rug: std(0xb9a68c),
+        white: std(0xece9e4), rug: std(RUG_TINT, { map: createRugTexture(RUG_PATTERN) }),
         leather: std(0x0b0c0e, { roughness: 0.7 }), cushion: std(0x141518, { roughness: 0.7 }),
         black: std(0x151517, { roughness: 0.5 }), wood: createKitchenMaterials().wood,
         cream: std(0xd8cbb0), terracotta: std(0xa4632f), art: std(0x2b3a52), leaf: std(0x56803f), pot: std(0x9a8670),
@@ -36,6 +36,15 @@ function buildRoomFurniture(room, living) {
                 z + ((i * 17) % 19 - 9) * radius * 0.1);
             add(leaf);
         }
+    }
+
+    // Papel de parede no fundo da parede da TV, rente a alvenaria.
+    function wallpaper() {
+        const { x, z } = living.placement;
+        const { width, height } = living.wall;
+        const paper = std(0xffffff, { map: createLinenTexture(WALLPAPER, width, height) });
+        // 12 mm de folga: a face da alvenaria varia alguns milimetros em torno de x.
+        box(x - 0.012, x, 0, height, z, z + width, paper);
     }
 
     function curtain() {
@@ -130,6 +139,7 @@ function buildRoomFurniture(room, living) {
         cylinder(lamp.x, lamp.z - 0.12, lamp.height - 0.12, lamp.height, 0.05, 0.12, paint.black);
     }
 
+    wallpaper();
     curtain();
     diningSet();
     const seats = sofaSet();

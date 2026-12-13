@@ -5,7 +5,8 @@ function buildRoom(room, living, kitchen) {
 
     const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.75 }, extra));
     const paint = {
-        floor: std(0x9a6e48), wall: std(0xc4a887), black: std(0x151517, { roughness: 0.5 }),
+        floor: std(0xffffff, { map: createPlankTexture(VINYL_FLOOR,
+            room.bounds.x1 - room.bounds.x0, room.bounds.z1 - room.bounds.z0) }), porcelain: std(FLOOR_COLOR), wall: std(0xc4a887), black: std(0x151517, { roughness: 0.5 }),
         glass: std(0xbcd3de, { transparent: true, opacity: 0.25 })
     };
 
@@ -18,12 +19,14 @@ function buildRoom(room, living, kitchen) {
     function shell() {
         const { x0, x1, z0, z1, height } = room.bounds;
         const { passage, glass } = room;
-        box(x0, x1, -0.05, 0, z0 - 0.5, z1, paint.floor);
+        box(x0, x1, -0.05, 0, z0, z1, paint.floor);
+        // Faixa do lado da cozinha, com o porcelanato de la.
+        box(x0, x1, -0.05, 0, z0 - 0.5, z0, paint.porcelain);
         // Parede sul, com a passagem para os quartos.
         box(x0, passage.x0, 0, height, z1, z1 + 0.1, paint.wall);
         box(passage.x1, x1, 0, height, z1, z1 + 0.1, paint.wall);
         box(passage.x0, passage.x1, passage.height, height, z1, z1 + 0.1, paint.wall);
-        // Parede da TV.
+        // Parede da TV; o papel de parede vem com os moveis soltos.
         box(x1, x1 + 0.1, 0, height, living.placement.z, z1, paint.wall);
         // Porta de vidro da varanda, com os montantes pretos e os trechos de alvenaria.
         box(x0 - 0.1, x0, 0, height, kitchen.island.placement.z + kitchen.island.width, glass.z0, paint.wall);
