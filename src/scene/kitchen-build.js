@@ -6,12 +6,16 @@ function createKitchenMaterials() {
         const c = document.createElement("canvas");
         c.width = c.height = 256;
         const g = c.getContext("2d");
-        g.fillStyle = "#a9693a";
+        const finish = WOOD_FINISH;
+        g.fillStyle = finish.base;
         g.fillRect(0, 0, 256, 256);
         for (let i = 0; i < 160; i++) {
             const x = (i * 83) % 256;
-            g.fillStyle = i % 2 ? "rgba(70,35,12,0.14)" : "rgba(225,170,120,0.12)";
-            g.fillRect(x, 0, 1 + (i % 4), 256);
+            g.fillStyle = finish.veins[i % finish.veins.length];
+            for (let y = 0; y < 256; y += 8) {
+                const shift = finish.wave * Math.sin((y / 256 + x / 256) * Math.PI * 2);
+                g.fillRect(x + shift, y, 1 + (i % 4), 8);
+            }
         }
         const t = new THREE.CanvasTexture(c);
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -21,10 +25,10 @@ function createKitchenMaterials() {
     const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
     return {
         wood: std(0xffffff, { map: woodTexture() }),
-        cream: std(0xd9d1c5),
+        cream: std(UPPER_COLOR),
         quartz: std(0xf4f3f0, { roughness: 0.25 }),
         fridge: std(0x2a2a2d, { metalness: 0.1, roughness: 0.3 }),
-        splash: std(0xbdb5aa),
+        splash: std(SPLASH_COLOR),
         steel: std(0xd6d2cb, { metalness: 0.15, roughness: 0.3 }),
         steelDark: std(0x77736d, { metalness: 0.2, roughness: 0.4 }),
         black: std(0x171513, { roughness: 0.25 }),

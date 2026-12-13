@@ -25,7 +25,8 @@ function buildFloors() {
 
         const floorMat = new THREE.MeshStandardMaterial({
             map: roomTex || null,
-            color: roomTex ? 0xffffff : 0xdddddd,
+            // finishedFloor: comodo com o porcelanato escolhido (data/finishes.js).
+            color: room.finishedFloor ? FLOOR_COLOR : roomTex ? 0xffffff : 0xdddddd,
             roughness: roughness,
             metalness: metalness
         });

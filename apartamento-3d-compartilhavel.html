@@ -1728,7 +1728,7 @@ window.APARTMENT_GEOMETRY = {
 window.APARTMENT_GEOMETRY.rooms = [
     { id: "sala", short: "Sala", name: "Living & Estar / Jantar", area: 23.1, box: [5.12, 2.09, 10.52, 6.7], floor: "wood", spawn: [7.2, 1.6, 3.1, 3.14] },
     { id: "terraco", short: "Terraço", name: "Terraço Gourmet", area: 15.0, box: [0.63, 2.7, 5.12, 6.67], extraBoxes: [[0.63, 2.07, 3.85, 2.7]], floor: "tile_gray", spawn: [2.8, 1.6, 4.5, 0.0] },
-    { id: "cozinha", short: "Cozinha", name: "Cozinha", area: 10.0, box: [3.85, 0.07, 9.16, 2.09], extraBoxes: [[3.85, 2.09, 5.12, 2.7]], floor: "tile_gray", spawn: [6.4, 1.6, 1.95, 0.0] },
+    { id: "cozinha", short: "Cozinha", name: "Cozinha", area: 10.0, box: [3.85, 0.07, 9.16, 2.09], extraBoxes: [[3.85, 2.09, 5.12, 2.7]], floor: "tile_gray", finishedFloor: true, spawn: [6.4, 1.6, 1.95, 0.0] },
     { id: "servico", short: "Serviço", name: "Área de Serviço", area: 4.4, box: [0.63, 0.07, 3.85, 2.07], floor: "tile_gray", spawn: [2.2, 1.6, 1.3, -1.57] },
     { id: "hall", short: "Hall", name: "Hall Social Privativo", area: 3.7, box: [10.52, 0.93, 12.34, 3.28], floor: "wood", spawn: [11.4, 1.6, 2.3, 1.57] },
     { id: "lavabo", short: "Lavabo", name: "Lavabo Social", area: 1.8, box: [9.16, 0.07, 10.52, 2.09], floor: "tile_gray", spawn: [9.65, 1.6, 1.6, 0.0] },
@@ -1905,6 +1905,35 @@ window.APARTMENT_GEOMETRY.fixtures = [
     { id: "fix_bath2_toilet", type: "toilet", room: "Banho 2", x: 6.42, z: 9.43, w: 0.62, d: 0.4, h: 0.8, material: "ceramic_white", rotY: 1.5708 },
     { id: "fix_bath2_glass", type: "shower_box", room: "Banho 2", x: 6.79, z: 9.97, w: 0.97, d: 0.02, h: 2.1, material: "glass_screen", shower_pos: [6.98, 2.2, 10.42], shower_rot: 1.5708 }
 ];
+
+</script>
+  <script>
+// Acabamentos da cozinha e da sala (aproximacao em tela; confirmar com amostra).
+// Usado pelo tour e pelos prototipos.
+
+// Moveis de madeira no tom nogueira Veneto.
+const WOOD_FINISH = {
+    base: "#6f4a31",
+    veins: ["rgba(38,22,12,0.34)", "rgba(166,122,86,0.20)", "rgba(52,31,18,0.22)"],
+    wave: 2 // ondulacao do veio, em pixels da textura
+};
+
+// Portas do armario superior da cozinha na cor Alpes (branco).
+let UPPER_COLOR = 0xf7fafd;
+
+// Piso da cozinha e azulejo da parede da pia: cinza claro (#c9c8c7 na amostra).
+// Os valores diferem para compensar a luz quente, que clareia o piso e escurece a parede.
+let FLOOR_COLOR = 0xb0b3b8;
+let SPLASH_COLOR = 0xcdd4e0;
+
+</script>
+  <script>
+// A luz do tour e mais forte e fria que a dos prototipos: estes valores compensam
+// isso para os acabamentos de data/finishes.js ficarem com a mesma aparencia.
+WOOD_FINISH.base = "#56371f";
+UPPER_COLOR = 0xffffff;
+FLOOR_COLOR = 0xc0bfbe;
+SPLASH_COLOR = 0xe6e8ea;
 
 </script>
   <script>
@@ -2480,7 +2509,8 @@ function buildFloors() {
 
         const floorMat = new THREE.MeshStandardMaterial({
             map: roomTex || null,
-            color: roomTex ? 0xffffff : 0xdddddd,
+            // finishedFloor: comodo com o porcelanato escolhido (data/finishes.js).
+            color: room.finishedFloor ? FLOOR_COLOR : roomTex ? 0xffffff : 0xdddddd,
             roughness: roughness,
             metalness: metalness
         });
@@ -3096,12 +3126,16 @@ function createKitchenMaterials() {
         const c = document.createElement("canvas");
         c.width = c.height = 256;
         const g = c.getContext("2d");
-        g.fillStyle = "#a9693a";
+        const finish = WOOD_FINISH;
+        g.fillStyle = finish.base;
         g.fillRect(0, 0, 256, 256);
         for (let i = 0; i < 160; i++) {
             const x = (i * 83) % 256;
-            g.fillStyle = i % 2 ? "rgba(70,35,12,0.14)" : "rgba(225,170,120,0.12)";
-            g.fillRect(x, 0, 1 + (i % 4), 256);
+            g.fillStyle = finish.veins[i % finish.veins.length];
+            for (let y = 0; y < 256; y += 8) {
+                const shift = finish.wave * Math.sin((y / 256 + x / 256) * Math.PI * 2);
+                g.fillRect(x + shift, y, 1 + (i % 4), 8);
+            }
         }
         const t = new THREE.CanvasTexture(c);
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -3111,10 +3145,10 @@ function createKitchenMaterials() {
     const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
     return {
         wood: std(0xffffff, { map: woodTexture() }),
-        cream: std(0xd9d1c5),
+        cream: std(UPPER_COLOR),
         quartz: std(0xf4f3f0, { roughness: 0.25 }),
         fridge: std(0x2a2a2d, { metalness: 0.1, roughness: 0.3 }),
-        splash: std(0xbdb5aa),
+        splash: std(SPLASH_COLOR),
         steel: std(0xd6d2cb, { metalness: 0.15, roughness: 0.3 }),
         steelDark: std(0x77736d, { metalness: 0.2, roughness: 0.4 }),
         black: std(0x171513, { roughness: 0.25 }),
@@ -3731,7 +3765,7 @@ function buildRoomFurniture(room, living) {
     const paint = {
         white: std(0xece9e4), rug: std(0xb9a68c),
         leather: std(0x0b0c0e, { roughness: 0.7 }), cushion: std(0x141518, { roughness: 0.7 }),
-        black: std(0x151517, { roughness: 0.5 }), wood: std(0xa56c38, { roughness: 0.7 }),
+        black: std(0x151517, { roughness: 0.5 }), wood: createKitchenMaterials().wood,
         cream: std(0xd8cbb0), terracotta: std(0xa4632f), art: std(0x2b3a52), leaf: std(0x56803f), pot: std(0x9a8670),
         curtain: std(0xe7d8bd), light: new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
     };
