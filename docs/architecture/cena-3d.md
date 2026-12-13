@@ -36,6 +36,7 @@
 | Posições e folgas do lavabo | `src/scene/washroom-layout.js` | `WashroomLayout` |
 | Bancada, louças e objetos do lavabo | `src/scene/washroom-build.js` | `buildWashroomFurniture` |
 | Lavabo no tour e parede de destaque | `src/scene/washroom.js` | `buildWashroom` |
+| Espelho do hall | `data/hall.js`, `src/scene/hall-layout.js`, `src/scene/hall.js` | `HALL_DATA`, `HallLayout`, `buildHall` |
 | Itens com link de compra e onde o mouse os encontra | `data/shopping.js`, `src/scene/shopping-layout.js` | `SHOPPING_ITEMS`, `ShoppingLayout` |
 | Ícone de compra no tour e nos protótipos | `src/ui/shop-links.js` | `createShopLinks` |
 | Caminho do passeio pelos vãos abertos (clique no piso) | `src/interaction/walk-route.js` | `WalkRoute` |

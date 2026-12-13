@@ -45,6 +45,7 @@ Pendente: o modelo 3D ainda mostra Algodão Egípcio também na sala.
 
 | Item | Onde | Quantidade |
 |---|---|---|
+| Espelho com moldura preta, 1,00 x 2,00 m | Hall, em frente à porta | 1 |
 | Torneira | Cozinha | 1 |
 | Torneira | Lavanderia | 1 |
 | Torneira (no modelo: preta, de bancada, bica alta) | Lavabo | 1 |

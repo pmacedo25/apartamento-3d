@@ -75,6 +75,7 @@ function init() {
         buildKitchen();
         buildLiving();
         buildWashroom();
+        buildHall();
         buildFloorPlanOverlay();
         buildRoomLabels();
 

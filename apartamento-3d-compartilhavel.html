@@ -2200,6 +2200,18 @@ if (typeof module !== "undefined") module.exports = WASHROOM_DATA;
 
 </script>
   <script>
+// Hall: espelho na parede sul, em frente a porta de entrada. Metros, nas coordenadas da planta.
+const HALL_DATA = {
+    // Face da parede (data/walls.js, hall_bath1) entre o canto oeste e o pilar leste.
+    wall: { x0: 10.42, x1: 12.22, z: 3.20, height: 2.70 },
+    mirror: { width: 1.00, height: 2.00, frame: 0.03, depth: 0.035 },
+    colors: { frame: 0x151517, mirror: 0xdfe6e8, shine: 0x50575a }
+};
+
+if (typeof module !== "undefined") module.exports = HALL_DATA;
+
+</script>
+  <script>
 // Estado global compartilhado.
 
 // HI VIEW ALTO DA BOA VISTA - 3D INTERACTIVE ARCHITECTURAL VIEWER
@@ -4341,6 +4353,49 @@ function buildWashroom() {
 
 </script>
   <script>
+// Posicao do espelho do hall: centrado na largura e na altura da parede. Sem renderizacao.
+const HallLayout = (function () {
+    function mirror(data) {
+        const { wall } = data;
+        const { width, height } = data.mirror;
+        const x0 = (wall.x0 + wall.x1 - width) / 2;
+        const y0 = (wall.height - height) / 2;
+        return { x0, x1: x0 + width, y0, y1: y0 + height };
+    }
+
+    return { mirror };
+})();
+
+if (typeof module !== "undefined") module.exports = HallLayout;
+
+</script>
+  <script>
+// Hall no tour: espelho de corpo inteiro com moldura preta.
+
+function buildHall() {
+    const { wall, colors } = HALL_DATA;
+    const { frame, depth } = HALL_DATA.mirror;
+    const at = HallLayout.mirror(HALL_DATA);
+    const material = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, clippingPlanes: [cutPlane] }, extra));
+    const border = material(colors.frame, { roughness: 0.5 });
+    const glass = material(colors.mirror, { emissive: colors.shine, metalness: 0.3, roughness: 0.15 });
+
+    // Peca saliente da parede, que olha para o norte.
+    function slab(x0, x1, y0, y1, thick, paint) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, thick), paint);
+        mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, wall.z - thick / 2);
+        fixturesGroup.add(mesh);
+    }
+
+    slab(at.x0, at.x1, at.y0, at.y0 + frame, depth, border);
+    slab(at.x0, at.x1, at.y1 - frame, at.y1, depth, border);
+    slab(at.x0, at.x0 + frame, at.y0 + frame, at.y1 - frame, depth, border);
+    slab(at.x1 - frame, at.x1, at.y0 + frame, at.y1 - frame, depth, border);
+    slab(at.x0 + frame, at.x1 - frame, at.y0 + frame, at.y1 - frame, depth / 2, glass);
+}
+
+</script>
+  <script>
 // Guarda-corpo, portas de correr, portas e janelas.
 
 function buildBalconyRailing(group, len, h, thick) {
@@ -6263,6 +6318,7 @@ function init() {
         buildKitchen();
         buildLiving();
         buildWashroom();
+        buildHall();
         buildFloorPlanOverlay();
         buildRoomLabels();
 
