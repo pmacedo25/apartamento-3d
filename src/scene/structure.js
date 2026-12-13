@@ -15,9 +15,9 @@ function buildPillars() {
         addWallCap(pObj, p.w / 2, p.d / 2, p.w, p.d, 0, p.h || 2.70);
 
         // Skirting / Baseboard around pillar
-        const bbGeo = new THREE.BoxGeometry(p.w + 0.02, 0.14, p.d + 0.02);
+        const bbGeo = new THREE.BoxGeometry(p.w + 0.02, BASEBOARD_HEIGHT, p.d + 0.02);
         const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-        bbMesh.position.set(p.w / 2, 0.07, p.d / 2);
+        bbMesh.position.set(p.w / 2, BASEBOARD_HEIGHT / 2, p.d / 2);
         pObj.add(bbMesh);
 
         pillarsGroup.add(pObj);
@@ -39,9 +39,9 @@ function buildShafts() {
         addWallCap(sObj, s.w / 2, s.d / 2, s.w, s.d, 0, s.h || 2.70);
 
         // Baseboard
-        const bbGeo = new THREE.BoxGeometry(s.w + 0.02, 0.14, s.d + 0.02);
+        const bbGeo = new THREE.BoxGeometry(s.w + 0.02, BASEBOARD_HEIGHT, s.d + 0.02);
         const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-        bbMesh.position.set(s.w / 2, 0.07, s.d / 2);
+        bbMesh.position.set(s.w / 2, BASEBOARD_HEIGHT / 2, s.d / 2);
         sObj.add(bbMesh);
 
         shaftsGroup.add(sObj);

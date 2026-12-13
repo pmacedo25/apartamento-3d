@@ -8,7 +8,7 @@ function enableWallCut() {
     renderer.localClippingEnabled = true;
     wallCaps.length = 0;
     [wallMaterial, baseboardMaterial, pillarMaterial, shaftMaterial, beamMaterial, frameMaterial,
-        doorWoodMaterial, glassMaterial, showerGlassMat, chromeMat].forEach(material => {
+        doorMaterial, glassMaterial, showerGlassMat, chromeMat].forEach(material => {
         material.clippingPlanes = [cutPlane];
     });
 }

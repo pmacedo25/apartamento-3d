@@ -59,3 +59,8 @@ let WALL_GLOW = 0x101a24;
 
 // Porcelanato: placa quadrada (m) e rejunte fino, num tom perto do da placa.
 const PORCELAIN = { size: 0.60, jointWidth: 0.004, base: "#adb3b9", joint: "#979da3" };
+
+// Rodape, batentes e folhas das portas: brancos. Altura do rodape em metros.
+const BASEBOARD_HEIGHT = 0.05;
+const TRIM_COLOR = 0xffffff;
+const TRIM_GLOW = 0x141414;

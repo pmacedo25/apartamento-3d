@@ -302,23 +302,23 @@ function swingAngle(group, op) {
 function buildDoorFrameAndLeaf(group, start, w, h, thick, op) {
     const frameThick = 0.04;
     const leftPostGeo = new THREE.BoxGeometry(frameThick, h, thick + 0.01);
-    const leftPost = new THREE.Mesh(leftPostGeo, frameMaterial);
+    const leftPost = new THREE.Mesh(leftPostGeo, doorMaterial);
     leftPost.position.set(start + frameThick / 2, h / 2, 0);
     group.add(leftPost);
 
     const rightPostGeo = new THREE.BoxGeometry(frameThick, h, thick + 0.01);
-    const rightPost = new THREE.Mesh(rightPostGeo, frameMaterial);
+    const rightPost = new THREE.Mesh(rightPostGeo, doorMaterial);
     rightPost.position.set(start + w - frameThick / 2, h / 2, 0);
     group.add(rightPost);
 
     const headGeo = new THREE.BoxGeometry(w, frameThick, thick + 0.01);
-    const head = new THREE.Mesh(headGeo, frameMaterial);
+    const head = new THREE.Mesh(headGeo, doorMaterial);
     head.position.set(start + w / 2, h - frameThick / 2, 0);
     group.add(head);
 
     const leafW = w - frameThick * 2;
     const leafGeo = new THREE.BoxGeometry(leafW, h - frameThick, 0.04);
-    const leafMesh = new THREE.Mesh(leafGeo, doorWoodMaterial);
+    const leafMesh = new THREE.Mesh(leafGeo, doorMaterial);
     const hingeAtEnd = !!(op && op.hinge === 'end');
     const leafDir = hingeAtEnd ? -1 : 1;
     leafMesh.position.set(leafDir * leafW / 2, (h - frameThick) / 2, 0);

@@ -70,7 +70,7 @@ function initTextures() {
 
 // Materials
 const wallMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
-const baseboardMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+const baseboardMaterial = new THREE.MeshStandardMaterial({ color: TRIM_COLOR, emissive: TRIM_GLOW, roughness: 0.35 });
 const pillarMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
 const shaftMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
 const beamMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
@@ -82,4 +82,5 @@ const steelSinkMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness
 const glassMaterial = new THREE.MeshStandardMaterial({ color: 0x9ec7db, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
 const showerGlassMat = new THREE.MeshStandardMaterial({ color: 0xa8d4e6, transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
 const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x222428, roughness: 0.4, metalness: 0.5 });
-const doorWoodMaterial = new THREE.MeshStandardMaterial({ color: 0xd6c2a8, roughness: 0.45, metalness: 0.05 });
+// Folha e batente das portas de abrir (as esquadrias de vidro usam frameMaterial).
+const doorMaterial = new THREE.MeshStandardMaterial({ color: TRIM_COLOR, emissive: TRIM_GLOW, roughness: 0.4 });

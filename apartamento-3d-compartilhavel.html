@@ -1970,6 +1970,11 @@ let WALL_GLOW = 0x101a24;
 // Porcelanato: placa quadrada (m) e rejunte fino, num tom perto do da placa.
 const PORCELAIN = { size: 0.60, jointWidth: 0.004, base: "#adb3b9", joint: "#979da3" };
 
+// Rodape, batentes e folhas das portas: brancos. Altura do rodape em metros.
+const BASEBOARD_HEIGHT = 0.05;
+const TRIM_COLOR = 0xffffff;
+const TRIM_GLOW = 0x141414;
+
 </script>
   <script>
 // A luz do tour e mais forte e fria que a dos prototipos: estes valores compensam
@@ -2485,7 +2490,7 @@ function initTextures() {
 
 // Materials
 const wallMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
-const baseboardMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+const baseboardMaterial = new THREE.MeshStandardMaterial({ color: TRIM_COLOR, emissive: TRIM_GLOW, roughness: 0.35 });
 const pillarMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
 const shaftMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
 const beamMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
@@ -2497,7 +2502,8 @@ const steelSinkMat = new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness
 const glassMaterial = new THREE.MeshStandardMaterial({ color: 0x9ec7db, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
 const showerGlassMat = new THREE.MeshStandardMaterial({ color: 0xa8d4e6, transparent: true, opacity: 0.45, roughness: 0.1, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
 const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x222428, roughness: 0.4, metalness: 0.5 });
-const doorWoodMaterial = new THREE.MeshStandardMaterial({ color: 0xd6c2a8, roughness: 0.45, metalness: 0.05 });
+// Folha e batente das portas de abrir (as esquadrias de vidro usam frameMaterial).
+const doorMaterial = new THREE.MeshStandardMaterial({ color: TRIM_COLOR, emissive: TRIM_GLOW, roughness: 0.4 });
 
 </script>
   <script>
@@ -2582,7 +2588,7 @@ function enableWallCut() {
     renderer.localClippingEnabled = true;
     wallCaps.length = 0;
     [wallMaterial, baseboardMaterial, pillarMaterial, shaftMaterial, beamMaterial, frameMaterial,
-        doorWoodMaterial, glassMaterial, showerGlassMat, chromeMat].forEach(material => {
+        doorMaterial, glassMaterial, showerGlassMat, chromeMat].forEach(material => {
         material.clippingPlanes = [cutPlane];
     });
 }
@@ -2744,9 +2750,9 @@ function buildWalls() {
             wallObj.add(solidMesh);
             addWallCap(wallObj, len / 2, 0, len, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
-            const bbGeo = new THREE.BoxGeometry(len, 0.14, thick + 0.02);
+            const bbGeo = new THREE.BoxGeometry(len, BASEBOARD_HEIGHT, thick + 0.02);
             const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-            bbMesh.position.set(len / 2, 0.07, 0);
+            bbMesh.position.set(len / 2, BASEBOARD_HEIGHT / 2, 0);
             wallObj.add(bbMesh);
         } else {
             let currentX = 0;
@@ -2764,9 +2770,9 @@ function buildWalls() {
                     wallObj.add(segMesh);
                     addWallCap(wallObj, currentX + segLen / 2, 0, segLen, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
-                    const bbGeo = new THREE.BoxGeometry(segLen, 0.14, thick + 0.02);
+                    const bbGeo = new THREE.BoxGeometry(segLen, BASEBOARD_HEIGHT, thick + 0.02);
                     const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-                    bbMesh.position.set(currentX + segLen / 2, 0.07, 0);
+                    bbMesh.position.set(currentX + segLen / 2, BASEBOARD_HEIGHT / 2, 0);
                     wallObj.add(bbMesh);
                 }
 
@@ -2796,9 +2802,9 @@ function buildWalls() {
                         wallObj.add(sillMesh);
                         addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, sill / 2 - sill / 2, sill / 2 + sill / 2);
 
-                        const bbGeo = new THREE.BoxGeometry(opW, 0.14, thick + 0.02);
+                        const bbGeo = new THREE.BoxGeometry(opW, BASEBOARD_HEIGHT, thick + 0.02);
                         const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-                        bbMesh.position.set(opStart + opW / 2, 0.07, 0);
+                        bbMesh.position.set(opStart + opW / 2, BASEBOARD_HEIGHT / 2, 0);
                         wallObj.add(bbMesh);
                     }
 
@@ -2850,9 +2856,9 @@ function buildWalls() {
                 wallObj.add(segMesh);
                 addWallCap(wallObj, currentX + remLen / 2, 0, remLen, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
-                const bbGeo = new THREE.BoxGeometry(remLen, 0.14, thick + 0.02);
+                const bbGeo = new THREE.BoxGeometry(remLen, BASEBOARD_HEIGHT, thick + 0.02);
                 const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-                bbMesh.position.set(currentX + remLen / 2, 0.07, 0);
+                bbMesh.position.set(currentX + remLen / 2, BASEBOARD_HEIGHT / 2, 0);
                 wallObj.add(bbMesh);
             }
         }
@@ -2880,9 +2886,9 @@ function buildPillars() {
         addWallCap(pObj, p.w / 2, p.d / 2, p.w, p.d, 0, p.h || 2.70);
 
         // Skirting / Baseboard around pillar
-        const bbGeo = new THREE.BoxGeometry(p.w + 0.02, 0.14, p.d + 0.02);
+        const bbGeo = new THREE.BoxGeometry(p.w + 0.02, BASEBOARD_HEIGHT, p.d + 0.02);
         const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-        bbMesh.position.set(p.w / 2, 0.07, p.d / 2);
+        bbMesh.position.set(p.w / 2, BASEBOARD_HEIGHT / 2, p.d / 2);
         pObj.add(bbMesh);
 
         pillarsGroup.add(pObj);
@@ -2904,9 +2910,9 @@ function buildShafts() {
         addWallCap(sObj, s.w / 2, s.d / 2, s.w, s.d, 0, s.h || 2.70);
 
         // Baseboard
-        const bbGeo = new THREE.BoxGeometry(s.w + 0.02, 0.14, s.d + 0.02);
+        const bbGeo = new THREE.BoxGeometry(s.w + 0.02, BASEBOARD_HEIGHT, s.d + 0.02);
         const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-        bbMesh.position.set(s.w / 2, 0.07, s.d / 2);
+        bbMesh.position.set(s.w / 2, BASEBOARD_HEIGHT / 2, s.d / 2);
         sObj.add(bbMesh);
 
         shaftsGroup.add(sObj);
@@ -4375,23 +4381,23 @@ function swingAngle(group, op) {
 function buildDoorFrameAndLeaf(group, start, w, h, thick, op) {
     const frameThick = 0.04;
     const leftPostGeo = new THREE.BoxGeometry(frameThick, h, thick + 0.01);
-    const leftPost = new THREE.Mesh(leftPostGeo, frameMaterial);
+    const leftPost = new THREE.Mesh(leftPostGeo, doorMaterial);
     leftPost.position.set(start + frameThick / 2, h / 2, 0);
     group.add(leftPost);
 
     const rightPostGeo = new THREE.BoxGeometry(frameThick, h, thick + 0.01);
-    const rightPost = new THREE.Mesh(rightPostGeo, frameMaterial);
+    const rightPost = new THREE.Mesh(rightPostGeo, doorMaterial);
     rightPost.position.set(start + w - frameThick / 2, h / 2, 0);
     group.add(rightPost);
 
     const headGeo = new THREE.BoxGeometry(w, frameThick, thick + 0.01);
-    const head = new THREE.Mesh(headGeo, frameMaterial);
+    const head = new THREE.Mesh(headGeo, doorMaterial);
     head.position.set(start + w / 2, h - frameThick / 2, 0);
     group.add(head);
 
     const leafW = w - frameThick * 2;
     const leafGeo = new THREE.BoxGeometry(leafW, h - frameThick, 0.04);
-    const leafMesh = new THREE.Mesh(leafGeo, doorWoodMaterial);
+    const leafMesh = new THREE.Mesh(leafGeo, doorMaterial);
     const hingeAtEnd = !!(op && op.hinge === 'end');
     const leafDir = hingeAtEnd ? -1 : 1;
     leafMesh.position.set(leafDir * leafW / 2, (h - frameThick) / 2, 0);

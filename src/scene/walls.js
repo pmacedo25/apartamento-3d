@@ -57,9 +57,9 @@ function buildWalls() {
             wallObj.add(solidMesh);
             addWallCap(wallObj, len / 2, 0, len, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
-            const bbGeo = new THREE.BoxGeometry(len, 0.14, thick + 0.02);
+            const bbGeo = new THREE.BoxGeometry(len, BASEBOARD_HEIGHT, thick + 0.02);
             const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-            bbMesh.position.set(len / 2, 0.07, 0);
+            bbMesh.position.set(len / 2, BASEBOARD_HEIGHT / 2, 0);
             wallObj.add(bbMesh);
         } else {
             let currentX = 0;
@@ -77,9 +77,9 @@ function buildWalls() {
                     wallObj.add(segMesh);
                     addWallCap(wallObj, currentX + segLen / 2, 0, segLen, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
-                    const bbGeo = new THREE.BoxGeometry(segLen, 0.14, thick + 0.02);
+                    const bbGeo = new THREE.BoxGeometry(segLen, BASEBOARD_HEIGHT, thick + 0.02);
                     const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-                    bbMesh.position.set(currentX + segLen / 2, 0.07, 0);
+                    bbMesh.position.set(currentX + segLen / 2, BASEBOARD_HEIGHT / 2, 0);
                     wallObj.add(bbMesh);
                 }
 
@@ -109,9 +109,9 @@ function buildWalls() {
                         wallObj.add(sillMesh);
                         addWallCap(wallObj, opStart + opW / 2, 0, opW, thick, sill / 2 - sill / 2, sill / 2 + sill / 2);
 
-                        const bbGeo = new THREE.BoxGeometry(opW, 0.14, thick + 0.02);
+                        const bbGeo = new THREE.BoxGeometry(opW, BASEBOARD_HEIGHT, thick + 0.02);
                         const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-                        bbMesh.position.set(opStart + opW / 2, 0.07, 0);
+                        bbMesh.position.set(opStart + opW / 2, BASEBOARD_HEIGHT / 2, 0);
                         wallObj.add(bbMesh);
                     }
 
@@ -163,9 +163,9 @@ function buildWalls() {
                 wallObj.add(segMesh);
                 addWallCap(wallObj, currentX + remLen / 2, 0, remLen, thick, wallHeight / 2 - wallHeight / 2, wallHeight / 2 + wallHeight / 2);
 
-                const bbGeo = new THREE.BoxGeometry(remLen, 0.14, thick + 0.02);
+                const bbGeo = new THREE.BoxGeometry(remLen, BASEBOARD_HEIGHT, thick + 0.02);
                 const bbMesh = new THREE.Mesh(bbGeo, baseboardMaterial);
-                bbMesh.position.set(currentX + remLen / 2, 0.07, 0);
+                bbMesh.position.set(currentX + remLen / 2, BASEBOARD_HEIGHT / 2, 0);
                 wallObj.add(bbMesh);
             }
         }
