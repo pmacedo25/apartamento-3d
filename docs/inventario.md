@@ -8,9 +8,9 @@ Itens já escolhidos, para buscar e comprar depois. Preços da Leroy Merlin (reg
 |---|---|---|---|---|---|---|
 | [Cuba de apoio redonda Roma, louça branca, Sensea](https://www.leroymerlin.com.br/cuba-para-banheiro-de-apoio-35cm-redondo-louca-roma-branco-sensea_92349082) | Lavabo | cód. 92349082 | 35 cm de diâmetro, 12 cm de altura | R$ 499,90 | 1 | R$ 499,90 |
 | [Papel de parede TNT liso bege claro, Muse](https://www.leroymerlin.com.br/papel-de-parede-tnt-nonwoven-liso-bege-claro-0,53x10m-muse_92233736) | Parede da TV | cód. 92233736 | rolo de 0,53 x 10 m | R$ 257,90 o rolo | 3 rolos | R$ 773,70 |
-| [Piso vinílico colado Vita Colonna, Biancogres](https://www.leroymerlin.com.br/piso-vinilico-cola-vita-colonna-madeira-marrom-m2-biancogres_91094871) | Sala, hall, corredor, closet e quartos | cód. 91094871 | régua de 130 x 19 cm, 2 mm; caixa de 5,92 m² | R$ 66,90/m² (R$ 396,05 a caixa) | 12 caixas | R$ 4.752,60 |
+| [Piso vinílico click rígido Medio Narita, Artens](https://www.leroymerlin.com.br/piso-vinilico-click-rigido-medio-narita-madeira-bege-m2-artens_92220282) | Sala, hall, corredor, closet e quartos | cód. 92220282 | régua de 93,5 x 15 cm, 3,2 mm; caixa de 2,24 m² | R$ 109,90/m² (R$ 246,18 a caixa) | 30 caixas | R$ 7.385,40 |
 
-Total dos três itens: R$ 6.026,20.
+Total dos três itens: R$ 8.659,00. Preço do piso consultado em 13/12/2026.
 
 Como as quantidades foram calculadas (medidas da planta; confirmar no local):
 
@@ -32,7 +32,7 @@ Pendente: o modelo 3D ainda mostra Algodão Egípcio também na sala.
 ## A comprar junto
 
 - **Cuba:** vem sem válvula e sem torneira, e não tem mesa para torneira (a torneira vai na bancada, com bica alta).
-- **Piso:** cola para piso vinílico; a instalação é colada e pede contrapiso nivelado.
+- **Piso:** instalação por encaixe (click), sem cola; confirmar se o contrapiso está nivelado.
 - **Papel de parede:** cola própria.
 
 ## Já vem com o imóvel (não comprar)

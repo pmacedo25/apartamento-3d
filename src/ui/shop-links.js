@@ -38,7 +38,7 @@ function createShopLinks({ canvas, camera, toPlan, fromPlan, hidden }) {
         raycaster.camera = view;
         const origin = toPlan(raycaster.ray.origin.clone());
         const direction = toPlan(raycaster.ray.origin.clone().add(raycaster.ray.direction)).sub(origin);
-        const found = ShoppingLayout.pick(SHOPPING_ITEMS, origin, direction);
+        const found = ShoppingLayout.pick(SHOPPING_ITEMS.filter(item => item.url), origin, direction);
         if (!found || (hidden && hidden(raycaster, found.distance))) return null;
         return found;
     }

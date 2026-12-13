@@ -18,8 +18,8 @@ const SHOPPING_ITEMS = [
       places: [{ anchor: [7.20, 2.20, 6.60],
           boxes: [[5.22, 8.91, 0.05, 2.70, 6.60, 6.62], [9.91, 10.42, 0.05, 2.70, 6.60, 6.62]] }] },
     // Sala, hall, corredor, closet e as tres suites.
-    { id: "piso", name: "Piso vinílico Colonna, Biancogres", detail: "R$ 66,90/m²",
-      url: "https://www.leroymerlin.com.br/piso-vinilico-cola-vita-colonna-madeira-marrom-m2-biancogres_91094871",
+    { id: "piso", name: "Piso vinílico Narita, Artens", detail: "R$ 109,90/m²",
+      url: "https://www.leroymerlin.com.br/piso-vinilico-click-rigido-medio-narita-madeira-bege-m2-artens_92220282",
       places: [
           { anchor: [9.40, 0.02, 2.80], boxes: [[5.22, 10.42, 0, 0.01, 2.09, 6.62]] },    // sala
           { anchor: [11.43, 0.02, 2.10], boxes: [[10.52, 12.34, 0, 0.01, 0.93, 3.28]] },  // hall

@@ -1925,14 +1925,15 @@ let UPPER_COLOR = 0xf7fafd;
 let FLOOR_COLOR = 0xb0b3b8;
 let SPLASH_COLOR = 0xcdd4e0;
 
-// Piso vinilico da sala: Biancogres Vita Colonna, regua de 130 x 19 cm usado no
-// tour e no prototipo. Cor aproximada da foto, compensando a luz quente do prototipo.
+// Piso vinilico da area seca (tour e prototipo): Artens Medio Narita, regua click de
+// 93,5 x 15 cm (docs/inventario.md). Cor da foto enviada (mediana #bca992), compensando a
+// luz quente do prototipo.
 const VINYL_FLOOR = {
-    base: "#aba595",
-    tones: ["rgba(255,248,235,0.09)", "rgba(85,70,52,0.08)", "rgba(255,255,255,0.03)"],
-    grain: "rgba(92,76,56,0.20)",
-    joint: "rgba(75,62,46,0.38)",
-    plank: { length: 1.30, width: 0.19 } // reguas correm da varanda para a TV
+    base: "#a09889",
+    tones: ["rgba(255,248,232,0.12)", "rgba(110,94,70,0.07)", "rgba(255,255,255,0.04)"],
+    grain: "rgba(122,104,76,0.20)",
+    joint: "rgba(104,90,68,0.30)",
+    plank: { length: 0.935, width: 0.15 } // reguas correm da varanda para a TV
 };
 
 // Tapete geometrico da sala, tracado sobre a foto enviada.
@@ -1982,7 +1983,7 @@ WOOD_FINISH.base = "#56371f";
 UPPER_COLOR = 0xffffff;
 FLOOR_COLOR = 0xc0bfbe;
 SPLASH_COLOR = 0xe6e8ea;
-VINYL_FLOOR.base = "#948873";
+VINYL_FLOOR.base = "#8d7a5f";
 RUG_TINT = 0xbcbab6;
 WALLPAPER.base = "#c6beac";
 WALL_COLOR = 0xede2ca;
@@ -6008,8 +6009,8 @@ const SHOPPING_ITEMS = [
       places: [{ anchor: [7.20, 2.20, 6.60],
           boxes: [[5.22, 8.91, 0.05, 2.70, 6.60, 6.62], [9.91, 10.42, 0.05, 2.70, 6.60, 6.62]] }] },
     // Sala, hall, corredor, closet e as tres suites.
-    { id: "piso", name: "Piso vinílico Colonna, Biancogres", detail: "R$ 66,90/m²",
-      url: "https://www.leroymerlin.com.br/piso-vinilico-cola-vita-colonna-madeira-marrom-m2-biancogres_91094871",
+    { id: "piso", name: "Piso vinílico Narita, Artens", detail: "R$ 109,90/m²",
+      url: "https://www.leroymerlin.com.br/piso-vinilico-click-rigido-medio-narita-madeira-bege-m2-artens_92220282",
       places: [
           { anchor: [9.40, 0.02, 2.80], boxes: [[5.22, 10.42, 0, 0.01, 2.09, 6.62]] },    // sala
           { anchor: [11.43, 0.02, 2.10], boxes: [[10.52, 12.34, 0, 0.01, 0.93, 3.28]] },  // hall
@@ -6104,7 +6105,7 @@ function createShopLinks({ canvas, camera, toPlan, fromPlan, hidden }) {
         raycaster.camera = view;
         const origin = toPlan(raycaster.ray.origin.clone());
         const direction = toPlan(raycaster.ray.origin.clone().add(raycaster.ray.direction)).sub(origin);
-        const found = ShoppingLayout.pick(SHOPPING_ITEMS, origin, direction);
+        const found = ShoppingLayout.pick(SHOPPING_ITEMS.filter(item => item.url), origin, direction);
         if (!found || (hidden && hidden(raycaster, found.distance))) return null;
         return found;
     }

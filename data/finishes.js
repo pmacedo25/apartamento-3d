@@ -16,14 +16,15 @@ let UPPER_COLOR = 0xf7fafd;
 let FLOOR_COLOR = 0xb0b3b8;
 let SPLASH_COLOR = 0xcdd4e0;
 
-// Piso vinilico da sala: Biancogres Vita Colonna, regua de 130 x 19 cm usado no
-// tour e no prototipo. Cor aproximada da foto, compensando a luz quente do prototipo.
+// Piso vinilico da area seca (tour e prototipo): Artens Medio Narita, regua click de
+// 93,5 x 15 cm (docs/inventario.md). Cor da foto enviada (mediana #bca992), compensando a
+// luz quente do prototipo.
 const VINYL_FLOOR = {
-    base: "#aba595",
-    tones: ["rgba(255,248,235,0.09)", "rgba(85,70,52,0.08)", "rgba(255,255,255,0.03)"],
-    grain: "rgba(92,76,56,0.20)",
-    joint: "rgba(75,62,46,0.38)",
-    plank: { length: 1.30, width: 0.19 } // reguas correm da varanda para a TV
+    base: "#a09889",
+    tones: ["rgba(255,248,232,0.12)", "rgba(110,94,70,0.07)", "rgba(255,255,255,0.04)"],
+    grain: "rgba(122,104,76,0.20)",
+    joint: "rgba(104,90,68,0.30)",
+    plank: { length: 0.935, width: 0.15 } // reguas correm da varanda para a TV
 };
 
 // Tapete geometrico da sala, tracado sobre a foto enviada.

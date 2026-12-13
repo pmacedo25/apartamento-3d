@@ -9,7 +9,7 @@ const layout = require("../src/scene/shopping-layout.js");
 const inventory = fs.readFileSync(path.join(__dirname, "../docs/inventario.md"), "utf8");
 
 test("todo link do modelo esta no inventario", () => {
-    items.forEach(item => assert.ok(inventory.includes(item.url), item.id));
+    items.filter(item => item.url).forEach(item => assert.ok(inventory.includes(item.url), item.id));
 });
 
 test("a caixa da cuba acompanha a cuba do lavabo", () => {
