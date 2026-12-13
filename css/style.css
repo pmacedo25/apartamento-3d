@@ -351,6 +351,7 @@ body.sidebar-collapsed #room-bar { left: 12px; }
   touch-action: manipulation;
 }
 .tool-wide { font-size: 12px; }
+.tool-link { display: flex; align-items: center; box-sizing: border-box; text-decoration: none; }
 .tool-btn.active { background: var(--accent); color: #121316; }
 body[data-mode="fps"] [data-hide-fps] { display: none; }
 
