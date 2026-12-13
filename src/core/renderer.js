@@ -80,7 +80,7 @@ function createSafeRenderer(container) {
 
     if (THREE.ACESFilmicToneMapping) {
         glRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-        glRenderer.toneMappingExposure = 1.05;
+        glRenderer.toneMappingExposure = TOUR_EXPOSURE;
     }
 
     container.appendChild(glRenderer.domElement);

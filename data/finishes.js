@@ -52,7 +52,10 @@ const WALLPAPER = {
     tile: 0.45
 };
 
-// Tinta das paredes: Coral "Urso de Pelucia" (71YY 90/027), tom da amostra da loja da marca.
-let WALL_COLOR = 0xf3f2ec;
+// Tinta das paredes: Coral "Cielo Blanco" (43YY 81/051), tom aproximado.
+let WALL_COLOR = 0xe6e5da;
 // A luz quente do prototipo escurece a parede e puxa para bege; este brilho devolve o tom.
-let WALL_GLOW = 0x2a2f32;
+let WALL_GLOW = 0x101a24;
+
+// Porcelanato: placa quadrada (m) e rejunte fino, num tom perto do da placa.
+const PORCELAIN = { size: 0.60, jointWidth: 0.004, base: "#adb3b9", joint: "#979da3" };

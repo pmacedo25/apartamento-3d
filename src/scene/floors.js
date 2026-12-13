@@ -11,8 +11,8 @@ function buildFloors() {
 
         const isWood = room.floor === 'wood';
         const floorBaseTex = isWood ? textures.wood : textures.tile;
-        const tileW = isWood ? 1.20 : 0.60;
-        const tileD = isWood ? 0.80 : 0.60;
+        const tileW = isWood ? 1.20 : PORCELAIN.size;
+        const tileD = isWood ? 0.80 : PORCELAIN.size;
         const roughness = isWood ? 0.7 : 0.45;
         const metalness = 0.05;
 
@@ -22,6 +22,8 @@ function buildFloors() {
             roomTex = floorBaseTex.clone();
             roomTex.needsUpdate = true;
             roomTex.repeat.set(w / tileW, d / tileD);
+            // Grade presa a planta: o rejunte continua entre os retangulos e comodos.
+            roomTex.offset.set((x1 / tileW) % 1, (-z2 / tileD) % 1);
         }
 
         const floorMat = new THREE.MeshStandardMaterial({

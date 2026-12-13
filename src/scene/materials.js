@@ -39,12 +39,12 @@ function paintWood(ctx, width, height) {
     });
 }
 
-// Piso frio 60x60 cinza claro com rejunte.
+// Porcelanato (data/finishes.js): a textura cobre uma placa, com meio rejunte em cada borda.
 function paintTile(ctx, width, height) {
-    ctx.fillStyle = '#adb3b9';
+    ctx.fillStyle = PORCELAIN.base;
     ctx.fillRect(0, 0, width, height);
-    ctx.strokeStyle = '#5f666e';
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = PORCELAIN.joint;
+    ctx.lineWidth = PORCELAIN.jointWidth / PORCELAIN.size * width;
     ctx.strokeRect(0, 0, width, height);
 }
 
