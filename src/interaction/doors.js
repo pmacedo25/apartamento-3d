@@ -43,7 +43,8 @@ function checkDoorClick(clientX, clientY) {
                 if (p.gMesh) hitTargets.push(p.gMesh);
             });
         }
-        if (d.hitMesh) hitTargets.push(d.hitMesh);
+        // Porta de giro aberta: a area de clique do vao sai, para o clique atravessar; fecha-se pela folha.
+        if (d.hitMesh && !(d.pivot && d.isOpen)) hitTargets.push(d.hitMesh);
         if (d.leafMesh) hitTargets.push(d.leafMesh);
         if (d.handleMesh) hitTargets.push(d.handleMesh);
     });

@@ -16,6 +16,7 @@ window.APARTMENT_GEOMETRY = {
         "minimap": { "w": 14.0, "d": 12.0 },
         "planImage": { "w": 13.494, "d": 11.377 },
         "start": { "x": 7.20, "z": 3.10 },
+        "walk": { "cell": 0.07, "radius": 0.17 },
         "lowWallHeight": 1.0,
         "planWallHeight": 1.2
     }

@@ -74,6 +74,7 @@ function init() {
         buildFixtures();
         buildKitchen();
         buildLiving();
+        buildWashroom();
         buildFloorPlanOverlay();
         buildRoomLabels();
 
@@ -87,6 +88,17 @@ function init() {
 
         // Minimap
         initMinimap();
+
+        // Icone de compra sobre os itens com link; parede em pe entre a camera e o item esconde.
+        createShopLinks({
+            canvas: renderer.domElement,
+            camera: () => camera,
+            toPlan: point => point.sub(apartmentGroup.position),
+            fromPlan: point => point.add(apartmentGroup.position),
+            hidden: (raycaster, distance) => raycaster.intersectObjects(wallsGroup.children, true)
+                .some(hit => hit.object.isMesh && hit.object.material.visible !== false &&
+                    hit.point.y <= cutPlane.constant && hit.distance < distance - 0.15)
+        });
 
         const errorEl = document.getElementById('webgl-error');
         if (errorEl) errorEl.style.display = 'none';

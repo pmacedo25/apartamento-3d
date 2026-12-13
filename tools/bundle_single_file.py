@@ -13,6 +13,7 @@ BUNDLES = (
     ('index.html', 'apartamento-3d-compartilhavel.html'),
     ('prototipos/cozinha/index.html', 'prototipos/cozinha/cozinha-arquivo-unico.html'),
     ('prototipos/sala/index.html', 'prototipos/sala/sala-arquivo-unico.html'),
+    ('prototipos/lavabo/index.html', 'prototipos/lavabo/lavabo-arquivo-unico.html'),
 )
 # Pagina com os botoes de ambiente: embute os prototipos listados em AMBIENTES.
 SHELL = ('prototipos/index.html', 'prototipos/prototipo-apartamento.html')
@@ -20,6 +21,7 @@ AMBIENTES = 'prototipos/ambientes.js'
 PAGE_ENTRY = re.compile(r'(\w+): "([^"]+/index\.html)"')
 
 SCRIPT_TAG = re.compile(r'<script src="(?!https?:)([^"]+)"></script>')
+SCRIPT_BLOCK = re.compile(r'<script>\n(.*?)\n</script>', re.DOTALL)
 STYLE_TAG = re.compile(r'<link rel="stylesheet" href="(?!https?:)([^"]+)">')
 
 
@@ -38,6 +40,21 @@ def build(source_name, output_name):
     return output
 
 
+def share_scripts(html):
+    """Script repetido entre prototipos (Three.js e afins) vai uma vez so; a pagina guarda uma marca."""
+    blocks = [set(SCRIPT_BLOCK.findall(page)) for page in html.values()]
+    shared = sorted(code for code in set().union(*blocks) if sum(code in found for found in blocks) > 1)
+    for index, code in enumerate(shared):
+        for room in html:
+            html[room] = html[room].replace(f'<script>\n{code}\n</script>', f'@@script:{index}@@')
+    return shared
+
+
+def embed(value):
+    # "</" escapado para o texto embutido nao fechar o <script> da propria pagina.
+    return json.dumps(value).replace('</', '<\\/')
+
+
 def build_shell():
     """Arquivo unico nao abre outras paginas: cada prototipo vai dentro dele como texto."""
     bundled = dict(BUNDLES)
@@ -46,12 +63,12 @@ def build_shell():
         room: (ROOT / bundled[f'prototipos/{page}']).read_text(encoding='utf-8')
         for room, page in pages
     }
-    # "</" escapado para o texto embutido nao fechar o <script> da propria pagina.
-    payload = json.dumps(html).replace('</', '<\\/')
+    shared = share_scripts(html)
     output = build(*SHELL)
     page = output.read_text(encoding='utf-8')
     marker = '<nav id="ambientes"'
-    script = f'<script>window.PROTOTYPE_HTML = {payload};</script>\n  '
+    script = (f'<script>window.PROTOTYPE_SHARED = {embed(shared)};'
+              f'window.PROTOTYPE_HTML = {embed(html)};</script>\n  ')
     output.write_text(page.replace(marker, script + marker, 1), encoding='utf-8')
     print(f'Embutidos: {", ".join(html)} ({output.stat().st_size / 1024:.1f} KB)')
 

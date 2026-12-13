@@ -4,13 +4,16 @@ const TAP_MAX_MOVE_PX = 10;
 const TAP_MAX_MS = 400;
 const DOUBLE_TAP_MS = 350;
 const AUTO_WALK_SPEED = 3.2;
+const AUTO_TURN_RATE = 6; // quao depressa o olhar vira para o caminho
 const FOCUS_DISTANCE = 7.5;
 // Faixas da tela ocupadas pelo cabecalho e pela barra de comodos.
 const HUD_TOP_PX = 72;
 const HUD_BOTTOM_PX = 100;
 
 let cameraTween = null;
-let walkTarget = null;
+let walkPath = [];
+let walkTurns = false;
+let pointerHeld = false;
 let lastTap = { time: 0, x: 0, y: 0 };
 let focusedRoom = null;
 
@@ -151,28 +154,69 @@ function scaleRoomLabels() {
     labelsGroup.children.forEach(label => label.scale.set(1.4 * scale, 0.7 * scale, 1));
 }
 
-// Passo automatico ate o ponto tocado; teclado ou joystick cancelam.
+// Passo automatico pelos pontos do caminho; teclado ou joystick cancelam.
 function autoWalkStep(dt) {
-    if (!walkTarget) return false;
-    const dx = walkTarget.x - player.pos.x;
-    const dz = walkTarget.z - player.pos.z;
-    const distance = Math.hypot(dx, dz);
-    const step = AUTO_WALK_SPEED * dt;
-    if (distance <= step) {
-        player.pos.x = walkTarget.x;
-        player.pos.z = walkTarget.z;
-        walkTarget = null;
-    } else {
-        player.pos.x += dx / distance * step;
-        player.pos.z += dz / distance * step;
+    if (!walkPath.length) return false;
+    let step = AUTO_WALK_SPEED * dt;
+    while (walkPath.length && step > 0) {
+        const next = walkPath[0];
+        const dx = next.x - player.pos.x;
+        const dz = next.z - player.pos.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance <= step) {
+            player.pos.x = next.x;
+            player.pos.z = next.z;
+            walkPath.shift();
+        } else {
+            player.pos.x += dx / distance * step;
+            player.pos.z += dz / distance * step;
+            turnTowards(dx, dz, dt);
+        }
+        step -= distance;
     }
     camera.position.copy(player.pos).add(apartmentGroup.position);
     updateCurrentRoomDisplay();
     return true;
 }
 
+// Ao mudar de comodo, o olhar acompanha o caminho, a menos que a pessoa esteja arrastando.
+function turnTowards(dx, dz, dt) {
+    if (!walkTurns || pointerHeld) return;
+    const wanted = Math.atan2(-dx, -dz);
+    const difference = Math.atan2(Math.sin(wanted - player.rotY), Math.cos(wanted - player.rotY));
+    player.rotY += difference * Math.min(1, AUTO_TURN_RATE * dt);
+    updateCameraRotation();
+}
+
 function cancelAutoWalk() {
-    walkTarget = null;
+    walkPath = [];
+}
+
+// Anda ate o ponto pelos vaos abertos; porta fechada no caminho avisa em vez de atravessar.
+function walkTo(point, room) {
+    const grid = WalkRoute.buildGrid({
+        walls: APARTMENT_DATA.walls, blocks: APARTMENT_DATA.pillars.concat(APARTMENT_DATA.shafts),
+        bounds: LAYOUT.walkBounds, cell: LAYOUT.walk.cell, radius: LAYOUT.walk.radius
+    }, id => interactiveDoors.some(door => door.id === id && door.isOpen));
+    const path = WalkRoute.find(grid, player.pos, point);
+    if (!path) {
+        showDoorToast(`Abra a porta para entrar em ${room.name}`);
+        return;
+    }
+    walkTurns = room !== currentRoom;
+    walkPath = path;
+}
+
+// No passeio, clique em parede nao leva ao piso escondido atras dela.
+function behindWall(clientX, clientY, point) {
+    const pointer = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(pointer, camera);
+    raycaster.camera = camera;
+    const distance = camera.position.distanceTo(point.clone().add(apartmentGroup.position));
+    return raycaster.intersectObjects(wallsGroup.children, true)
+        .some(hit => hit.object.isMesh && hit.object.material.visible !== false &&
+            hit.point.y <= cutPlane.constant && hit.distance < distance - 0.1);
 }
 
 function pickFloor(clientX, clientY) {
@@ -203,7 +247,7 @@ function handleTap(clientX, clientY) {
     if (!picked) return;
 
     if (currentMode === 'fps') {
-        walkTarget = { x: picked.point.x, z: picked.point.z };
+        if (!behindWall(clientX, clientY, picked.point)) walkTo({ x: picked.point.x, z: picked.point.z }, picked.room);
     } else if (isDouble) {
         walkFrom(picked.point.x, picked.point.z);
     } else {
@@ -220,11 +264,16 @@ function setupTapNavigation(canvas) {
     let pointers = 0;
     canvas.addEventListener('pointerdown', (e) => {
         pointers++;
+        pointerHeld = false;
         cameraTween = null;
         start = pointers === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY, time: Date.now() } : null;
     });
+    canvas.addEventListener('pointermove', (e) => {
+        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_MAX_MOVE_PX) pointerHeld = true;
+    });
     const release = (e) => {
         pointers = Math.max(0, pointers - 1);
+        pointerHeld = false;
         if (start && e.type === 'pointerup' && Date.now() - start.time < TAP_MAX_MS &&
             Math.hypot(e.clientX - start.x, e.clientY - start.y) < TAP_MAX_MOVE_PX) {
             handleTap(e.clientX, e.clientY);

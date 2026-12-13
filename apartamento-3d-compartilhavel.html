@@ -1716,6 +1716,7 @@ window.APARTMENT_GEOMETRY = {
         "minimap": { "w": 14.0, "d": 12.0 },
         "planImage": { "w": 13.494, "d": 11.377 },
         "start": { "x": 7.20, "z": 3.10 },
+        "walk": { "cell": 0.07, "radius": 0.17 },
         "lowWallHeight": 1.0,
         "planWallHeight": 1.2
     }
@@ -1893,8 +1894,6 @@ window.APARTMENT_GEOMETRY.fixtures = [
     { id: "fix_gourmet_counter", type: "gourmet_counter", room: "Terraço Gourmet", x: 1.05, z: 2.17, w: 0.63, d: 0.62, h: 0.9, material: "granite_black", sink_x: 1.36 },
     { id: "fix_gourmet_bbq", type: "barbecue", room: "Terraço Gourmet", x: 1.68, z: 2.17, w: 0.8, d: 0.62, h: 1.1, material: "masonry_dark" },
     { id: "fix_ac_condenser_niche", type: "ac_condenser", room: "Terraço Técnico (AC)", x: 11.4, z: 8.3, w: 0.9, d: 0.45, h: 0.75, material: "ac_condenser_unit" },
-    { id: "fix_lavabo_toilet", type: "toilet", room: "Lavabo", x: 9.41, z: 0.47, w: 0.37, d: 0.62, h: 0.8, material: "ceramic_white" },
-    { id: "fix_lavabo_vanity", type: "vanity", room: "Lavabo", x: 10.03, z: 1.2, w: 0.39, d: 0.8, h: 0.85, material: "marble_white" },
     { id: "fix_bath1_vanity", type: "vanity", room: "Banho 1", x: 10.63, z: 3.36, w: 0.85, d: 0.55, h: 0.85, material: "marble_white" },
     { id: "fix_bath1_toilet", type: "toilet", room: "Banho 1", x: 11.69, z: 3.36, w: 0.38, d: 0.62, h: 0.8, material: "ceramic_white" },
     { id: "fix_bath1_glass", type: "shower_box", room: "Banho 1", x: 12.2, z: 3.72, w: 0.02, d: 0.97, h: 2.1, material: "glass_screen", shower_pos: [12.7, 2.2, 3.9] },
@@ -1962,8 +1961,8 @@ const WALLPAPER = {
     tile: 0.45
 };
 
-// Tinta das paredes: Coral "Cielo Blanco" (43YY 81/051), tom aproximado.
-let WALL_COLOR = 0xe6e5da;
+// Tinta das paredes: Coral "Algodao Egipcio", tom aproximado (referencia de terceiros).
+let WALL_COLOR = 0xe6dfce;
 // A luz quente do prototipo escurece a parede e puxa para bege; este brilho devolve o tom.
 let WALL_GLOW = 0x101a24;
 
@@ -1986,7 +1985,7 @@ SPLASH_COLOR = 0xe6e8ea;
 VINYL_FLOOR.base = "#948873";
 RUG_TINT = 0xbcbab6;
 WALLPAPER.base = "#c6beac";
-WALL_COLOR = 0xede8d6;
+WALL_COLOR = 0xede2ca;
 WALL_GLOW = 0x100f0b;
 // Exposicao da camera do tour: menor que 1 escurece o conjunto sem trocar os acabamentos.
 const TOUR_EXPOSURE = 0.82;
@@ -2162,6 +2161,39 @@ const ROOM_DATA = {
 };
 
 if (typeof module !== "undefined") module.exports = ROOM_DATA;
+
+</script>
+  <script>
+// Lavabo: medidas em metros, nas coordenadas da planta do tour (x para leste, z para o sul).
+// A bancada fica na parede leste; "u" mede ao longo dela a partir da parede do fundo (norte)
+// e "v" e a distancia ate a parede.
+const WASHROOM_DATA = {
+    // Faces internas das paredes (data/walls.js); no fundo vale a face do shaft (data/structure.js).
+    bounds: { x0: 9.235, x1: 10.415, z0: 0.47, z1: 2.01, height: 2.70 },
+    // Porta na parede sul, abrindo para dentro, dobradica do lado oeste.
+    door: { hinge: { x: 9.34, z: 2.09 }, leaf: 0.58, x0: 9.30, x1: 9.96, height: 2.10 },
+    // Bancada suspensa de parede a parede, com a prateleira embaixo.
+    counter: { depth: 0.40, top: 0.78, front: 0.18 },
+    shelf: { depth: 0.40, top: 0.40, thickness: 0.05 },
+    // Cuba Sensea Roma de 35 x 12 cm (docs/inventario.md).
+    basin: { u: 0.92, v: 0.20, radius: 0.175, height: 0.12 },
+    // Torneira de bancada ao lado da cuba, com a bica voltada para o fundo.
+    faucet: { u: 1.23, v: 0.09, height: 0.34, reach: 0.18 },
+    mirror: { u: 0.92, width: 0.80, bottom: 1.06, height: 0.90, radius: 0.14, frame: 0.025 },
+    decor: {
+        vase: { u: 0.16, v: 0.16, height: 0.32, radius: 0.055 },
+        tray: { u: 0.45, v: 0.17, width: 0.26, depth: 0.14 },
+        baskets: { u: [0.22, 0.48], v: 0.20, radius: 0.105, height: 0.11 }
+    },
+    toilet: { x: 9.62, width: 0.37, depth: 0.62, tank: 0.18 },
+    paperHolder: { x: 9.93, y: 0.55, width: 0.14 },
+    floorTile: 0.60,
+    // Parede do espelho: Coral "Mergulho Sereno" (87BG 27/077), tom aproximado; featureGlow devolve
+    // o que a luz quente do prototipo tira do azul.
+    colors: { feature: 0x708891, featureGlow: 0x0c1a20, basin: 0xf4f4f2, faucet: 0x1c1c1e, chrome: 0xcfd3d6, mirror: 0xdfe6e8, ceramic: 0xf6f6f4, leaf: 0x7f8b6c, cork: 0xb58a5c, amber: 0x5a3414, bottle: 0x1d1a18, basket: 0xe3dac8, paper: 0xf4f2ee, joint: 0x979da3 }
+};
+
+if (typeof module !== "undefined") module.exports = WASHROOM_DATA;
 
 </script>
   <script>
@@ -3913,7 +3945,7 @@ function buildRoomFurniture(room, living) {
         leather: std(0x0b0c0e, { roughness: 0.7 }), cushion: std(0x141518, { roughness: 0.7 }),
         black: std(0x151517, { roughness: 0.5 }), wood: createKitchenMaterials().wood,
         cream: std(0xd8cbb0), terracotta: std(0xa4632f), art: std(0x2b3a52), leaf: std(0x56803f), pot: std(0x9a8670),
-        curtain: std(0xe7d8bd), light: new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
+        curtain: std(WALL_COLOR, { emissive: WALL_GLOW }), light: new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
     };
 
     function add(mesh, parent) { (parent || group).add(mesh); return mesh; }
@@ -4073,6 +4105,235 @@ function buildLiving() {
     furniture.group.traverse(part => { if (part.material) part.material.clippingPlanes = [cutPlane]; });
     fixturesGroup.add(furniture.group);
     furniture.seats.forEach(addJoineryDoor);
+}
+
+</script>
+  <script>
+// Posicoes e folgas do lavabo (retangulos na planta: x0, x1, z0, z1), sem renderizacao.
+const WashroomLayout = (function () {
+    // Ponto da parede da bancada (u ao longo dela, v para dentro do comodo) na planta.
+    function onWall(data, u, v) {
+        return { x: data.bounds.x1 - v, z: data.bounds.z0 + u };
+    }
+
+    function counter(data) {
+        const { x1, z0, z1 } = data.bounds;
+        return { x0: x1 - data.counter.depth, x1, z0, z1 };
+    }
+
+    function toilet(data) {
+        const { x, width, depth } = data.toilet;
+        return { x0: x - width / 2, x1: x + width / 2, z0: data.bounds.z0, z1: data.bounds.z0 + depth };
+    }
+
+    // Passagem livre entre a bancada e a parede oposta.
+    function walkway(data) {
+        return counter(data).x0 - data.bounds.x0;
+    }
+
+    // Folga entre a ponta da folha aberta e a frente da bancada.
+    function doorClearance(data) {
+        return counter(data).x0 - (data.door.hinge.x + data.door.leaf);
+    }
+
+    // Ponta da bica, onde a agua cai.
+    function spout(data) {
+        const { faucet } = data;
+        return onWall(data, faucet.u - faucet.reach, faucet.v);
+    }
+
+    return { onWall, counter, toilet, walkway, doorClearance, spout };
+})();
+
+if (typeof module !== "undefined") module.exports = WashroomLayout;
+
+</script>
+  <script>
+// Bancada, cuba, torneira, espelho, objetos e loucas do lavabo (Three.js r128).
+// Recebe o material de madeira do apartamento; posicoes vem de WashroomLayout.
+function buildWashroomFurniture(data, wood) {
+    const group = new THREE.Group();
+    const { colors, counter, shelf, bounds } = data;
+    const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
+    const paint = {
+        basin: std(colors.basin, { side: THREE.DoubleSide, roughness: 0.2, emissive: 0x161616 }),
+        faucet: std(colors.faucet, { metalness: 0.3, roughness: 0.35 }),
+        chrome: std(colors.chrome, { metalness: 0.2, roughness: 0.2, emissive: 0x2a2c2e }),
+        mirror: std(colors.mirror, { emissive: 0x50575a, metalness: 0.3, roughness: 0.15 }),
+        ceramic: std(colors.ceramic, { roughness: 0.2, emissive: 0x161616 }),
+        glass: std(0xdfeaea, { transparent: true, opacity: 0.35 }),
+        leaf: std(colors.leaf), cork: std(colors.cork), amber: std(colors.amber, { roughness: 0.3 }),
+        bottle: std(colors.bottle, { roughness: 0.3 }), basket: std(colors.basket), paper: std(colors.paper)
+    };
+    // Na face da frente os veios acompanham o comprimento da bancada.
+    const woodLong = wood.clone();
+    woodLong.map = wood.map.clone();
+    woodLong.map.center.set(0.5, 0.5);
+    woodLong.map.rotation = Math.PI / 2;
+    woodLong.map.needsUpdate = true;
+    const slabMaterials = [wood, woodLong, wood, wood, wood, wood];
+
+    function add(geometry, material, x, y, z) {
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.position.set(x, y, z);
+        group.add(mesh);
+        return mesh;
+    }
+
+    function box(x0, x1, y0, y1, z0, z1, material) {
+        return add(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material, (x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    }
+
+    // Cilindro em pe sobre a altura "y".
+    function cylinder(point, y, radius, height, material) {
+        return add(new THREE.CylinderGeometry(radius, radius, height, 32), material, point.x, y + height / 2, point.z);
+    }
+
+    function slabs() {
+        const top = WashroomLayout.counter(data);
+        box(top.x0, top.x1, counter.top - counter.front, counter.top, top.z0, top.z1, slabMaterials);
+        box(bounds.x1 - shelf.depth, bounds.x1, shelf.top - shelf.thickness, shelf.top, top.z0, top.z1, slabMaterials);
+    }
+
+    function basin() {
+        const { u, v, radius, height } = data.basin;
+        const at = WashroomLayout.onWall(data, u, v);
+        // Perfil girado: parede fina com o fundo arredondado, aberta em cima.
+        const profile = [[0, 0.012], [radius - 0.03, 0.012], [radius - 0.012, 0.03], [radius - 0.012, height],
+            [radius, height], [radius, 0.025], [radius - 0.025, 0], [0, 0]]
+            .map(([r, y]) => new THREE.Vector2(r, y));
+        add(new THREE.LatheGeometry(profile, 48), paint.basin, at.x, counter.top, at.z);
+        cylinder(at, counter.top + 0.012, 0.025, 0.004, paint.faucet);
+    }
+
+    function faucet() {
+        const { u, v, height, reach } = data.faucet;
+        const at = WashroomLayout.onWall(data, u, v);
+        const bend = reach / 2;
+        cylinder(at, counter.top, 0.035, 0.012, paint.faucet);
+        cylinder(at, counter.top, 0.017, height - bend, paint.faucet);
+        const arc = add(new THREE.TorusGeometry(bend, 0.015, 12, 32, Math.PI), paint.faucet,
+            at.x, counter.top + height - bend, at.z - bend);
+        arc.rotation.y = Math.PI / 2;
+        const spout = WashroomLayout.spout(data);
+        cylinder(spout, counter.top + height - bend - 0.05, 0.016, 0.05, paint.faucet);
+    }
+
+    function roundedRect(width, height, radius) {
+        const shape = new THREE.Shape();
+        const x = width / 2;
+        const y = height / 2;
+        shape.moveTo(-x + radius, -y);
+        shape.lineTo(x - radius, -y);
+        shape.quadraticCurveTo(x, -y, x, -y + radius);
+        shape.lineTo(x, y - radius);
+        shape.quadraticCurveTo(x, y, x - radius, y);
+        shape.lineTo(-x + radius, y);
+        shape.quadraticCurveTo(-x, y, -x, y - radius);
+        shape.lineTo(-x, -y + radius);
+        shape.quadraticCurveTo(-x, -y, -x + radius, -y);
+        return shape;
+    }
+
+    // Espelho de cantos redondos com moldura de madeira.
+    function mirror() {
+        const { u, width, height, bottom, radius, frame } = data.mirror;
+        const at = WashroomLayout.onWall(data, u, 0);
+        const ring = roundedRect(width, height, radius);
+        const glass = roundedRect(width - 2 * frame, height - 2 * frame, radius - frame);
+        ring.holes.push(glass);
+        const wall = (geometry, material, v) => {
+            add(geometry, material, at.x - v, bottom + height / 2, at.z).rotation.y = -Math.PI / 2;
+        };
+        wall(new THREE.ExtrudeGeometry(ring, { depth: 0.035, bevelEnabled: false, curveSegments: 16 }), wood, 0);
+        wall(new THREE.ShapeGeometry(glass, 16), paint.mirror, 0.012);
+    }
+
+    function decor() {
+        const { vase, tray, baskets } = data.decor;
+        const jar = WashroomLayout.onWall(data, vase.u, vase.v);
+        cylinder(jar, counter.top, vase.radius, vase.height, paint.glass);
+        // Galhos de eucalipto, sempre iguais.
+        for (let i = 0; i < 150; i++) {
+            const angle = i * 2.39996;
+            const spread = 0.02 + (i % 13) / 13 * 0.13;
+            const rise = vase.height + 0.02 + (i % 29) / 29 * 0.30;
+            const x = Math.min(jar.x + Math.cos(angle) * spread, bounds.x1 - 0.03);
+            const z = Math.max(jar.z + Math.sin(angle) * spread, bounds.z0 + 0.03);
+            const leaf = add(new THREE.CircleGeometry(0.022, 8), paint.leaf, x, counter.top + rise, z);
+            leaf.rotation.set(angle, angle * 1.7, 0);
+            leaf.material.side = THREE.DoubleSide;
+        }
+        const plate = WashroomLayout.onWall(data, tray.u, tray.v);
+        box(plate.x - tray.depth / 2, plate.x + tray.depth / 2, counter.top, counter.top + 0.014,
+            plate.z - tray.width / 2, plate.z + tray.width / 2, paint.cork);
+        const tableTop = counter.top + 0.014;
+        cylinder({ x: plate.x, z: plate.z - 0.05 }, tableTop, 0.034, 0.08, paint.amber);
+        cylinder({ x: plate.x, z: plate.z + 0.05 }, tableTop, 0.032, 0.14, paint.bottle);
+        cylinder({ x: plate.x, z: plate.z + 0.05 }, tableTop + 0.14, 0.009, 0.045, paint.bottle);
+        baskets.u.forEach(u => {
+            const at = WashroomLayout.onWall(data, u, baskets.v);
+            cylinder(at, shelf.top, baskets.radius, baskets.height, paint.basket);
+            cylinder(at, shelf.top + baskets.height, 0.055, 0.04, paint.paper);
+        });
+    }
+
+    function toilet() {
+        const { x, width, depth, tank } = data.toilet;
+        const back = bounds.z0;
+        // Caixa acoplada, bacia alongada e assento.
+        box(x - width / 2, x + width / 2, 0.42, 0.78, back, back + tank, paint.ceramic);
+        cylinder({ x, z: back + tank / 2 }, 0.78, 0.022, 0.012, paint.chrome);
+        const oval = (radius, y, height, taper) => {
+            const length = depth - tank + 0.02;
+            const mesh = add(new THREE.CylinderGeometry(radius, radius * taper, height, 40), paint.ceramic,
+                x, y + height / 2, back + tank - 0.02 + length / 2);
+            mesh.scale.z = length / (2 * radius);
+        };
+        oval(width / 2 - 0.03, 0, 0.36, 0.75);
+        oval(width / 2, 0.36, 0.05, 0.94);
+        oval(width / 2 - 0.005, 0.41, 0.025, 1);
+    }
+
+    function paperHolder() {
+        const { x, y, width } = data.paperHolder;
+        const wall = bounds.z0;
+        box(x + width / 2 - 0.03, x + width / 2, y - 0.015, y + 0.015, wall, wall + 0.012, paint.chrome);
+        box(x + width / 2 - 0.022, x + width / 2 - 0.008, y - 0.007, y + 0.007, wall, wall + 0.08, paint.chrome);
+        box(x - width / 2, x + width / 2 - 0.008, y - 0.007, y + 0.007, wall + 0.066, wall + 0.08, paint.chrome);
+    }
+
+    slabs();
+    basin();
+    faucet();
+    mirror();
+    decor();
+    toilet();
+    paperHolder();
+    return group;
+}
+
+</script>
+  <script>
+// Lavabo no tour: bancada, loucas e a parede de destaque atras do espelho.
+
+function buildWashroom() {
+    const { bounds, colors } = WASHROOM_DATA;
+    const group = buildWashroomFurniture(WASHROOM_DATA, createKitchenMaterials().wood);
+
+    // A luz do tour ja mostra o azul no tom; o reforco featureGlow e so do prototipo.
+    // Pintura sobre a face interna da parede leste, acima do rodape.
+    const height = bounds.height - BASEBOARD_HEIGHT;
+    const paint = new THREE.MeshStandardMaterial({ color: colors.feature, roughness: 0.7 });
+    const feature = new THREE.Mesh(new THREE.PlaneGeometry(bounds.z1 - bounds.z0, height), paint);
+    feature.rotation.y = -Math.PI / 2;
+    feature.position.set(bounds.x1 - 0.003, BASEBOARD_HEIGHT + height / 2, (bounds.z0 + bounds.z1) / 2);
+    group.add(feature);
+
+    group.traverse(part => {
+        if (part.material) [].concat(part.material).forEach(material => { material.clippingPlanes = [cutPlane]; });
+    });
+    fixturesGroup.add(group);
 }
 
 </script>
@@ -4583,7 +4844,8 @@ function checkDoorClick(clientX, clientY) {
                 if (p.gMesh) hitTargets.push(p.gMesh);
             });
         }
-        if (d.hitMesh) hitTargets.push(d.hitMesh);
+        // Porta de giro aberta: a area de clique do vao sai, para o clique atravessar; fecha-se pela folha.
+        if (d.hitMesh && !(d.pivot && d.isOpen)) hitTargets.push(d.hitMesh);
         if (d.leafMesh) hitTargets.push(d.leafMesh);
         if (d.handleMesh) hitTargets.push(d.handleMesh);
     });
@@ -4807,19 +5069,164 @@ function updateCameraRotation() {
 
 </script>
   <script>
+// Caminho a pe pela planta, contornando paredes e passando so por vaos abertos. Sem renderizacao.
+const WalkRoute = (function () {
+    const JAMB = 0.04; // batente de porta
+    const SNAP = 0.45; // distancia maxima para encostar um ponto na area livre
+
+    // Trecho do vao, medido ao longo da parede, por onde da para passar.
+    function passage(wall, opening, length, isOpen) {
+        if (wall.type === 'sliding_glass_wall') {
+            // A primeira das tres folhas e fixa; as outras recolhem atras dela.
+            return isOpen(wall.id) ? [length / 3 + 0.05, length - 0.045] : null;
+        }
+        const from = opening.start;
+        const to = opening.start + opening.width;
+        if (opening.type === 'opening') return [from, to];
+        if (opening.type === 'door') return isOpen(opening.label) ? [from + JAMB, to - JAMB] : null;
+        if (opening.type === 'sliding_door_2f') return isOpen(opening.label) ? [(from + to) / 2, to - JAMB] : null;
+        return null;
+    }
+
+    // Retangulos macicos de uma parede, ja sem os vaos livres.
+    function solidParts(wall, isOpen) {
+        const alongX = Math.abs(wall.x2 - wall.x1) >= Math.abs(wall.z2 - wall.z1);
+        const length = alongX ? Math.abs(wall.x2 - wall.x1) : Math.abs(wall.z2 - wall.z1);
+        const openings = wall.type === 'sliding_glass_wall' ? [{}] : wall.openings;
+        const gaps = openings.map(o => passage(wall, o, length, isOpen)).filter(Boolean).sort((a, b) => a[0] - b[0]);
+        const parts = [];
+        let at = 0;
+        gaps.concat([[length, length]]).forEach(([from, to]) => {
+            if (from - at > 0.001) parts.push([at, from]);
+            at = Math.max(at, to);
+        });
+        const half = wall.thick / 2;
+        return parts.map(([a, b]) => alongX
+            ? { x0: wall.x1 + a, x1: wall.x1 + b, z0: wall.z1 - half, z1: wall.z1 + half }
+            : { x0: wall.x1 - half, x1: wall.x1 + half, z0: wall.z1 + a, z1: wall.z1 + b });
+    }
+
+    // plan: { walls, blocks (pilares e shafts), bounds (walkBounds), cell, radius }.
+    function buildGrid(plan, isOpen) {
+        const { bounds, cell, radius } = plan;
+        const cols = Math.floor((bounds.maxX - bounds.minX) / cell) + 1;
+        const rows = Math.floor((bounds.maxZ - bounds.minZ) / cell) + 1;
+        const blocked = new Uint8Array(cols * rows);
+        const solids = plan.blocks.map(b => ({ x0: b.x, x1: b.x + b.w, z0: b.z, z1: b.z + b.d }))
+            .concat(...plan.walls.map(wall => solidParts(wall, isOpen)));
+        solids.forEach(r => {
+            const firstCol = Math.max(0, Math.ceil((r.x0 - radius - bounds.minX) / cell));
+            const lastCol = Math.min(cols - 1, Math.floor((r.x1 + radius - bounds.minX) / cell));
+            const firstRow = Math.max(0, Math.ceil((r.z0 - radius - bounds.minZ) / cell));
+            const lastRow = Math.min(rows - 1, Math.floor((r.z1 + radius - bounds.minZ) / cell));
+            for (let row = firstRow; row <= lastRow; row++) {
+                for (let col = firstCol; col <= lastCol; col++) blocked[row * cols + col] = 1;
+            }
+        });
+        return { cols, rows, cell, minX: bounds.minX, minZ: bounds.minZ, blocked };
+    }
+
+    const free = (grid, col, row) => col >= 0 && row >= 0 && col < grid.cols && row < grid.rows &&
+        !grid.blocked[row * grid.cols + col];
+
+    const pointOf = (grid, index) => ({
+        x: grid.minX + (index % grid.cols) * grid.cell,
+        z: grid.minZ + Math.floor(index / grid.cols) * grid.cell
+    });
+
+    function nearestFree(grid, point) {
+        const col = Math.round((point.x - grid.minX) / grid.cell);
+        const row = Math.round((point.z - grid.minZ) / grid.cell);
+        const reach = Math.ceil(SNAP / grid.cell);
+        let best = -1;
+        let bestDistance = SNAP;
+        for (let dr = -reach; dr <= reach; dr++) {
+            for (let dc = -reach; dc <= reach; dc++) {
+                if (!free(grid, col + dc, row + dr)) continue;
+                const index = (row + dr) * grid.cols + col + dc;
+                const p = pointOf(grid, index);
+                const distance = Math.hypot(p.x - point.x, p.z - point.z);
+                if (distance < bestDistance) { best = index; bestDistance = distance; }
+            }
+        }
+        return best;
+    }
+
+    function clearLine(grid, a, b) {
+        const steps = Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / (grid.cell / 2));
+        for (let i = 0; i <= steps; i++) {
+            const t = steps ? i / steps : 0;
+            const col = Math.round((a.x + (b.x - a.x) * t - grid.minX) / grid.cell);
+            const row = Math.round((a.z + (b.z - a.z) * t - grid.minZ) / grid.cell);
+            if (!free(grid, col, row)) return false;
+        }
+        return true;
+    }
+
+    // Tira os pontos intermediarios que podem ser ligados em linha reta.
+    function straighten(grid, points) {
+        const route = [];
+        let from = 0;
+        while (from < points.length - 1) {
+            let to = points.length - 1;
+            while (to > from + 1 && !clearLine(grid, points[from], points[to])) to--;
+            route.push(points[to]);
+            from = to;
+        }
+        return route;
+    }
+
+    // Pontos a percorrer de "from" ate "to" ({x, z}), ou null quando nao ha passagem.
+    function find(grid, from, to) {
+        const start = nearestFree(grid, from);
+        const goal = nearestFree(grid, to);
+        if (start < 0 || goal < 0) return null;
+        const previous = new Int32Array(grid.cols * grid.rows).fill(-1);
+        previous[start] = start;
+        const queue = [start];
+        const steps = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+        for (let head = 0; head < queue.length && previous[goal] < 0; head++) {
+            const col = queue[head] % grid.cols;
+            const row = Math.floor(queue[head] / grid.cols);
+            steps.forEach(([dc, dr]) => {
+                // Na diagonal nao se corta a quina de uma parede.
+                if (!free(grid, col + dc, row + dr) || !free(grid, col + dc, row) || !free(grid, col, row + dr)) return;
+                const next = (row + dr) * grid.cols + col + dc;
+                if (previous[next] >= 0) return;
+                previous[next] = queue[head];
+                queue.push(next);
+            });
+        }
+        if (previous[goal] < 0) return null;
+        const path = [pointOf(grid, goal)];
+        for (let at = goal; at !== start; at = previous[at]) path.push(pointOf(grid, previous[at]));
+        path.reverse();
+        return path.length > 1 ? straighten(grid, path) : path;
+    }
+
+    return { buildGrid, find, solidParts };
+})();
+
+if (typeof module !== "undefined") module.exports = WalkRoute;
+
+</script>
+  <script>
 // Navegacao: enquadramento, foco em comodo, toque para ir, zoom e deslocamento da camera.
 
 const TAP_MAX_MOVE_PX = 10;
 const TAP_MAX_MS = 400;
 const DOUBLE_TAP_MS = 350;
 const AUTO_WALK_SPEED = 3.2;
+const AUTO_TURN_RATE = 6; // quao depressa o olhar vira para o caminho
 const FOCUS_DISTANCE = 7.5;
 // Faixas da tela ocupadas pelo cabecalho e pela barra de comodos.
 const HUD_TOP_PX = 72;
 const HUD_BOTTOM_PX = 100;
 
 let cameraTween = null;
-let walkTarget = null;
+let walkPath = [];
+let walkTurns = false;
+let pointerHeld = false;
 let lastTap = { time: 0, x: 0, y: 0 };
 let focusedRoom = null;
 
@@ -4960,28 +5367,69 @@ function scaleRoomLabels() {
     labelsGroup.children.forEach(label => label.scale.set(1.4 * scale, 0.7 * scale, 1));
 }
 
-// Passo automatico ate o ponto tocado; teclado ou joystick cancelam.
+// Passo automatico pelos pontos do caminho; teclado ou joystick cancelam.
 function autoWalkStep(dt) {
-    if (!walkTarget) return false;
-    const dx = walkTarget.x - player.pos.x;
-    const dz = walkTarget.z - player.pos.z;
-    const distance = Math.hypot(dx, dz);
-    const step = AUTO_WALK_SPEED * dt;
-    if (distance <= step) {
-        player.pos.x = walkTarget.x;
-        player.pos.z = walkTarget.z;
-        walkTarget = null;
-    } else {
-        player.pos.x += dx / distance * step;
-        player.pos.z += dz / distance * step;
+    if (!walkPath.length) return false;
+    let step = AUTO_WALK_SPEED * dt;
+    while (walkPath.length && step > 0) {
+        const next = walkPath[0];
+        const dx = next.x - player.pos.x;
+        const dz = next.z - player.pos.z;
+        const distance = Math.hypot(dx, dz);
+        if (distance <= step) {
+            player.pos.x = next.x;
+            player.pos.z = next.z;
+            walkPath.shift();
+        } else {
+            player.pos.x += dx / distance * step;
+            player.pos.z += dz / distance * step;
+            turnTowards(dx, dz, dt);
+        }
+        step -= distance;
     }
     camera.position.copy(player.pos).add(apartmentGroup.position);
     updateCurrentRoomDisplay();
     return true;
 }
 
+// Ao mudar de comodo, o olhar acompanha o caminho, a menos que a pessoa esteja arrastando.
+function turnTowards(dx, dz, dt) {
+    if (!walkTurns || pointerHeld) return;
+    const wanted = Math.atan2(-dx, -dz);
+    const difference = Math.atan2(Math.sin(wanted - player.rotY), Math.cos(wanted - player.rotY));
+    player.rotY += difference * Math.min(1, AUTO_TURN_RATE * dt);
+    updateCameraRotation();
+}
+
 function cancelAutoWalk() {
-    walkTarget = null;
+    walkPath = [];
+}
+
+// Anda ate o ponto pelos vaos abertos; porta fechada no caminho avisa em vez de atravessar.
+function walkTo(point, room) {
+    const grid = WalkRoute.buildGrid({
+        walls: APARTMENT_DATA.walls, blocks: APARTMENT_DATA.pillars.concat(APARTMENT_DATA.shafts),
+        bounds: LAYOUT.walkBounds, cell: LAYOUT.walk.cell, radius: LAYOUT.walk.radius
+    }, id => interactiveDoors.some(door => door.id === id && door.isOpen));
+    const path = WalkRoute.find(grid, player.pos, point);
+    if (!path) {
+        showDoorToast(`Abra a porta para entrar em ${room.name}`);
+        return;
+    }
+    walkTurns = room !== currentRoom;
+    walkPath = path;
+}
+
+// No passeio, clique em parede nao leva ao piso escondido atras dela.
+function behindWall(clientX, clientY, point) {
+    const pointer = new THREE.Vector2((clientX / window.innerWidth) * 2 - 1, -(clientY / window.innerHeight) * 2 + 1);
+    const raycaster = new THREE.Raycaster();
+    raycaster.setFromCamera(pointer, camera);
+    raycaster.camera = camera;
+    const distance = camera.position.distanceTo(point.clone().add(apartmentGroup.position));
+    return raycaster.intersectObjects(wallsGroup.children, true)
+        .some(hit => hit.object.isMesh && hit.object.material.visible !== false &&
+            hit.point.y <= cutPlane.constant && hit.distance < distance - 0.1);
 }
 
 function pickFloor(clientX, clientY) {
@@ -5012,7 +5460,7 @@ function handleTap(clientX, clientY) {
     if (!picked) return;
 
     if (currentMode === 'fps') {
-        walkTarget = { x: picked.point.x, z: picked.point.z };
+        if (!behindWall(clientX, clientY, picked.point)) walkTo({ x: picked.point.x, z: picked.point.z }, picked.room);
     } else if (isDouble) {
         walkFrom(picked.point.x, picked.point.z);
     } else {
@@ -5029,11 +5477,16 @@ function setupTapNavigation(canvas) {
     let pointers = 0;
     canvas.addEventListener('pointerdown', (e) => {
         pointers++;
+        pointerHeld = false;
         cameraTween = null;
         start = pointers === 1 && e.button === 0 ? { x: e.clientX, y: e.clientY, time: Date.now() } : null;
     });
+    canvas.addEventListener('pointermove', (e) => {
+        if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) >= TAP_MAX_MOVE_PX) pointerHeld = true;
+    });
     const release = (e) => {
         pointers = Math.max(0, pointers - 1);
+        pointerHeld = false;
         if (start && e.type === 'pointerup' && Date.now() - start.time < TAP_MAX_MS &&
             Math.hypot(e.clientX - start.x, e.clientY - start.y) < TAP_MAX_MOVE_PX) {
             handleTap(e.clientX, e.clientY);
@@ -5535,6 +5988,201 @@ function renderMinimap() {
 
 </script>
   <script>
+// Itens do modelo que tem link de compra (docs/inventario.md).
+// boxes = [x0, x1, y0, y1, z0, z1] em metros, nas coordenadas da planta: onde o mouse encontra o item.
+// Itens pequenos usam "boxes" e o icone aparece junto do mouse. Pisos e paredes usam "places", um por
+// ambiente: o icone aparece sempre no ponto "anchor" [x, y, z] daquele ambiente.
+const SHOPPING_ITEMS = [
+    { id: "cuba", name: "Cuba Roma 35 cm, Sensea", detail: "R$ 499,90",
+      url: "https://www.leroymerlin.com.br/cuba-para-banheiro-de-apoio-35cm-redondo-louca-roma-branco-sensea_92349082",
+      boxes: [[10.04, 10.39, 0.78, 0.90, 1.215, 1.565]] },
+    { id: "tinta_lavabo", name: "Tinta Mergulho Sereno, Coral", detail: "87BG 27/077",
+      url: "https://www.coral.com.br/pt/paletas-de-cor#tabId=paletas-de-cores",
+      places: [{ anchor: [10.40, 2.25, 0.75], boxes: [[10.40, 10.415, 0.05, 2.70, 0.47, 2.01]] }] },
+    { id: "papel", name: "Papel de parede bege claro, Muse", detail: "R$ 257,90 o rolo",
+      url: "https://www.leroymerlin.com.br/papel-de-parede-tnt-nonwoven-liso-bege-claro-0,53x10m-muse_92233736",
+      places: [{ anchor: [10.40, 2.40, 4.90], boxes: [[10.40, 10.42, 0.0, 2.70, 3.20, 6.62]] }] },
+    // Parede dos quartos, de um lado e do outro da passagem.
+    { id: "tinta_sala", name: "Tinta Cielo Blanco, Coral", detail: "43YY 81/051",
+      url: "https://www.coral.com.br/pt/paletas-de-cor/cielo-blanco-2227102",
+      places: [{ anchor: [7.20, 2.20, 6.60],
+          boxes: [[5.22, 8.91, 0.05, 2.70, 6.60, 6.62], [9.91, 10.42, 0.05, 2.70, 6.60, 6.62]] }] },
+    // Sala, hall, corredor, closet e as tres suites.
+    { id: "piso", name: "Piso vinílico Colonna, Biancogres", detail: "R$ 66,90/m²",
+      url: "https://www.leroymerlin.com.br/piso-vinilico-cola-vita-colonna-madeira-marrom-m2-biancogres_91094871",
+      places: [
+          { anchor: [9.40, 0.02, 2.80], boxes: [[5.22, 10.42, 0, 0.01, 2.09, 6.62]] },    // sala
+          { anchor: [11.43, 0.02, 2.10], boxes: [[10.52, 12.34, 0, 0.01, 0.93, 3.28]] },  // hall
+          { anchor: [9.20, 0.02, 7.23], boxes: [[7.84, 10.52, 0, 0.01, 6.70, 7.77]] },    // corredor
+          { anchor: [2.95, 0.02, 8.85], boxes: [[1.46, 4.45, 0, 0.01, 6.70, 11.0]] },     // suite master
+          { anchor: [6.15, 0.02, 7.53], boxes: [[4.45, 7.84, 0, 0.01, 6.70, 8.36]] },     // closet
+          { anchor: [9.18, 0.02, 9.65], boxes: [[7.84, 10.52, 0, 0.01, 8.31, 11.0]] },    // suite 2
+          { anchor: [11.87, 0.02, 6.28], boxes: [[10.52, 13.23, 0, 0.01, 4.77, 7.80]] }   // suite 1
+      ] }
+];
+
+if (typeof module !== "undefined") module.exports = SHOPPING_ITEMS;
+
+</script>
+  <script>
+// Qual item de compra um raio (origem e direcao na planta) encontra primeiro. Sem renderizacao.
+const ShoppingLayout = (function () {
+    // Distancia ao longo do raio ate a caixa, ou null se ele passa fora.
+    function distanceToBox(origin, direction, box) {
+        const from = [origin.x, origin.y, origin.z];
+        const along = [direction.x, direction.y, direction.z];
+        let near = 0;
+        let far = Infinity;
+        for (let axis = 0; axis < 3; axis++) {
+            const min = box[axis * 2];
+            const max = box[axis * 2 + 1];
+            if (along[axis] === 0) {
+                if (from[axis] < min || from[axis] > max) return null;
+                continue;
+            }
+            const a = (min - from[axis]) / along[axis];
+            const b = (max - from[axis]) / along[axis];
+            near = Math.max(near, Math.min(a, b));
+            far = Math.min(far, Math.max(a, b));
+        }
+        return near <= far ? near : null;
+    }
+
+    function pick(items, origin, direction) {
+        let found = null;
+        items.forEach(item => (item.places || [{ boxes: item.boxes }]).forEach(({ anchor, boxes }) => boxes.forEach(box => {
+            const distance = distanceToBox(origin, direction, box);
+            if (distance !== null && (!found || distance < found.distance)) found = { item, anchor, distance };
+        })));
+        return found;
+    }
+
+    return { distanceToBox, pick };
+})();
+
+if (typeof module !== "undefined") module.exports = ShoppingLayout;
+
+</script>
+  <script>
+// Icone de compra que aparece ao passar o mouse (ou tocar) num item com link.
+// camera: () => camera em uso; toPlan: converte um Vector3 da cena para a planta (pode alterar o recebido);
+// fromPlan: o caminho de volta, para os pontos fixos de pisos e paredes;
+// hidden(raycaster, distancia): diz se algo da cena tapa o item.
+function createShopLinks({ canvas, camera, toPlan, fromPlan, hidden }) {
+    const style = document.createElement("style");
+    style.textContent = `
+        .shop-link { position: fixed; z-index: 5; display: none; align-items: center; gap: 8px; padding: 7px;
+            border-radius: 20px; background: #c9a878; color: #221f1c; text-decoration: none;
+            font: 600 12px system-ui, sans-serif; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); white-space: nowrap; }
+        .shop-link svg { position: static; width: 20px; height: 20px; flex: none; }
+        .shop-link span { display: none; padding-right: 6px; }
+        .shop-link:hover span, .shop-link:focus span, .shop-link.open span { display: block; }
+        .shop-link small { display: block; font-weight: 400; }`;
+    document.head.appendChild(style);
+
+    const link = document.createElement("a");
+    link.className = "shop-link";
+    link.target = "_blank";
+    link.rel = "noopener";
+    link.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+        '<path d="M6 7h13l-1.5 9h-10zM6 7 5 3H2"/><circle cx="9" cy="20" r="1.3"/><circle cx="16" cy="20" r="1.3"/></svg>' +
+        "<span><b></b><small></small></span>";
+    document.body.appendChild(link);
+
+    const raycaster = new THREE.Raycaster();
+    const REACH = 160; // px: longe disso o icone acompanha o mouse dentro do mesmo item
+    const LINGER = 250; // ms: some ao sair do item, com o minimo para o mouse chegar no icone
+    let current = null;
+    let at = null;
+    let timer = null;
+    let pressed = null;
+
+    function itemAt(x, y) {
+        const rect = canvas.getBoundingClientRect();
+        const view = camera();
+        raycaster.setFromCamera({ x: (x - rect.left) / rect.width * 2 - 1, y: 1 - (y - rect.top) / rect.height * 2 }, view);
+        raycaster.camera = view;
+        const origin = toPlan(raycaster.ray.origin.clone());
+        const direction = toPlan(raycaster.ray.origin.clone().add(raycaster.ray.direction)).sub(origin);
+        const found = ShoppingLayout.pick(SHOPPING_ITEMS, origin, direction);
+        if (!found || (hidden && hidden(raycaster, found.distance))) return null;
+        return found;
+    }
+
+    // Ponto da planta na tela, mantido dentro do desenho quando cai fora dele.
+    function onScreen(anchor) {
+        const rect = canvas.getBoundingClientRect();
+        const point = fromPlan(new THREE.Vector3(...anchor)).project(camera());
+        const inside = (value, from, size) => Math.min(Math.max(value, from + 20), from + size - 20);
+        return { x: inside(rect.left + (point.x + 1) / 2 * rect.width, rect.left, rect.width),
+            y: inside(rect.top + (1 - point.y) / 2 * rect.height, rect.top, rect.height) };
+    }
+
+    function show({ item, anchor }, x, y) {
+        clearTimeout(timer);
+        timer = null;
+        const spot = anchor || item;
+        if (spot === current && (anchor || Math.hypot(x - at.x, y - at.y) < REACH)) return;
+        current = spot;
+        if (anchor) {
+            const fixed = onScreen(anchor);
+            at = { x: fixed.x - 17, y: fixed.y - 17 };
+        } else {
+            at = { x: Math.min(x + 6, window.innerWidth - 44), y: Math.max(y - 36, 4) };
+        }
+        link.href = item.url;
+        link.title = item.name;
+        link.querySelector("b").textContent = item.name;
+        link.querySelector("small").textContent = item.detail;
+        link.style.display = "flex";
+        // Perto da borda direita, o texto abre para a esquerda do mouse.
+        const left = at.x > window.innerWidth - 260;
+        link.style.flexDirection = left ? "row-reverse" : "row";
+        link.style.left = left ? "auto" : at.x + "px";
+        link.style.right = left ? window.innerWidth - at.x - 34 + "px" : "auto";
+        link.style.top = at.y + "px";
+    }
+
+    function hide() {
+        clearTimeout(timer);
+        timer = null;
+        current = null;
+        link.style.display = "none";
+        link.classList.remove("open");
+    }
+
+    // No toque o ponteiro "sai" assim que o dedo levanta; ali o icone fica ate o proximo toque.
+    function leave(event) {
+        if (event && event.pointerType === "touch") return;
+        if (current && !timer) timer = setTimeout(hide, LINGER);
+    }
+
+    canvas.addEventListener("pointermove", event => {
+        if (event.pointerType === "touch" || event.buttons) return;
+        const found = itemAt(event.clientX, event.clientY);
+        if (found) show(found, event.clientX, event.clientY);
+        else leave();
+    });
+    canvas.addEventListener("pointerleave", leave);
+    link.addEventListener("pointerenter", () => { clearTimeout(timer); timer = null; });
+    link.addEventListener("pointerleave", leave);
+    canvas.addEventListener("wheel", hide, { passive: true });
+    canvas.addEventListener("pointerdown", event => { pressed = { x: event.clientX, y: event.clientY }; hide(); });
+    // No toque nao ha mouse por cima: um toque parado mostra o icone ja com o nome.
+    canvas.addEventListener("pointerup", event => {
+        if (event.pointerType !== "touch" || !pressed) return;
+        if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) return;
+        const found = itemAt(event.clientX, event.clientY);
+        if (!found) return;
+        show(found, event.clientX, event.clientY);
+        link.classList.add("open");
+    });
+
+    return { hide };
+}
+
+</script>
+  <script>
 // Inicializacao, loop de animacao e funcoes expostas ao HTML. Carregar por ultimo.
 
 function init() {
@@ -5611,6 +6259,7 @@ function init() {
         buildFixtures();
         buildKitchen();
         buildLiving();
+        buildWashroom();
         buildFloorPlanOverlay();
         buildRoomLabels();
 
@@ -5624,6 +6273,17 @@ function init() {
 
         // Minimap
         initMinimap();
+
+        // Icone de compra sobre os itens com link; parede em pe entre a camera e o item esconde.
+        createShopLinks({
+            canvas: renderer.domElement,
+            camera: () => camera,
+            toPlan: point => point.sub(apartmentGroup.position),
+            fromPlan: point => point.add(apartmentGroup.position),
+            hidden: (raycaster, distance) => raycaster.intersectObjects(wallsGroup.children, true)
+                .some(hit => hit.object.isMesh && hit.object.material.visible !== false &&
+                    hit.point.y <= cutPlane.constant && hit.distance < distance - 0.15)
+        });
 
         const errorEl = document.getElementById('webgl-error');
         if (errorEl) errorEl.style.display = 'none';

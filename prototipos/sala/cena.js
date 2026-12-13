@@ -228,6 +228,13 @@
     window.addEventListener("resize", refresh);
 
     build();
+    createShopLinks({
+        canvas,
+        camera: () => ({ front: frontCamera, orbit: orbitCamera, room: roomCamera, plan: planCamera })[state.view],
+        // O inverso de fromPlan; vale tambem para as vistas da TV, desenhadas nas coordenadas do movel.
+        toPlan: p => p.set(data.placement.x - p.z, p.y, p.x + data.placement.z),
+        fromPlan: p => fromPlan(p.x, p.y, p.z)
+    });
     fillTable();
     refresh();
     frame();

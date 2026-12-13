@@ -11,7 +11,7 @@ function buildRoomFurniture(room, living) {
         leather: std(0x0b0c0e, { roughness: 0.7 }), cushion: std(0x141518, { roughness: 0.7 }),
         black: std(0x151517, { roughness: 0.5 }), wood: createKitchenMaterials().wood,
         cream: std(0xd8cbb0), terracotta: std(0xa4632f), art: std(0x2b3a52), leaf: std(0x56803f), pot: std(0x9a8670),
-        curtain: std(0xe7d8bd), light: new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
+        curtain: std(WALL_COLOR, { emissive: WALL_GLOW }), light: new THREE.MeshBasicMaterial({ color: 0xffd9a0 })
     };
 
     function add(mesh, parent) { (parent || group).add(mesh); return mesh; }

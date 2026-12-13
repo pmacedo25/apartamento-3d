@@ -52,8 +52,8 @@ const WALLPAPER = {
     tile: 0.45
 };
 
-// Tinta das paredes: Coral "Cielo Blanco" (43YY 81/051), tom aproximado.
-let WALL_COLOR = 0xe6e5da;
+// Tinta das paredes: Coral "Algodao Egipcio", tom aproximado (referencia de terceiros).
+let WALL_COLOR = 0xe6dfce;
 // A luz quente do prototipo escurece a parede e puxa para bege; este brilho devolve o tom.
 let WALL_GLOW = 0x101a24;
 

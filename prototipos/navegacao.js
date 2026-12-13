@@ -7,12 +7,16 @@
     const frames = {};
     // Preenchido so no arquivo unico, onde nao da para abrir outra pagina.
     const embedded = window.PROTOTYPE_HTML || {};
+    const shared = window.PROTOTYPE_SHARED || [];
+
+    // Recoloca os scripts comuns que o arquivo unico guarda uma vez so.
+    const expand = html => html.replace(/@@script:(\d+)@@/g, (_, i) => `<script>\n${shared[i]}\n<\/script>`);
 
     function frameFor(id) {
         if (!frames[id]) {
             const frame = document.createElement("iframe");
             frame.title = id;
-            if (embedded[id]) frame.srcdoc = embedded[id];
+            if (embedded[id]) frame.srcdoc = expand(embedded[id]);
             else frame.src = PROTOTYPE_PAGES[id];
             stage.appendChild(frame);
             frames[id] = frame;

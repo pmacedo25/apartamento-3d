@@ -2,7 +2,8 @@
 // tools/bundle_single_file.py le PROTOTYPE_PAGES para montar o arquivo unico.
 const PROTOTYPE_PAGES = {
     cozinha: "cozinha/index.html",
-    sala: "sala/index.html"
+    sala: "sala/index.html",
+    lavabo: "lavabo/index.html"
 };
 const START_ENVIRONMENT = "sala";
 

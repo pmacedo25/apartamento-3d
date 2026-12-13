@@ -31,6 +31,8 @@ function buildRoom(room, living, kitchen) {
         // Porta de vidro da varanda, com os montantes pretos e os trechos de alvenaria.
         box(x0 - 0.1, x0, 0, height, kitchen.island.placement.z + kitchen.island.width, glass.z0, paint.wall);
         box(x0 - 0.1, x0, 0, height, glass.z1, z1, paint.wall);
+        // Alvenaria acima da porta de vidro.
+        box(x0 - 0.1, x0, 2.45, height, glass.z0, glass.z1, paint.wall);
         box(x0 - 0.06, x0 - 0.04, 0, 2.45, glass.z0, glass.z1, paint.glass);
         const panel = (glass.z1 - glass.z0) / 3;
         for (let i = 0; i <= 3; i++) {

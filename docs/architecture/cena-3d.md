@@ -32,6 +32,13 @@
 | Sala no tour (móvel e móveis soltos) | `src/scene/living.js` | `buildLiving` |
 | Sofá, mesa, cadeiras e decoração: medidas e posições | `data/living-room.js`, `src/scene/living-room-layout.js` | `ROOM_DATA`, `RoomLayout` |
 | Geometria dos móveis soltos da sala | `src/scene/living-room-build.js` | `buildRoomFurniture` |
+| Medidas do lavabo | `data/washroom.js` | `WASHROOM_DATA` |
+| Posições e folgas do lavabo | `src/scene/washroom-layout.js` | `WashroomLayout` |
+| Bancada, louças e objetos do lavabo | `src/scene/washroom-build.js` | `buildWashroomFurniture` |
+| Lavabo no tour e parede de destaque | `src/scene/washroom.js` | `buildWashroom` |
+| Itens com link de compra e onde o mouse os encontra | `data/shopping.js`, `src/scene/shopping-layout.js` | `SHOPPING_ITEMS`, `ShoppingLayout` |
+| Ícone de compra no tour e nos protótipos | `src/ui/shop-links.js` | `createShopLinks` |
+| Caminho do passeio pelos vãos abertos (clique no piso) | `src/interaction/walk-route.js` | `WalkRoute` |
 | Planta no piso e rótulos | `src/scene/annotations.js` | `buildFloorPlanOverlay`, `buildRoomLabels` |
 | Renderer WebGL | `src/core/renderer.js` | `createSafeRenderer` |
 
@@ -52,5 +59,7 @@
 ## Protótipo da sala
 
 `prototipos/sala/`: móvel da TV na parede leste da sala. O móvel e os móveis soltos usam os mesmos dados e a mesma geometria do tour; `ambiente-build.js` monta só o cenário em volta; `cena.js` cuida só do cenário, das vistas e das cotas.
+
+`prototipos/lavabo/`: lavabo (bancada suspensa na parede leste). O tour usa os mesmos dados e a mesma geometria (`src/scene/washroom.js`); `cena.js` monta só o cenário, as vistas e as cotas do protótipo.
 
 `prototipos/index.html` (`ambientes.js`, `navegacao.js`) reúne os protótipos com um botão por cômodo. O arquivo único é `prototipos/prototipo-apartamento.html`.

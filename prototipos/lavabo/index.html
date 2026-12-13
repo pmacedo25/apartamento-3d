@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protótipo do lavabo</title>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; background: #221f1c; color: #f3eee8; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+    h1 { font-size: 15px; margin: 0 auto 0 0; }
+    button { background: #3a342f; color: inherit; border: 1px solid #58504a; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+    button.active { background: #c9a878; color: #221f1c; border-color: #c9a878; }
+    main { position: relative; flex: 1; min-height: 0; }
+    canvas, svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    svg { pointer-events: none; }
+    .cota { stroke: #fff; stroke-width: 1; }
+    .giro { fill: none; stroke: #fff; stroke-width: 1; stroke-dasharray: 5 4; }
+    text { fill: #fff; font-size: 12px; text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, 0.55); stroke-width: 3px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Lavabo (protótipo)</h1>
+    <button type="button" data-view="door">Da porta</button>
+    <button type="button" data-view="front">Bancada de frente</button>
+    <button type="button" data-view="plan">Planta</button>
+    <button type="button" id="btn-dims">Medidas</button>
+  </header>
+  <main>
+    <canvas id="cena"></canvas>
+    <svg id="cotas"></svg>
+  </main>
+  <script src="../../lib/three.min.js"></script>
+  <script src="../../lib/OrbitControls.js"></script>
+  <script src="../../data/finishes.js"></script>
+  <script src="../../data/kitchen.js"></script>
+  <script src="../../src/scene/kitchen-layout.js"></script>
+  <script src="../../src/scene/kitchen-build.js"></script>
+  <script src="../../data/washroom.js"></script>
+  <script src="../../src/scene/washroom-layout.js"></script>
+  <script src="../../src/scene/washroom-build.js"></script>
+  <script src="../../data/shopping.js"></script>
+  <script src="../../src/scene/shopping-layout.js"></script>
+  <script src="../../src/ui/shop-links.js"></script>
+  <script src="cena.js"></script>
+</body>
+</html>
