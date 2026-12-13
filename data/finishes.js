@@ -47,7 +47,12 @@ const RUG_PATTERN = {
 // Papel de parede de linho no fundo da parede da TV .
 // Cor aproximada da amostra, compensando a luz quente. tile = lado do padrao em metros.
 const WALLPAPER = {
-    base: "#c3c4c9",
-    threads: ["rgba(255,255,255,0.30)", "rgba(96,86,86,0.16)", "rgba(150,128,132,0.14)"],
+    base: "#d2d5d3",
+    threads: ["rgba(255,255,255,0.40)", "rgba(122,114,100,0.13)", "rgba(172,166,152,0.20)"],
     tile: 0.45
 };
+
+// Tinta das paredes: Coral "Urso de Pelucia" (71YY 90/027), tom da amostra da loja da marca.
+let WALL_COLOR = 0xf3f2ec;
+// A luz quente do prototipo escurece a parede e puxa para bege; este brilho devolve o tom.
+let WALL_GLOW = 0x2a2f32;

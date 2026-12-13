@@ -1957,10 +1957,15 @@ const RUG_PATTERN = {
 // Papel de parede de linho no fundo da parede da TV .
 // Cor aproximada da amostra, compensando a luz quente. tile = lado do padrao em metros.
 const WALLPAPER = {
-    base: "#c3c4c9",
-    threads: ["rgba(255,255,255,0.30)", "rgba(96,86,86,0.16)", "rgba(150,128,132,0.14)"],
+    base: "#d2d5d3",
+    threads: ["rgba(255,255,255,0.40)", "rgba(122,114,100,0.13)", "rgba(172,166,152,0.20)"],
     tile: 0.45
 };
+
+// Tinta das paredes: Coral "Urso de Pelucia" (71YY 90/027), tom da amostra da loja da marca.
+let WALL_COLOR = 0xf3f2ec;
+// A luz quente do prototipo escurece a parede e puxa para bege; este brilho devolve o tom.
+let WALL_GLOW = 0x2a2f32;
 
 </script>
   <script>
@@ -1972,7 +1977,9 @@ FLOOR_COLOR = 0xc0bfbe;
 SPLASH_COLOR = 0xe6e8ea;
 VINYL_FLOOR.base = "#948873";
 RUG_TINT = 0xbcbab6;
-WALLPAPER.base = "#aca6a4";
+WALLPAPER.base = "#c6beac";
+WALL_COLOR = 0xfaf5e8;
+WALL_GLOW = 0x2a271f;
 
 </script>
   <script>
@@ -2472,11 +2479,11 @@ function initTextures() {
 }
 
 // Materials
-const wallMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.0 });
+const wallMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
 const baseboardMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
-const pillarMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.0 });
-const shaftMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.0 });
-const beamMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.65, metalness: 0.0 });
+const pillarMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
+const shaftMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
+const beamMaterial = new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.65, metalness: 0.0 });
 const graniteBlackMat = new THREE.MeshStandardMaterial({ color: 0x242528, roughness: 0.25, metalness: 0.1 });
 const marbleLightMat = new THREE.MeshStandardMaterial({ color: 0xf2eee7, roughness: 0.20, metalness: 0.05 });
 const ceramicWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.15, metalness: 0.05 });

@@ -26,7 +26,7 @@
     scene.add(sun);
 
     const std = color => new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
-    const paint = { floor: std(0xb59c7d), side: std(0xd8d4ce) };
+    const paint = { floor: std(0xb59c7d), side: new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.7 }) };
     const unit = buildLivingUnit(data, createLivingMaterials(createKitchenMaterials().wood));
     scene.add(unit.group);
 

@@ -29,7 +29,7 @@
 
     const std = color => new THREE.MeshStandardMaterial({ color, roughness: 0.7 });
     const mat = createKitchenMaterials();
-    const room = { wall: std(0x9b938a), floor: std(FLOOR_COLOR) };
+    const room = { wall: new THREE.MeshStandardMaterial({ color: WALL_COLOR, emissive: WALL_GLOW, roughness: 0.7 }), floor: std(FLOOR_COLOR) };
 
     let kitchen = null;
     let island = null;
