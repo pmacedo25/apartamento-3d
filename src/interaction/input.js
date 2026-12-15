@@ -6,12 +6,9 @@ function setupEvents() {
 
     // Keyboard
     window.addEventListener('keydown', (e) => {
+        KeyState.press(keys, e);
+        if (e.ctrlKey || e.metaKey) return;
         const k = e.key.toLowerCase();
-        if (k === 'w' || k === 'arrowup') keys.w = true;
-        if (k === 'a' || k === 'arrowleft') keys.a = true;
-        if (k === 's' || k === 'arrowdown') keys.s = true;
-        if (k === 'd' || k === 'arrowright') keys.d = true;
-        if (e.shiftKey) keys.shift = true;
 
         if (e.key === '1') setMode('fps');
         if (e.key === '2') setMode('orbit');
@@ -23,14 +20,13 @@ function setupEvents() {
         if (k === 'e') triggerNearestDoor();
     });
 
-    window.addEventListener('keyup', (e) => {
-        const k = e.key.toLowerCase();
-        if (k === 'w' || k === 'arrowup') keys.w = false;
-        if (k === 'a' || k === 'arrowleft') keys.a = false;
-        if (k === 's' || k === 'arrowdown') keys.s = false;
-        if (k === 'd' || k === 'arrowright') keys.d = false;
-        if (!e.shiftKey) keys.shift = false;
-    });
+    window.addEventListener('keyup', (e) => KeyState.release(keys, e));
+
+    // Sem foco o navegador nao avisa que a tecla foi solta.
+    const releaseInput = () => { KeyState.releaseAll(keys); isDraggingFPS = false; };
+    window.addEventListener('blur', releaseInput);
+    window.addEventListener('contextmenu', releaseInput);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) releaseInput(); });
 
     // Mouse Controls
     const canvas = renderer.domElement;

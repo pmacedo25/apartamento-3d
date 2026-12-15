@@ -23,6 +23,7 @@
 - Maquete e planta: toque ou clique no piso aproxima; duplo toque entra em 1ª pessoa naquele ponto.
 - 1ª pessoa: toque no piso caminha até ele; teclado ou joystick cancelam.
 - Teclas: `WASD`/setas movem, `P` paredes baixas, `R` ver tudo, `E` porta, `M` trena, `1`/`2`/`3` modos.
+- Teclas seguradas ficam em `src/interaction/key-state.js` (`KeyState`): perder o foco da janela solta todas, para o passeio não andar sozinho.
 - A altura de corte escolhida vale em todos os modos; a planta 2D limita a `layout.planWallHeight`.
 - O rótulo curto da barra de cômodos vem de `short` em `data/rooms.js`.
 
