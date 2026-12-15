@@ -30,6 +30,13 @@
 | Cores de madeira, armário superior, piso e azulejo | `data/finishes.js` (ajuste de tom para a luz do tour em `data/finishes-tour.js`) | `WOOD_FINISH`, `UPPER_COLOR`, `FLOOR_COLOR`, `SPLASH_COLOR` |
 | Texturas do piso vinílico e do tapete | `src/scene/finish-textures.js` | `createPlankTexture`, `createRugTexture` |
 | Veios da madeira em escala real | `src/scene/wood-grain.js` | `WoodGrain`, `fitWoodGrain` |
+| Banho master (tour e protótipo) | `data/master-bath.js`, `src/scene/bath-layout.js`, `src/scene/bath-build.js`, `src/scene/baths.js`, `prototipos/banho-master/` | `MASTER_BATH_DATA`, `BathLayout`, `buildBathFurniture`, `buildBath` |
+| Gabinete do banho 2 (tour e protótipo; bancada de MDF e cuba de apoio) | `data/bath2.js`, `prototipos/banho-2/`, com a mesma marcenaria de `src/scene/bath-build.js` | `BATH2_DATA` |
+| Palco comum dos protótipos de banheiro | `prototipos/palco-banheiro.js` | `createBathStage` |
+| Armário da suíte master (tour e protótipo) | `data/master-closet.js`, `src/scene/closet-layout.js`, `src/scene/closet-build.js`, `src/scene/closets.js`, `prototipos/suite-master/` | `MASTER_CLOSET_DATA`, `ClosetLayout`, `buildClosetFurniture`, `buildCloset` |
+| Guarda-roupa infantil da Suíte 2 (tour e protótipo) | `data/kids-closet.js`, `prototipos/suite-2/`, com a mesma marcenaria de `src/scene/closet-build.js` e `src/scene/closets.js` | `KIDS_CLOSET_DATA` |
+| Palco comum dos protótipos de armário | `prototipos/palco-armario.js` | `createClosetStage` |
+| Cotas e enquadramento dos protótipos | `prototipos/vistas.js` | `createViewTools` |
 | Sala no tour (móvel e móveis soltos) | `src/scene/living.js` | `buildLiving` |
 | Sofá, mesa, cadeiras e decoração: medidas e posições | `data/living-room.js`, `src/scene/living-room-layout.js` | `ROOM_DATA`, `RoomLayout` |
 | Geometria dos móveis soltos da sala | `src/scene/living-room-build.js` | `buildRoomFurniture` |

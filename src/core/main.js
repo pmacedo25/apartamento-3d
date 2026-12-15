@@ -75,6 +75,10 @@ function init() {
         buildKitchen();
         buildLiving();
         buildWashroom();
+        buildBath(MASTER_BATH_DATA);
+        buildBath(BATH2_DATA);
+        buildCloset(MASTER_CLOSET_DATA);
+        buildCloset(KIDS_CLOSET_DATA);
         buildHall();
         buildFloorPlanOverlay();
         buildRoomLabels();

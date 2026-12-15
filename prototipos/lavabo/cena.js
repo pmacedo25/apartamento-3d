@@ -10,6 +10,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x8d857c);
+    const { toScreen, cm, measure, frameOrtho } = createViewTools(canvas);
 
     scene.add(new THREE.HemisphereLight(0xfff6ec, 0x8f8277, 0.98));
     const sun = new THREE.DirectionalLight(0xffffff, 0.28);
@@ -71,19 +72,6 @@
     }
 
     // --- Cotas ---
-    function toScreen(x, y, z, camera) {
-        const p = new THREE.Vector3(x, y, z).project(camera);
-        return [(p.x + 1) / 2 * canvas.clientWidth, (1 - p.y) / 2 * canvas.clientHeight];
-    }
-
-    const cm = value => Math.round(value * 100) + " cm";
-
-    // Cota entre dois pontos da tela, com o valor no meio.
-    function measure(a, b, value, dx, dy) {
-        return `<line class="cota" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>` +
-            `<text x="${(a[0] + b[0]) / 2 + (dx || 0)}" y="${(a[1] + b[1]) / 2 + (dy || 0)}">${value}</text>`;
-    }
-
     function frontDimensions() {
         const { counter, shelf, mirror } = data;
         const at = (z, y) => toScreen(bounds.x1, y, z, frontCamera);
@@ -119,14 +107,6 @@
     function drawDimensions() {
         const draw = { front: frontDimensions, plan: planDimensions }[state.view];
         overlay.innerHTML = state.dims && draw ? draw() : "";
-    }
-
-    function frameOrtho(camera, halfWidth, halfHeight) {
-        const aspect = canvas.clientWidth / canvas.clientHeight;
-        const halfW = Math.max(halfWidth, halfHeight * aspect);
-        Object.assign(camera, { left: -halfW, right: halfW, top: halfW / aspect, bottom: -halfW / aspect });
-        camera.updateProjectionMatrix();
-        camera.updateMatrixWorld();
     }
 
     function resize() {

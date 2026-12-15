@@ -1902,10 +1902,8 @@ window.APARTMENT_GEOMETRY.fixtures = [
     { id: "fix_bath1_vanity", type: "vanity", room: "Banho 1", x: 10.63, z: 3.36, w: 0.85, d: 0.55, h: 0.85, material: "marble_white" },
     { id: "fix_bath1_toilet", type: "toilet", room: "Banho 1", x: 11.69, z: 3.36, w: 0.38, d: 0.62, h: 0.8, material: "ceramic_white" },
     { id: "fix_bath1_glass", type: "shower_box", room: "Banho 1", x: 12.2, z: 3.72, w: 0.02, d: 0.97, h: 2.1, material: "glass_screen", shower_pos: [12.7, 2.2, 3.9] },
-    { id: "fix_bath_master_vanity", type: "double_vanity", room: "Banho Master", x: 4.52, z: 8.44, w: 0.56, d: 1.54, h: 0.85, material: "marble_white" },
     { id: "fix_bath_master_toilet", type: "toilet", room: "Banho Master", x: 5.65, z: 9.43, w: 0.62, d: 0.4, h: 0.8, material: "ceramic_white", rotY: -1.5708 },
     { id: "fix_bath_master_glass", type: "shower_box", room: "Banho Master", x: 5.1, z: 9.97, w: 1.17, d: 0.02, h: 2.1, material: "glass_screen", shower_pos: [5.29, 2.2, 10.42], shower_rot: 1.5708 },
-    { id: "fix_bath2_vanity", type: "vanity", room: "Banho 2", x: 6.42, z: 8.44, w: 0.55, d: 0.81, h: 0.85, material: "marble_white" },
     { id: "fix_bath2_toilet", type: "toilet", room: "Banho 2", x: 6.42, z: 9.43, w: 0.62, d: 0.4, h: 0.8, material: "ceramic_white", rotY: 1.5708 },
     { id: "fix_bath2_glass", type: "shower_box", room: "Banho 2", x: 6.79, z: 9.97, w: 0.97, d: 0.02, h: 2.1, material: "glass_screen", shower_pos: [6.98, 2.2, 10.42], shower_rot: 1.5708 }
 ];
@@ -2244,6 +2242,198 @@ const HALL_DATA = {
 };
 
 if (typeof module !== "undefined") module.exports = HALL_DATA;
+
+</script>
+  <script>
+// Banho master: medidas em metros, nas coordenadas da planta do tour (x para leste, z para o sul).
+// A bancada fica na parede oeste; "u" mede ao longo dela a partir da parede da porta (norte)
+// e "v" e a distancia ate a parede.
+const MASTER_BATH_DATA = {
+    // Faces internas das paredes (data/walls.js).
+    bounds: { x0: 4.52, x1: 6.27, z0: 8.44, z1: 10.885, height: 2.70 },
+    // Porta na parede norte, abrindo para dentro, dobradica do lado leste.
+    door: { hinge: { x: 5.90, z: 8.44 }, leaf: 0.65, x0: 5.25, x1: 5.90, height: 2.10 },
+    window: { x0: 5.28, x1: 6.08, sill: 1.70, height: 0.60 },
+    toilet: { x0: 5.65, x1: 6.27, z0: 9.43, z1: 9.83 },
+    shower: { z: 9.97, x0: 5.10, height: 2.10 },
+
+    // Bancada de quartzo branco, com as medidas do modelo: 1,54 x 0,56 m, tampo a 0,85 m.
+    counter: { length: 1.54, depth: 0.56, top: 0.85, slab: 0.10, backsplash: 0.35, splashThickness: 0.015, roughness: 0.3 },
+    // Cubas retangulares esculpidas no quartzo; u e v sao o centro.
+    basins: { u: [0.38, 1.16], v: 0.31, width: 0.44, depth: 0.30, recess: 0.085 },
+    // Torneira de bica alta com um comando de cada lado.
+    faucet: { v: 0.09, height: 0.26, reach: 0.15, handle: 0.11 },
+    // Gabinete suspenso, da ponta da porta para o box. A soma das larguras e a da bancada.
+    cabinet: {
+        depth: 0.52, bottom: 0.32, rail: 0.035,
+        // Rasgo entre as gavetas, com fundo de madeira, que serve de puxador.
+        grip: 0.028, gripShade: 0.55,
+        modules: [
+            { type: "door", width: 0.30, hinge: "left" }, { type: "door", width: 0.30, hinge: "right" },
+            { type: "drawers", width: 0.34, count: 2 },
+            { type: "door", width: 0.30, hinge: "left" }, { type: "door", width: 0.30, hinge: "right" }
+        ]
+    },
+    // Armario espelhado, do frontao para cima.
+    mirror: { depth: 0.15, height: 1.10, doors: 3 },
+    tray: { u: 0.77, v: 0.14, width: 0.28, depth: 0.14 },
+    floorTile: 0.60,
+    colors: { counter: 0xdad7d1, basin: 0xcbc7bf, faucet: 0x1c1c1e, mirror: 0xdfe6e8, carcass: 0xece9e4,
+        gap: 0x2a1d13, ceramic: 0xf6f6f4, joint: 0x979da3, amber: 0x5a3414, tray: 0x1d1a18, label: 0xf4f2ee }
+};
+
+if (typeof module !== "undefined") module.exports = MASTER_BATH_DATA;
+
+</script>
+  <script>
+// Banho 2: medidas em metros, nas coordenadas da planta do tour (x para leste, z para o sul).
+// Mesmo padrao do banho master: bancada na parede oeste; "u" mede ao longo dela a partir da
+// parede norte e "v" e a distancia ate a parede.
+const BATH2_DATA = {
+    // Faces internas das paredes (data/walls.js).
+    bounds: { x0: 6.42, x1: 7.76, z0: 8.44, z1: 10.885, height: 2.70 },
+    // Porta na parede leste, abrindo para dentro, dobradica do lado norte.
+    door: { wall: "east", hinge: { x: 7.76, z: 8.50 }, leaf: 0.67, z0: 8.50, z1: 9.17, height: 2.10 },
+    window: { x0: 6.87, x1: 7.68, sill: 1.70, height: 0.60 },
+    toilet: { back: "west", x0: 6.42, x1: 7.04, z0: 9.43, z1: 9.83 },
+    shower: { z: 9.97, x0: 6.79, height: 2.10 },
+    shaft: { x0: 6.42, x1: 6.79, z0: 9.98, z1: 10.885 },
+
+    // Bancada de MDF branco (0,81 x 0,55 m), com o tampo a 0,80 m do chao (borda da cuba a 0,93 m).
+    counter: { length: 0.81, depth: 0.55, top: 0.80, slab: 0.05, backsplash: 0.40, splashThickness: 0.015, roughness: 0.7 },
+    // Cuba branca de apoio, em cima da bancada; u e v sao o centro.
+    basins: { type: "vessel", u: [0.30], v: 0.33, width: 0.42, depth: 0.30, height: 0.13, wall: 0.014 },
+    // Torneira monocomando de bica alta fixada no MDF, atras da cuba.
+    faucet: { v: 0.09, height: 0.33, reach: 0.15 },
+    // Duas portas sob a cuba (sifao) e a coluna de gavetas do lado do vaso.
+    cabinet: {
+        depth: 0.51, bottom: 0.33, rail: 0.035,
+        // Puxador embutido no alto de todas as portas e gavetas.
+        grip: 0.028, gripShade: 0.55, gripAll: true,
+        modules: [
+            { type: "door", width: 0.27, hinge: "left" }, { type: "door", width: 0.27, hinge: "right" },
+            { type: "drawers", width: 0.27, count: 2 }
+        ]
+    },
+    // Espelho de parede simples, de moldura preta, centrado na cuba.
+    mirror: { type: "plain", width: 0.55, height: 0.80, bottom: 1.25, frame: 0.015, depth: 0.02 },
+    tray: { u: 0.66, v: 0.14, width: 0.22, depth: 0.14 },
+    floorTile: 0.60,
+    colors: { counter: 0xf4f4f0, basin: 0xfcfcfa, tourGlow: 0x2b2a27, faucet: 0x1c1c1e, frame: 0x1c1c1e, mirror: 0xdfe6e8, carcass: 0xece9e4,
+        gap: 0x2a1d13, ceramic: 0xf6f6f4, joint: 0x979da3, amber: 0x5a3414, tray: 0x1d1a18, label: 0xf4f2ee }
+};
+
+if (typeof module !== "undefined") module.exports = BATH2_DATA;
+
+</script>
+  <script>
+// Armario da suite master: parede norte inteira (quarto e closet), em metros, nas coordenadas
+// da planta do tour (x para leste, z para o sul). Divisao conforme o desenho de referencia.
+// Medidas a confirmar no local.
+// Divisao interna dos dois guarda-roupas: cabideiro duplo de um lado, gavetas e prateleiras do outro.
+const GUARDA_ROUPA = [
+    { from: 0, to: 0.5, bottom: 0.15, top: 2.15, rods: [1.02, 2.07] },
+    { from: 0.5, to: 1, bottom: 0.15, top: 1.10, drawers: 5 },
+    { from: 0.5, to: 1, bottom: 1.10, top: 2.15, shelves: [1.46, 1.81] },
+    { from: 0, to: 1, bottom: 2.15, top: 2.68 }
+];
+
+const MASTER_CLOSET_DATA = {
+    // Faces internas: da parede da janela (oeste) a parede da porta da suite (leste).
+    run: { x0: 1.57, x1: 7.76, back: 6.81, depth: 0.57, height: 2.70 },
+    // Contorno do quarto e do closet; o banheiro ocupa o canto sudeste.
+    room: { south: 10.885, bathX: 4.38, bathZ: 8.28, north: 6.78 },
+    entryDoor: { x: 7.76, z0: 7.41, z1: 8.17, height: 2.10 },
+    bathDoor: { x0: 5.25, x1: 5.90, height: 2.10 },
+    window: { z0: 8.42, z1: 10.52, sill: 0.90, height: 1.30 },
+    // Rodape recuado, portas inteiricas ate "top" na cor Alpes e fechamento ate o teto.
+    plinth: 0.15, top: 2.68, board: 0.018,
+    // Puxador de regua saliente em nogueira, do pe da porta ate "top", na borda em que as duas
+    // portas se encontram.
+    handle: { width: 0.035, depth: 0.022, top: 1.33 },
+    // Filete de sombra entre as frentes de gaveta da mesma cor.
+    lineShade: 0.70,
+    // Tudo em off-white (colors.body), por dentro e por fora. O fundo leva uma leve sombra para as
+    // prateleiras aparecerem.
+    backShade: 0.87,
+    // Cava no alto das gavetas, que serve de puxador.
+    notch: { width: 0.14, height: 0.028, shade: 0.62 },
+    // Trechos do quarto (oeste) para a porta da suite (leste). "doors" lista o lado da dobradica
+    // de cada folha. Cada parte ocupa uma fracao "from".."to" da largura e a altura "bottom".."top".
+    sections: [
+        { type: "bench", name: "Penteadeira", width: 1.39 },
+        { type: "wardrobe", name: "Guarda-roupa", width: 1.20, doors: ["left", "right"], parts: GUARDA_ROUPA },
+        { type: "wardrobe", name: "Guarda-roupa", width: 1.20, doors: ["left", "right"], parts: GUARDA_ROUPA },
+        // Roupeiro: seis nichos de 35 cm (o de baixo com gavetas) e a sobra no alto.
+        { type: "wardrobe", name: "Roupeiro", width: 1.20, doors: ["left", "right"], parts: [
+            { from: 0, to: 0.5, bottom: 0.15, top: 0.50, drawers: 2 },
+            { from: 0.5, to: 1, bottom: 0.15, top: 0.50, drawers: 2 },
+            { from: 0, to: 0.5, bottom: 0.50, top: 2.25, shelves: [0.85, 1.20, 1.55, 1.90] },
+            { from: 0.5, to: 1, bottom: 0.50, top: 2.25, shelves: [0.85, 1.20, 1.55, 1.90] },
+            { from: 0, to: 1, bottom: 2.25, top: 2.68 }
+        ] },
+        { type: "wardrobe", name: "Cabideiro", width: 0.60, doors: ["left"], parts: [
+            { from: 0, to: 1, bottom: 0.15, top: 2.15, rods: [2.06] },
+            { from: 0, to: 1, bottom: 2.15, top: 2.68 }
+        ] },
+        // Nichos de 20 cm.
+        { type: "wardrobe", name: "Nichos", width: 0.60, doors: ["right"], parts: [
+            { from: 0, to: 1, bottom: 0.15, top: 2.15, shelves: [0.35, 0.55, 0.75, 0.95, 1.15, 1.35, 1.55, 1.75, 1.95] },
+            { from: 0, to: 1, bottom: 2.15, top: 2.68 }
+        ] }
+    ],
+    // Penteadeira em nogueira, na mesma profundidade do guarda-roupa (run.depth): duas gavetas sobre o vao das pernas e gaveteiro ao lado.
+    bench: {
+        // Rasgo no alto de cada gaveta, fechado ao fundo pela propria madeira.
+        grip: { height: 0.025, shade: 0.55 },
+        height: 0.85, thickness: 0.04,
+        desk: { width: 0.79, drawer: 0.15, columns: 2 }, drawers: 4,
+        // Espelho de parede, centrado no vao das pernas.
+        mirror: { width: 0.60, height: 0.80, bottom: 1.05, frame: 0.015, depth: 0.02 }
+    },
+    // "tourBody" compensa a luz mais fria do tour.
+    colors: { body: 0xf4f5ee, tourBody: 0xfff6e6, rod: 0x8d8f93, joint: 0x979da3, floor: 0xb9aa98, glass: 0xbcd3da, frame: 0x1c1c1e, door: 0xf2f0ec,
+        mirror: 0xdfe6e8 }
+};
+
+if (typeof module !== "undefined") module.exports = MASTER_CLOSET_DATA;
+
+</script>
+  <script>
+// Guarda-roupa infantil (recem-nascido a 5 anos) embutido no nicho da Suite 2, em metros, nas
+// coordenadas da planta do tour (x para leste, z para o sul). Medidas a confirmar no local.
+const KIDS_CLOSET_DATA = {
+    // Do retorno do nicho (oeste) a parede leste; o fundo e a parede do corredor.
+    run: { x0: 8.91, x1: 10.42, back: 7.84, depth: 0.55, height: 2.70 },
+    // Contorno da suite, com a porta e a janela.
+    room: { x0: 7.92, north: 8.39, south: 10.885 },
+    door: { x0: 7.99, x1: 8.74, height: 2.10 },
+    window: { x0: 8.22, x1: 10.12, sill: 0.90, height: 1.30 },
+    plinth: 0.10, top: 2.68, board: 0.018,
+    handle: { width: 0.035, depth: 0.022, top: 1.20 },
+    lineShade: 0.70,
+    backShade: 0.87,
+    notch: { width: 0.14, height: 0.028, shade: 0.62 },
+    // Altura que uma crianca de 5 anos alcanca.
+    childReach: 1.30,
+    // Uma metade com 4 gavetas, 4 nichos iguais e o maleiro; a outra com 2 cabideiros. O maleiro
+    // fecha na mesma linha nos dois lados.
+    sections: [
+        { type: "wardrobe", name: "Gavetas e nichos", width: 0.755, doors: ["left", "right"], parts: [
+            { from: 0, to: 1, bottom: 0.10, top: 0.80, drawers: 4 },
+            { from: 0, to: 1, bottom: 0.80, top: 2.212, shelves: [1.135, 1.488, 1.841] },
+            { from: 0, to: 1, bottom: 2.212, top: 2.68 }
+        ] },
+        { type: "wardrobe", name: "Cabideiros", width: 0.755, doors: ["left", "right"], parts: [
+            { from: 0, to: 1, bottom: 0.10, top: 1.156, rods: [1.058] },
+            { from: 0, to: 1, bottom: 1.156, top: 2.212, rods: [2.114] },
+            { from: 0, to: 1, bottom: 2.212, top: 2.68 }
+        ] }
+    ],
+    colors: { body: 0xf4f5ee, tourBody: 0xfff6e6, rod: 0x8d8f93, floor: 0xb9aa98, glass: 0xbcd3da, frame: 0x1c1c1e, door: 0xf2f0ec, mirror: 0xdfe6e8 }
+};
+
+if (typeof module !== "undefined") module.exports = KIDS_CLOSET_DATA;
 
 </script>
   <script>
@@ -3069,32 +3259,6 @@ function buildFixtures() {
             const ductMesh = new THREE.Mesh(ductGeo, shaftMaterial);
             ductMesh.position.set(f.w / 2, 1.90 + ductH / 2, f.d / 2);
             grp.add(ductMesh);
-
-        } else if (f.type === 'double_vanity' || f.type === 'vanity_double') {
-            // Master Double Vanity em Mármore Branco com 2 Cubas e Gabinete
-            const topGeo = new THREE.BoxGeometry(f.w, 0.06, f.d);
-            const topMesh = new THREE.Mesh(topGeo, marbleLightMat);
-            topMesh.position.set(f.w / 2, f.h - 0.03, f.d / 2);
-            grp.add(topMesh);
-
-            const cabGeo = new THREE.BoxGeometry(f.w - 0.04, f.h - 0.09, f.d - 0.04);
-            const cabMat = new THREE.MeshStandardMaterial({ color: 0x32353a, roughness: 0.6 });
-            const cabMesh = new THREE.Mesh(cabGeo, cabMat);
-            cabMesh.position.set(f.w / 2, (f.h - 0.09) / 2, f.d / 2);
-            grp.add(cabMesh);
-
-            // Sink 1 & 2
-            const z1 = f.d * 0.25;
-            const z2 = f.d * 0.75;
-
-            [z1, z2].forEach(zPos => {
-                const sGeo = new THREE.BoxGeometry(f.w - 0.16, 0.02, 0.38);
-                const sMesh = new THREE.Mesh(sGeo, ceramicWhiteMat);
-                sMesh.position.set(f.w / 2, f.h + 0.005, zPos);
-                grp.add(sMesh);
-
-                buildFaucet(grp, 0.08, f.h + 0.01, zPos, 'side');
-            });
 
         } else if (f.type === 'vanity') {
             // Single Bathroom Vanity
@@ -4681,6 +4845,484 @@ function buildHallPlant() {
             mesh.rotation.set(tilt, Math.PI / 2 - leaf.angle, 0);
         });
     });
+}
+
+</script>
+  <script>
+// Posicoes de um banheiro com bancada (u ao longo da parede da bancada, v para fora dela), sem renderizacao.
+const BathLayout = (function () {
+    // Ponto (u, v) da parede da bancada na planta.
+    function onWall(data, u, v) {
+        return { x: data.bounds.x0 + v, z: data.bounds.z0 + u };
+    }
+
+    function basins(data) {
+        const { u, v, width, depth } = data.basins;
+        return u.map(center => ({ u0: center - width / 2, u1: center + width / 2, v0: v - depth / 2, v1: v + depth / 2 }));
+    }
+
+    // Pecas do tampo em volta das cubas: faixas inteiras atras e na frente, e os trechos entre elas.
+    function slabPieces(data) {
+        const { length, depth } = data.counter;
+        // Cuba de apoio: o tampo e inteiro.
+        if (data.basins.type === "vessel") return [{ u0: 0, u1: length, v0: 0, v1: depth }];
+        const holes = basins(data);
+        const { v0, v1 } = holes[0];
+        const pieces = [{ u0: 0, u1: length, v0: 0, v1: v0 }, { u0: 0, u1: length, v0: v1, v1: depth }];
+        let from = 0;
+        holes.concat({ u0: length }).forEach(hole => {
+            pieces.push({ u0: from, u1: hole.u0, v0, v1 });
+            from = hole.u1;
+        });
+        return pieces;
+    }
+
+    // Frentes do gabinete, na ordem, com o trecho de parede de cada uma.
+    function modules(data) {
+        let u = 0;
+        return data.cabinet.modules.map(module => {
+            const piece = Object.assign({ u0: u, u1: u + module.width }, module);
+            u += module.width;
+            return piece;
+        });
+    }
+
+    function mirrorDoors(data) {
+        const { counter, mirror } = data;
+        const width = counter.length / mirror.doors;
+        const y0 = counter.top + counter.backsplash;
+        return Array.from({ length: mirror.doors }, (_, i) => ({
+            u0: i * width, u1: (i + 1) * width, y0, y1: y0 + mirror.height
+        }));
+    }
+
+    // Espelho simples, centrado na primeira cuba.
+    function plainMirror(data) {
+        const { width, height, bottom } = data.mirror;
+        const center = data.basins.u[0];
+        return { u0: center - width / 2, u1: center + width / 2, y0: bottom, y1: bottom + height };
+    }
+
+    // Passagem livre entre a bancada e o vaso.
+    function walkway(data) {
+        return data.toilet.x0 - (data.bounds.x0 + data.counter.depth);
+    }
+
+    // Folga entre a folha aberta da porta e a frente da bancada.
+    function doorClearance(data) {
+        return data.door.hinge.x - data.door.leaf - (data.bounds.x0 + data.counter.depth);
+    }
+
+    return { onWall, basins, slabPieces, modules, mirrorDoors, plainMirror, walkway, doorClearance };
+})();
+
+if (typeof module !== "undefined") module.exports = BathLayout;
+
+</script>
+  <script>
+// Marcenaria, tampo, cubas, torneiras e armario espelhado de um banheiro (Three.js r128), descrito pelos dados.
+// Devolve o grupo e as pecas que abrem (userData.property / axis / openValue).
+function buildBathFurniture(data, wood) {
+    const group = new THREE.Group();
+    const movable = [];
+    const { colors, counter, cabinet, mirror, bounds } = data;
+    const GAP = 0.004;
+    const FRONT = 0.018;
+    const OPEN_ANGLE = Math.PI * 0.55;
+    const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
+    const paint = {
+        counter: std(colors.counter, { roughness: counter.roughness, emissive: colors.glow || 0 }),
+        basin: std(colors.basin, { roughness: 0.25, emissive: colors.glow || 0 }),
+        faucet: std(colors.faucet, { metalness: 0.3, roughness: 0.35 }),
+        mirror: std(colors.mirror, { emissive: 0x50575a, metalness: 0.3, roughness: 0.15 }),
+        carcass: std(colors.carcass), gap: std(colors.gap), amber: std(colors.amber, { roughness: 0.3 }),
+        tray: std(colors.tray), label: std(colors.label)
+    };
+
+    // Fundo do rasgo: a mesma madeira, sombreada para o puxador aparecer.
+    const recessWood = wood.clone();
+    recessWood.color.multiplyScalar(cabinet.gripShade);
+
+    function add(mesh, parent) { (parent || group).add(mesh); return mesh; }
+
+    // Caixa em coordenadas da parede: u ao longo dela, y altura, v para fora.
+    function box(u0, u1, y0, y1, v0, v1, material, parent) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(v1 - v0, y1 - y0, u1 - u0), material);
+        mesh.position.set(bounds.x0 + (v0 + v1) / 2, (y0 + y1) / 2, bounds.z0 + (u0 + u1) / 2);
+        return add(mesh, parent);
+    }
+
+    function cylinder(u, v, y, radius, height, material) {
+        const at = BathLayout.onWall(data, u, v);
+        const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 24), material);
+        mesh.position.set(at.x, y + height / 2, at.z);
+        return add(mesh);
+    }
+
+    // Folha com pivo na borda da dobradica. "from" e "to" em u; a frente fica em v = depth.
+    function door(from, to, y0, y1, depth, hinge, material) {
+        const pivot = new THREE.Group();
+        const left = hinge === "left";
+        const edge = left ? from : to;
+        pivot.position.set(bounds.x0 + depth, 0, bounds.z0 + edge);
+        const width = to - from - GAP;
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(FRONT, y1 - y0, width), material);
+        leaf.position.set(-FRONT / 2, (y0 + y1) / 2, (left ? 1 : -1) * (GAP / 2 + width / 2));
+        pivot.add(leaf);
+        const name = material === paint.mirror ? "porta do espelho" : "porta do gabinete";
+        pivot.userData = { name, property: "rotation", axis: "y", openValue: left ? OPEN_ANGLE : -OPEN_ANGLE };
+        movable.push(pivot);
+        return add(pivot);
+    }
+
+    // Frentes encostadas; o unico vao e o rasgo do puxador, fechado ao fundo pela propria madeira.
+    function drawers(module, y0, y1) {
+        const height = (y1 - y0) / module.count;
+        const front = cabinet.depth;
+        const u0 = module.u0 + GAP / 2;
+        const u1 = module.u1 - GAP / 2;
+        for (let i = 0; i < module.count; i++) {
+            const tray = new THREE.Group();
+            const from = y0 + i * height;
+            const hasGrip = cabinet.gripAll || i < module.count - 1;
+            const to = hasGrip ? from + height - cabinet.grip : from + height - GAP;
+            box(u0, u1, from, to, front - FRONT, front, wood, tray);
+            // O rasgo do alto do gabinete e uma peca unica e fixa; aqui so os rasgos entre gavetas.
+            if (i < module.count - 1) box(u0, u1, to - FRONT, from + height, front - 2 * FRONT, front - FRONT, recessWood, tray);
+            box(module.u0 + 0.03, module.u1 - 0.03, from + 0.02, to - 0.03, 0.06, front - 2 * FRONT, paint.gap, tray);
+            tray.userData = { name: "gaveta do gabinete", property: "position", axis: "x", openValue: 0.30 };
+            movable.push(tray);
+            add(tray);
+        }
+    }
+
+    function vanity() {
+        const top = counter.top - counter.slab;
+        const y1 = top - cabinet.rail;
+        const inner = cabinet.depth - FRONT;
+        const length = counter.length;
+        box(0, length, cabinet.bottom, cabinet.bottom + 0.018, 0, inner, wood);
+        box(0, 0.018, cabinet.bottom, top, 0, inner, wood);
+        box(length - 0.018, length, cabinet.bottom, top, 0, inner, wood);
+        box(0, length, cabinet.bottom, top, 0, 0.018, paint.gap);
+        // Regua de madeira sob o tampo, como na referencia.
+        box(0, length, y1, top, inner, cabinet.depth, wood);
+        // Puxador embutido em todas as frentes: elas param na mesma linha e o fundo e continuo.
+        const lip = cabinet.gripAll ? y1 - cabinet.grip : y1 - GAP;
+        if (cabinet.gripAll) box(0, length, lip - FRONT, y1, inner - FRONT, inner, recessWood);
+        BathLayout.modules(data).forEach(module => {
+            if (module.type === "drawers") return drawers(module, cabinet.bottom, y1);
+            door(module.u0, module.u1, cabinet.bottom, lip, cabinet.depth, module.hinge, wood);
+        });
+    }
+
+    // Cuba esculpida no tampo: so o fundo, abaixo da superficie.
+    function carvedBasin({ u0, u1, v0, v1 }) {
+        const { top, slab } = counter;
+        const { recess } = data.basins;
+        box(u0, u1, top - slab, top - recess, v0, v1, paint.basin);
+        return top - recess;
+    }
+
+    // Cuba de apoio: fundo e quatro bordas sobre o tampo.
+    function vesselBasin({ u0, u1, v0, v1 }) {
+        const { top } = counter;
+        const { height, wall } = data.basins;
+        const rim = top + height;
+        box(u0, u1, top, top + wall, v0, v1, paint.basin);
+        box(u0, u0 + wall, top, rim, v0, v1, paint.basin);
+        box(u1 - wall, u1, top, rim, v0, v1, paint.basin);
+        box(u0 + wall, u1 - wall, top, rim, v0, v0 + wall, paint.basin);
+        box(u0 + wall, u1 - wall, top, rim, v1 - wall, v1, paint.basin);
+        return top + wall;
+    }
+
+    function countertop() {
+        const { top, slab, backsplash, splashThickness, length } = counter;
+        const basin = data.basins.type === "vessel" ? vesselBasin : carvedBasin;
+        BathLayout.slabPieces(data).forEach(p => box(p.u0, p.u1, top - slab, top, p.v0, p.v1, paint.counter));
+        BathLayout.basins(data).forEach(hole => {
+            const floor = basin(hole);
+            cylinder((hole.u0 + hole.u1) / 2, (hole.v0 + hole.v1) / 2, floor, 0.022, 0.003, paint.faucet);
+        });
+        box(0, length, top, top + backsplash, 0, splashThickness, paint.counter);
+    }
+
+    function faucet(u) {
+        const { v, height, reach, handle } = data.faucet;
+        const bend = reach / 2;
+        const y = counter.top;
+        cylinder(u, v, y, 0.026, 0.012, paint.faucet);
+        cylinder(u, v, y, 0.014, height - bend, paint.faucet);
+        const at = BathLayout.onWall(data, u, v + bend);
+        const arc = add(new THREE.Mesh(new THREE.TorusGeometry(bend, 0.012, 12, 32, Math.PI), paint.faucet));
+        arc.position.set(at.x, y + height - bend, at.z);
+        cylinder(u, v + reach, y + height - bend - 0.045, 0.013, 0.045, paint.faucet);
+        // Sem "handle": monocomando, com a alavanca no proprio corpo, acima da cuba de apoio.
+        if (!handle) {
+            const lever = y + height - bend - 0.035;
+            box(u + 0.01, u + 0.08, lever, lever + 0.012, v - 0.007, v + 0.007, paint.faucet);
+            return;
+        }
+        // Comandos em cruz.
+        [-handle, handle].forEach(offset => {
+            cylinder(u + offset, v, y, 0.022, 0.012, paint.faucet);
+            cylinder(u + offset, v, y, 0.011, 0.055, paint.faucet);
+            box(u + offset - 0.032, u + offset + 0.032, y + 0.048, y + 0.060, v - 0.006, v + 0.006, paint.faucet);
+            box(u + offset - 0.006, u + offset + 0.006, y + 0.048, y + 0.060, v - 0.032, v + 0.032, paint.faucet);
+        });
+    }
+
+    function mirrorCabinet() {
+        const doors = BathLayout.mirrorDoors(data);
+        const { y0, y1 } = doors[0];
+        const back = mirror.depth - FRONT;
+        const length = counter.length;
+        box(0, length, y0, y0 + 0.018, 0, back, paint.carcass);
+        box(0, length, y1 - 0.018, y1, 0, back, paint.carcass);
+        box(0, length, (y0 + y1) / 2 - 0.009, (y0 + y1) / 2 + 0.009, 0, back, paint.carcass);
+        box(0, length, y0, y1, 0, 0.006, paint.carcass);
+        [0].concat(doors.map(d => d.u1)).forEach(u => {
+            box(Math.max(0, u - 0.009), Math.min(length, u + 0.009), y0, y1, 0, back, paint.carcass);
+        });
+        doors.forEach((d, i) => door(d.u0, d.u1, y0, y1, mirror.depth, i === 0 ? "left" : "right", paint.mirror));
+    }
+
+    function plainMirror() {
+        const { u0, u1, y0, y1 } = BathLayout.plainMirror(data);
+        const { frame, depth } = mirror;
+        box(u0, u1, y0, y1, 0, depth, std(colors.frame, { roughness: 0.4 }));
+        box(u0 + frame, u1 - frame, y0 + frame, y1 - frame, depth, depth + 0.002, paint.mirror);
+    }
+
+    function tray() {
+        const { u, v, width, depth } = data.tray;
+        box(u - width / 2, u + width / 2, counter.top, counter.top + 0.02, v - depth / 2, v + depth / 2, paint.tray);
+        [-0.07, 0.01].forEach(offset => {
+            cylinder(u + offset, v, counter.top + 0.02, 0.031, 0.14, paint.amber);
+            cylinder(u + offset, v, counter.top + 0.055, 0.0315, 0.055, paint.label);
+            cylinder(u + offset, v, counter.top + 0.16, 0.009, 0.04, paint.faucet);
+        });
+    }
+
+    vanity();
+    countertop();
+    data.basins.u.forEach(faucet);
+    (mirror.type === "plain" ? plainMirror : mirrorCabinet)();
+    tray();
+    fitWoodGrain(group);
+
+    return { group, movable };
+}
+
+</script>
+  <script>
+// Banheiros no tour: os mesmos moveis dos prototipos, com portas e gavetas clicaveis.
+
+function buildBath(data) {
+    // Reforco de luz do tour, para a louca e o MDF brancos nao ficarem cinza.
+    const colors = Object.assign({ glow: data.colors.tourGlow }, data.colors);
+    const unit = buildBathFurniture(Object.assign({}, data, { colors }), createKitchenMaterials().wood);
+    unit.group.traverse(part => {
+        if (part.material) [].concat(part.material).forEach(material => { material.clippingPlanes = [cutPlane]; });
+    });
+    fixturesGroup.add(unit.group);
+    unit.movable.forEach(addJoineryDoor);
+}
+
+</script>
+  <script>
+// Trechos, portas e folgas de um armario de parede (u ao longo da parede), sem renderizacao.
+const ClosetLayout = (function () {
+    const length = data => data.run.x1 - data.run.x0;
+
+    function sections(data) {
+        let u = 0;
+        return data.sections.map(section => {
+            const piece = Object.assign({ u0: u, u1: u + section.width }, section);
+            u += section.width;
+            return piece;
+        });
+    }
+
+    // Folhas de cada trecho, de larguras iguais.
+    function leaves(data) {
+        return sections(data).flatMap(({ u0, u1, doors = [] }) => {
+            const width = (u1 - u0) / doors.length;
+            return doors.map((hinge, i) => ({ u0: u0 + i * width, u1: u0 + (i + 1) * width, hinge }));
+        });
+    }
+
+    // Ponto mais saliente: a frente dos puxadores.
+    const front = data => data.run.back + data.run.depth + data.handle.depth;
+
+    // Passagem entre a frente do armario e a parede do banheiro, no trecho do closet.
+    const passage = data => data.room.bathZ - front(data);
+
+    // Folga entre a frente do armario e o vao da porta da suite.
+    const entryClearance = data => data.entryDoor.z0 - front(data);
+
+    return { length, sections, leaves, front, passage, entryClearance };
+})();
+
+if (typeof module !== "undefined") module.exports = ClosetLayout;
+
+</script>
+  <script>
+// Armario de parede (Three.js r128), descrito pelos dados: suite master e quarto infantil. Coordenadas locais como na cozinha: x ao longo da
+// parede, y altura, z da parede para a frente. Devolve o grupo, as pecas que abrem e as portas.
+function buildClosetFurniture(data, mat) {
+    const { group, movable, box } = createJoinery(data, mat);
+    const { run, board, plinth, top, handle, notch, bench, colors } = data;
+    const GAP = 0.004;
+    const FRONT = 0.018;
+    const OPEN_ANGLE = Math.PI * 0.55;
+    const DRAWER_TRAVEL = 0.35;
+    const inner = run.depth - FRONT - 0.004;
+    const doors = [];
+    const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
+    const shade = (base, factor) => {
+        const material = base.clone();
+        material.color.multiplyScalar(factor);
+        material.emissive.multiplyScalar(factor);
+        return material;
+    };
+    const body = mat.cream.clone();
+    body.color.setHex(colors.body);
+    const paint = {
+        rod: std(colors.rod, { metalness: 0.3, roughness: 0.35 }),
+        mirror: std(colors.mirror, { emissive: 0x50575a, metalness: 0.3, roughness: 0.15 }),
+        frame: std(colors.frame, { roughness: 0.4 }),
+        // Tudo na cor do armario (body), sombreada nos filetes, e no fundo.
+        shadow: shade(body, data.lineShade),
+        notch: shade(body, notch.shade),
+        back: shade(body, data.backShade)
+    };
+
+    // Folha inteirica com pivo na borda da dobradica e o puxador na borda oposta.
+    function door(leaf) {
+        const left = leaf.hinge === "left";
+        const side = left ? 1 : -1;
+        const pivot = new THREE.Group();
+        pivot.position.set(left ? leaf.u0 : leaf.u1, 0, run.depth);
+        const width = leaf.u1 - leaf.u0 - GAP;
+        // "from" e "to" medem a partir da dobradica; z = 0 e a face da porta.
+        const part = (from, to, yFrom, yTo, z0, z1, material) => {
+            const x = [side * (GAP / 2 + from), side * (GAP / 2 + to)].sort((a, b) => a - b);
+            box(x[0], x[1], yFrom, yTo, z0, z1, material, pivot);
+        };
+        const edge = width - handle.width;
+        part(0, width, plinth, top, -FRONT, 0, body);
+        part(edge, width, plinth, handle.top, 0, handle.depth, mat.wood);
+        pivot.userData = { name: "porta do armário", property: "rotation", axis: "y", openValue: left ? -OPEN_ANGLE : OPEN_ANGLE };
+        group.add(pivot);
+        movable.push(pivot);
+        doors.push(pivot);
+    }
+
+    // Pilha de gavetas com a cava no alto de cada frente; "face" e o plano da frente.
+    function drawers(x0, x1, y0, y1, count, face) {
+        const height = (y1 - y0) / count;
+        const middle = (x0 + x1) / 2;
+        for (let i = 0; i < count; i++) {
+            const y = y0 + i * height;
+            const tray = new THREE.Group();
+            box(x0 + GAP / 2, x1 - GAP / 2, y + GAP / 2, y + height - GAP / 2, face - FRONT, face, body, tray);
+            // Filete de sombra entre as frentes, que sao da mesma cor.
+            box(x0 + GAP / 2, x1 - GAP / 2, y + GAP / 2, y + GAP * 1.5, face, face + 0.001, paint.shadow, tray);
+            box(middle - notch.width / 2, middle + notch.width / 2, y + height - notch.height, y + height - GAP,
+                face, face + 0.001, paint.notch, tray);
+            box(x0 + 0.02, x1 - 0.02, y + 0.02, y + height - 0.05, 0.06, face - FRONT, body, tray);
+            tray.userData = { name: "gaveta do armário", property: "position", axis: "z", openValue: DRAWER_TRAVEL };
+            group.add(tray);
+            movable.push(tray);
+        }
+    }
+
+    function wardrobe({ u0, u1, parts }) {
+        const width = u1 - u0;
+        box(u0, u0 + board, plinth, top, 0, inner, body);
+        box(u1 - board, u1, plinth, top, 0, inner, body);
+        box(u0, u1, plinth, top, 0, 0.006, paint.back);
+        box(u0, u1, plinth, plinth + board, 0, inner, body);
+        parts.forEach(part => {
+            const a = u0 + part.from * width + board;
+            const b = u0 + part.to * width - (part.to === 1 ? board : 0);
+            box(a, b, part.top - board, part.top, 0, inner, body);
+            // Divisoria entre partes lado a lado.
+            if (part.to < 1) box(b, b + board, part.bottom, part.top, 0, inner, body);
+            (part.shelves || []).forEach(y => box(a, b, y, y + board, 0, inner, body));
+            (part.rods || []).forEach(y => box(a, b, y - 0.012, y + 0.012, inner / 2 - 0.012, inner / 2 + 0.012, paint.rod));
+            if (part.drawers) drawers(a, b, part.bottom + board, part.top - board, part.drawers, inner - 0.012);
+        });
+        box(u0, u1, 0, plinth, 0, run.depth - 0.05, body);
+        box(u0, u1, top + GAP, run.height, 0, run.depth, body);
+    }
+
+    // Gavetas de madeira com o puxador embutido: a frente para antes do alto e o rasgo mostra,
+    // recuada, a mesma madeira.
+    function woodDrawers(x0, x1, y0, y1, count, face) {
+        const height = (y1 - y0) / count;
+        for (let i = 0; i < count; i++) {
+            const y = y0 + i * height;
+            const lip = y + height - bench.grip.height;
+            const tray = new THREE.Group();
+            box(x0 + GAP / 2, x1 - GAP / 2, y + GAP / 2, lip, face - FRONT, face, mat.wood, tray);
+            box(x0 + GAP / 2, x1 - GAP / 2, lip - FRONT, y + height - GAP / 2, face - 2 * FRONT, face - FRONT, paint.recess, tray);
+            box(x0 + 0.02, x1 - 0.02, y + 0.02, lip - 0.02, 0.06, face - 2 * FRONT, mat.wood, tray);
+            tray.userData = { name: "gaveta da penteadeira", property: "position", axis: "z", openValue: DRAWER_TRAVEL };
+            group.add(tray);
+            movable.push(tray);
+        }
+    }
+
+    // Penteadeira: tampo, gavetas e o espelho na parede.
+    function benchUnit({ u0, u1 }) {
+        const { height, thickness, desk, mirror } = bench;
+        const { depth } = run;
+        paint.recess = shade(mat.wood, bench.grip.shade);
+        const split = u0 + desk.width;
+        const under = height - thickness;
+        box(u0, u1, under, height, 0, depth, mat.wood);
+        const column = desk.width / desk.columns;
+        for (let i = 0; i < desk.columns; i++) {
+            woodDrawers(u0 + i * column, u0 + (i + 1) * column, under - desk.drawer, under, 1, depth);
+        }
+        box(split, split + board, 0, under, 0, depth - FRONT, mat.wood);
+        woodDrawers(split + board, u1, plinth, under, bench.drawers, depth);
+        box(split + board, u1, 0, plinth, 0, depth - 0.05, mat.wood);
+        const left = u0 + (desk.width - mirror.width) / 2;
+        const right = left + mirror.width;
+        const top = mirror.bottom + mirror.height;
+        box(left, right, mirror.bottom, top, 0, mirror.depth, paint.frame);
+        box(left + mirror.frame, right - mirror.frame, mirror.bottom + mirror.frame, top - mirror.frame,
+            mirror.depth, mirror.depth + 0.002, paint.mirror);
+    }
+
+    ClosetLayout.sections(data).forEach(section => (section.type === "bench" ? benchUnit : wardrobe)(section));
+    ClosetLayout.leaves(data).forEach(door);
+    group.position.set(run.x0, 0, run.back);
+    fitWoodGrain(group);
+
+    return { group, movable, doors };
+}
+
+</script>
+  <script>
+// Armarios no tour (suite master e Suite 2): os mesmos moveis dos prototipos, com portas e
+// gavetas clicaveis.
+
+function buildCloset(data) {
+    const materials = createKitchenMaterials();
+    // Mesmo reforco de luz das paredes, para o off-white nao ficar cinza no tour.
+    materials.cream.emissive.set(WALL_GLOW);
+    const colors = Object.assign({}, data.colors, { body: data.colors.tourBody });
+    const unit = buildClosetFurniture(Object.assign({}, data, { colors }), materials);
+    unit.group.traverse(part => {
+        if (part.material) [].concat(part.material).forEach(material => { material.clippingPlanes = [cutPlane]; });
+    });
+    fixturesGroup.add(unit.group);
+    unit.movable.forEach(addJoineryDoor);
 }
 
 </script>
@@ -6611,6 +7253,10 @@ function init() {
         buildKitchen();
         buildLiving();
         buildWashroom();
+        buildBath(MASTER_BATH_DATA);
+        buildBath(BATH2_DATA);
+        buildCloset(MASTER_CLOSET_DATA);
+        buildCloset(KIDS_CLOSET_DATA);
         buildHall();
         buildFloorPlanOverlay();
         buildRoomLabels();

@@ -14,6 +14,10 @@ BUNDLES = (
     ('prototipos/cozinha/index.html', 'prototipos/cozinha/cozinha-arquivo-unico.html'),
     ('prototipos/sala/index.html', 'prototipos/sala/sala-arquivo-unico.html'),
     ('prototipos/lavabo/index.html', 'prototipos/lavabo/lavabo-arquivo-unico.html'),
+    ('prototipos/banho-master/index.html', 'prototipos/banho-master/banho-master-arquivo-unico.html'),
+    ('prototipos/suite-master/index.html', 'prototipos/suite-master/suite-master-arquivo-unico.html'),
+    ('prototipos/suite-2/index.html', 'prototipos/suite-2/suite-2-arquivo-unico.html'),
+    ('prototipos/banho-2/index.html', 'prototipos/banho-2/banho-2-arquivo-unico.html'),
 )
 # Pagina com os botoes de ambiente: embute os prototipos listados em AMBIENTES.
 SHELL = ('prototipos/index.html', 'prototipos/prototipo-apartamento.html')
