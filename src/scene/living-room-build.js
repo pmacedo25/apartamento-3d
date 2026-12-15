@@ -143,6 +143,7 @@ function buildRoomFurniture(room, living) {
     diningSet();
     const seats = sofaSet();
     extras();
+    fitWoodGrain(group);
     seats.forEach(seat => {
         seat.userData = { name: "assento do sofá", property: "position", axis: "x", openValue: room.sofa.extend };
     });

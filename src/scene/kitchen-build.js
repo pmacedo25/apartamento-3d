@@ -3,25 +3,16 @@
 
 function createKitchenMaterials() {
     function woodTexture() {
-        const c = document.createElement("canvas");
-        c.width = c.height = 256;
-        const g = c.getContext("2d");
-        const finish = WOOD_FINISH;
-        g.fillStyle = finish.base;
-        g.fillRect(0, 0, 256, 256);
-        for (let i = 0; i < 160; i++) {
-            const x = (i * 83) % 256;
-            g.fillStyle = finish.veins[i % finish.veins.length];
-            g.fillRect(x, 0, 1 + (i % 4), 256);
-        }
-        const t = new THREE.CanvasTexture(c);
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        const t = new THREE.TextureLoader().load(WOOD_SAMPLE);
+        // Espelhada ao repetir, para nao aparecer emenda.
+        t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+        t.anisotropy = 8;
         return t;
     }
 
     const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
     return {
-        wood: std(0xffffff, { map: woodTexture() }),
+        wood: std(WOOD_FINISH.tint, { map: woodTexture(), userData: { grainTile: WOOD_FINISH.tile } }),
         cream: std(UPPER_COLOR),
         quartz: std(0xf4f3f0, { roughness: 0.25 }),
         fridge: std(0x2a2a2d, { metalness: 0.1, roughness: 0.3 }),
@@ -178,6 +169,7 @@ function buildKitchenUnit(data, mat) {
     box(runStart, runEnd, counter.height - counter.thickness, counter.height, 0, counter.depth + 0.02, mat.quartz);
     box(runStart, runEnd, counter.height, counter.height + 0.08, 0, 0.025, mat.quartz);
     columns.forEach(column => column.zones.forEach(zone => builders[zone.type](column, zone)));
+    fitWoodGrain(group);
 
     return { group, movable };
 }
@@ -214,6 +206,7 @@ function buildIslandUnit(data, mat) {
     box(oven.x0, oven.x1, oven.y0, oven.y1, oven.z0, front - 0.012, mat.steelDark);
     box(oven.x0 + 0.02, oven.x1 - 0.15, oven.y0 + 0.03, oven.y1 - 0.03, front - 0.012, front, mat.black);
     box(oven.x1 - 0.12, oven.x1 - 0.02, oven.y0 + 0.03, oven.y1 - 0.03, front - 0.012, front, mat.black);
+    fitWoodGrain(group);
 
     return { group, movable };
 }

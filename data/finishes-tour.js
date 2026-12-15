@@ -1,6 +1,6 @@
 // A luz do tour e mais forte e fria que a dos prototipos: estes valores compensam
 // isso para os acabamentos de data/finishes.js ficarem com a mesma aparencia.
-WOOD_FINISH.base = "#714b34";
+WOOD_FINISH.tint = 0xeee6e6;
 UPPER_COLOR = 0xffffff;
 FLOOR_COLOR = 0xc0bfbe;
 SPLASH_COLOR = 0xe6e8ea;

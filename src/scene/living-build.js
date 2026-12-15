@@ -159,6 +159,7 @@ function buildLivingUnit(data, paint) {
     const tv = LivingLayout.tvBox(data);
     box(tv.x0, tv.x1, tv.y0, tv.y1, 0, data.tv.depth, paint.screen);
     data.decor.forEach(item => decorBuilders[item.type](item));
+    fitWoodGrain(group);
 
     return { group, movable };
 }

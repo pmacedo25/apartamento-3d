@@ -73,6 +73,7 @@ function buildShoeBench() {
         for (let x = at.x0 + mesh; x < at.x1 - tube; x += mesh) box(x, x + wire, y - wire, y, at.z0, at.z1, black);
         for (let z = at.z0 + mesh; z < at.z1 - tube; z += mesh) box(at.x0, at.x1, y - wire, y, z, z + wire, black);
     });
+    fitWoodGrain(fixturesGroup);
 }
 
 // Tres ganchos pretos e um casaco pendurado num deles.

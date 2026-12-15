@@ -1,11 +1,12 @@
 // Acabamentos da cozinha e da sala (aproximacao em tela; confirmar com amostra).
 // Usado pelo tour e pelos prototipos.
 
-// Moveis de madeira na cor da foto enviada (mediana #79533a). Veios retos e de pouco
-// contraste, para a madeira ficar lisa, sem parecer ripada.
+// Moveis de madeira: a textura e a propria foto enviada (assets/wood_sample_b64.js). tile =
+// area real (m) que a foto cobre, com os veios ao longo de "length". tint multiplica a cor,
+// para compensar a luz de cada cena (branco = a cor da foto).
 const WOOD_FINISH = {
-    base: "#79533a",
-    veins: ["rgba(60,34,18,0.14)", "rgba(168,118,82,0.11)", "rgba(80,48,28,0.09)"]
+    tile: { width: 0.60, length: 1.20 },
+    tint: 0xffffff
 };
 
 // Portas do armario superior da cozinha na cor Alpes (branco).

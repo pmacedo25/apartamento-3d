@@ -1915,11 +1915,12 @@ window.APARTMENT_GEOMETRY.fixtures = [
 // Acabamentos da cozinha e da sala (aproximacao em tela; confirmar com amostra).
 // Usado pelo tour e pelos prototipos.
 
-// Moveis de madeira na cor da foto enviada (mediana #79533a). Veios retos e de pouco
-// contraste, para a madeira ficar lisa, sem parecer ripada.
+// Moveis de madeira: a textura e a propria foto enviada (assets/wood_sample_b64.js). tile =
+// area real (m) que a foto cobre, com os veios ao longo de "length". tint multiplica a cor,
+// para compensar a luz de cada cena (branco = a cor da foto).
 const WOOD_FINISH = {
-    base: "#79533a",
-    veins: ["rgba(60,34,18,0.14)", "rgba(168,118,82,0.11)", "rgba(80,48,28,0.09)"]
+    tile: { width: 0.60, length: 1.20 },
+    tint: 0xffffff
 };
 
 // Portas do armario superior da cozinha na cor Alpes (branco).
@@ -1983,7 +1984,7 @@ const TRIM_GLOW = 0x141414;
   <script>
 // A luz do tour e mais forte e fria que a dos prototipos: estes valores compensam
 // isso para os acabamentos de data/finishes.js ficarem com a mesma aparencia.
-WOOD_FINISH.base = "#714b34";
+WOOD_FINISH.tint = 0xeee6e6;
 UPPER_COLOR = 0xffffff;
 FLOOR_COLOR = 0xc0bfbe;
 SPLASH_COLOR = 0xe6e8ea;
@@ -3326,30 +3327,71 @@ if (typeof module !== "undefined") module.exports = KitchenLayout;
 
 </script>
   <script>
+// Amostra da madeira enviada pelo morador (256 x 512 px), usada como textura dos moveis.
+const WOOD_SAMPLE = "data:image/jpeg;base64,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";
+
+</script>
+  <script>
+// Veios da madeira em escala real: a textura cobre sempre a mesma area em metros
+// (WOOD_FINISH.tile) e corre no sentido do lado mais comprido de cada face, como numa chapa.
+const WoodGrain = (function () {
+    // Ordem das faces do THREE.BoxGeometry: +x, -x, +y, -y, +z, -z. Devolve [largura, altura]
+    // de cada uma, nos eixos u e v da textura.
+    function faceSizes({ width, height, depth }) {
+        const x = [depth, height], y = [width, depth], z = [width, height];
+        return [x, x, y, y, z, z];
+    }
+
+    // Converte a coordenada (u, v) de 0 a 1 de uma face para a textura. Os veios sao linhas
+    // de u constante, entao o eixo que atravessa os veios vai para u.
+    function map(u, v, [sizeU, sizeV], tile) {
+        const [across, along] = sizeU > sizeV ? [v * sizeV, u * sizeU] : [u * sizeU, v * sizeV];
+        return [across / tile.width, along / tile.length];
+    }
+
+    return { faceSizes, map };
+})();
+
+// Ajusta as pecas de madeira dentro de "root" (materiais com userData.grainTile).
+function fitWoodGrain(root) {
+    root.traverse(mesh => {
+        const material = [].concat(mesh.material || []).find(m => m.userData.grainTile);
+        if (!material || mesh.geometry.userData.grainFitted) return;
+        const tile = material.userData.grainTile;
+        const { type, parameters, attributes } = mesh.geometry;
+        const uv = attributes.uv;
+        if (type === "BoxGeometry") {
+            const sizes = WoodGrain.faceSizes(parameters);
+            // 4 vertices por face.
+            for (let i = 0; i < uv.count; i++) uv.setXY(i, ...WoodGrain.map(uv.getX(i), uv.getY(i), sizes[i >> 2], tile));
+        } else if (type === "ExtrudeGeometry") {
+            // Ja vem em metros.
+            for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / tile.width, uv.getY(i) / tile.length);
+        } else return;
+        uv.needsUpdate = true;
+        mesh.geometry.userData.grainFitted = true;
+    });
+}
+
+if (typeof module !== "undefined") module.exports = WoodGrain;
+
+</script>
+  <script>
 // Geometria da marcenaria da cozinha, usada pelo tour e pelo prototipo.
 // Coordenadas locais: x ao longo da parede, y altura, z da parede para a frente.
 
 function createKitchenMaterials() {
     function woodTexture() {
-        const c = document.createElement("canvas");
-        c.width = c.height = 256;
-        const g = c.getContext("2d");
-        const finish = WOOD_FINISH;
-        g.fillStyle = finish.base;
-        g.fillRect(0, 0, 256, 256);
-        for (let i = 0; i < 160; i++) {
-            const x = (i * 83) % 256;
-            g.fillStyle = finish.veins[i % finish.veins.length];
-            g.fillRect(x, 0, 1 + (i % 4), 256);
-        }
-        const t = new THREE.CanvasTexture(c);
-        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        const t = new THREE.TextureLoader().load(WOOD_SAMPLE);
+        // Espelhada ao repetir, para nao aparecer emenda.
+        t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+        t.anisotropy = 8;
         return t;
     }
 
     const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
     return {
-        wood: std(0xffffff, { map: woodTexture() }),
+        wood: std(WOOD_FINISH.tint, { map: woodTexture(), userData: { grainTile: WOOD_FINISH.tile } }),
         cream: std(UPPER_COLOR),
         quartz: std(0xf4f3f0, { roughness: 0.25 }),
         fridge: std(0x2a2a2d, { metalness: 0.1, roughness: 0.3 }),
@@ -3506,6 +3548,7 @@ function buildKitchenUnit(data, mat) {
     box(runStart, runEnd, counter.height - counter.thickness, counter.height, 0, counter.depth + 0.02, mat.quartz);
     box(runStart, runEnd, counter.height, counter.height + 0.08, 0, 0.025, mat.quartz);
     columns.forEach(column => column.zones.forEach(zone => builders[zone.type](column, zone)));
+    fitWoodGrain(group);
 
     return { group, movable };
 }
@@ -3542,6 +3585,7 @@ function buildIslandUnit(data, mat) {
     box(oven.x0, oven.x1, oven.y0, oven.y1, oven.z0, front - 0.012, mat.steelDark);
     box(oven.x0 + 0.02, oven.x1 - 0.15, oven.y0 + 0.03, oven.y1 - 0.03, front - 0.012, front, mat.black);
     box(oven.x1 - 0.12, oven.x1 - 0.02, oven.y0 + 0.03, oven.y1 - 0.03, front - 0.012, front, mat.black);
+    fitWoodGrain(group);
 
     return { group, movable };
 }
@@ -3893,6 +3937,7 @@ function buildLivingUnit(data, paint) {
     const tv = LivingLayout.tvBox(data);
     box(tv.x0, tv.x1, tv.y0, tv.y1, 0, data.tv.depth, paint.screen);
     data.decor.forEach(item => decorBuilders[item.type](item));
+    fitWoodGrain(group);
 
     return { group, movable };
 }
@@ -4104,6 +4149,7 @@ function buildRoomFurniture(room, living) {
     diningSet();
     const seats = sofaSet();
     extras();
+    fitWoodGrain(group);
     seats.forEach(seat => {
         seat.userData = { name: "assento do sofá", property: "position", axis: "x", openValue: room.sofa.extend };
     });
@@ -4191,14 +4237,6 @@ function buildWashroomFurniture(data, wood) {
         leaf: std(colors.leaf), cork: std(colors.cork), amber: std(colors.amber, { roughness: 0.3 }),
         bottle: std(colors.bottle, { roughness: 0.3 }), basket: std(colors.basket), paper: std(colors.paper)
     };
-    // Na face da frente os veios acompanham o comprimento da bancada.
-    const woodLong = wood.clone();
-    woodLong.map = wood.map.clone();
-    woodLong.map.center.set(0.5, 0.5);
-    woodLong.map.rotation = Math.PI / 2;
-    woodLong.map.needsUpdate = true;
-    const slabMaterials = [wood, woodLong, wood, wood, wood, wood];
-
     function add(geometry, material, x, y, z) {
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.set(x, y, z);
@@ -4217,8 +4255,8 @@ function buildWashroomFurniture(data, wood) {
 
     function slabs() {
         const top = WashroomLayout.counter(data);
-        box(top.x0, top.x1, counter.top - counter.front, counter.top, top.z0, top.z1, slabMaterials);
-        box(bounds.x1 - shelf.depth, bounds.x1, shelf.top - shelf.thickness, shelf.top, top.z0, top.z1, slabMaterials);
+        box(top.x0, top.x1, counter.top - counter.front, counter.top, top.z0, top.z1, wood);
+        box(bounds.x1 - shelf.depth, bounds.x1, shelf.top - shelf.thickness, shelf.top, top.z0, top.z1, wood);
     }
 
     function basin() {
@@ -4336,6 +4374,7 @@ function buildWashroomFurniture(data, wood) {
     decor();
     toilet();
     paperHolder();
+    fitWoodGrain(group);
     return group;
 }
 
@@ -4493,6 +4532,7 @@ function buildShoeBench() {
         for (let x = at.x0 + mesh; x < at.x1 - tube; x += mesh) box(x, x + wire, y - wire, y, at.z0, at.z1, black);
         for (let z = at.z0 + mesh; z < at.z1 - tube; z += mesh) box(at.x0, at.x1, y - wire, y, z, z + wire, black);
     });
+    fitWoodGrain(fixturesGroup);
 }
 
 // Tres ganchos pretos e um casaco pendurado num deles.

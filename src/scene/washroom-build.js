@@ -14,14 +14,6 @@ function buildWashroomFurniture(data, wood) {
         leaf: std(colors.leaf), cork: std(colors.cork), amber: std(colors.amber, { roughness: 0.3 }),
         bottle: std(colors.bottle, { roughness: 0.3 }), basket: std(colors.basket), paper: std(colors.paper)
     };
-    // Na face da frente os veios acompanham o comprimento da bancada.
-    const woodLong = wood.clone();
-    woodLong.map = wood.map.clone();
-    woodLong.map.center.set(0.5, 0.5);
-    woodLong.map.rotation = Math.PI / 2;
-    woodLong.map.needsUpdate = true;
-    const slabMaterials = [wood, woodLong, wood, wood, wood, wood];
-
     function add(geometry, material, x, y, z) {
         const mesh = new THREE.Mesh(geometry, material);
         mesh.position.set(x, y, z);
@@ -40,8 +32,8 @@ function buildWashroomFurniture(data, wood) {
 
     function slabs() {
         const top = WashroomLayout.counter(data);
-        box(top.x0, top.x1, counter.top - counter.front, counter.top, top.z0, top.z1, slabMaterials);
-        box(bounds.x1 - shelf.depth, bounds.x1, shelf.top - shelf.thickness, shelf.top, top.z0, top.z1, slabMaterials);
+        box(top.x0, top.x1, counter.top - counter.front, counter.top, top.z0, top.z1, wood);
+        box(bounds.x1 - shelf.depth, bounds.x1, shelf.top - shelf.thickness, shelf.top, top.z0, top.z1, wood);
     }
 
     function basin() {
@@ -159,5 +151,6 @@ function buildWashroomFurniture(data, wood) {
     decor();
     toilet();
     paperHolder();
+    fitWoodGrain(group);
     return group;
 }

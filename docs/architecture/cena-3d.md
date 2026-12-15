@@ -29,6 +29,7 @@
 | Geometria do móvel da sala | `src/scene/living-build.js` | `buildLivingUnit` |
 | Cores de madeira, armário superior, piso e azulejo | `data/finishes.js` (ajuste de tom para a luz do tour em `data/finishes-tour.js`) | `WOOD_FINISH`, `UPPER_COLOR`, `FLOOR_COLOR`, `SPLASH_COLOR` |
 | Texturas do piso vinílico e do tapete | `src/scene/finish-textures.js` | `createPlankTexture`, `createRugTexture` |
+| Veios da madeira em escala real | `src/scene/wood-grain.js` | `WoodGrain`, `fitWoodGrain` |
 | Sala no tour (móvel e móveis soltos) | `src/scene/living.js` | `buildLiving` |
 | Sofá, mesa, cadeiras e decoração: medidas e posições | `data/living-room.js`, `src/scene/living-room-layout.js` | `ROOM_DATA`, `RoomLayout` |
 | Geometria dos móveis soltos da sala | `src/scene/living-room-build.js` | `buildRoomFurniture` |
