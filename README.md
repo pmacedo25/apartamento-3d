@@ -27,6 +27,9 @@ Salve e recarregue o `index.html`. Para atualizar o arquivo único de compartilh
 python tools/bundle_single_file.py
 ```
 
+Rode esse comando antes de publicar: ele também marca a versão de cada arquivo no `index.html`
+(`tools/stamp_versions.py`), para o navegador não misturar arquivos antigos e novos.
+
 Mapa do código: [docs/agent/repository-map.md](docs/agent/repository-map.md).
 
 ---

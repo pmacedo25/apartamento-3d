@@ -7,6 +7,8 @@ import json
 import pathlib
 import re
 
+from stamp_versions import stamp
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # (pagina de origem, arquivo gerado)
 BUNDLES = (
@@ -33,7 +35,8 @@ def build(source_name, output_name):
     source = ROOT / source_name
 
     def read(relative_path):
-        return (source.parent / relative_path).read_text(encoding='utf-8-sig')
+        file_path = relative_path.split('?')[0]  # sem a marca de versao
+        return (source.parent / file_path).read_text(encoding='utf-8-sig')
 
     html = read(source.name)
     html = STYLE_TAG.sub(lambda match: f'<style>\n{read(match.group(1))}\n</style>', html)
@@ -78,6 +81,7 @@ def build_shell():
 
 
 if __name__ == '__main__':
+    stamp()
     for source_name, output_name in BUNDLES:
         build(source_name, output_name)
     build_shell()
