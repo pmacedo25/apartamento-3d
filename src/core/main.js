@@ -77,6 +77,7 @@ function init() {
         buildWashroom();
         buildBath(MASTER_BATH_DATA);
         buildBath(BATH2_DATA);
+        buildBath(BATH1_DATA);
         buildCloset(MASTER_CLOSET_DATA);
         buildCloset(KIDS_CLOSET_DATA);
         buildHall();

@@ -21,12 +21,19 @@ function buildBathFurniture(data, wood) {
     const recessWood = wood.clone();
     recessWood.color.multiplyScalar(cabinet.gripShade);
 
+    const north = data.wall === "north";
+    // Geometria com "along" ao longo da parede e "out" para fora dela.
+    const solid = (along, height, out) => north
+        ? new THREE.BoxGeometry(along, height, out)
+        : new THREE.BoxGeometry(out, height, along);
+
     function add(mesh, parent) { (parent || group).add(mesh); return mesh; }
 
     // Caixa em coordenadas da parede: u ao longo dela, y altura, v para fora.
     function box(u0, u1, y0, y1, v0, v1, material, parent) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(v1 - v0, y1 - y0, u1 - u0), material);
-        mesh.position.set(bounds.x0 + (v0 + v1) / 2, (y0 + y1) / 2, bounds.z0 + (u0 + u1) / 2);
+        const mesh = new THREE.Mesh(solid(u1 - u0, y1 - y0, v1 - v0), material);
+        const at = BathLayout.onWall(data, (u0 + u1) / 2, (v0 + v1) / 2);
+        mesh.position.set(at.x, (y0 + y1) / 2, at.z);
         return add(mesh, parent);
     }
 
@@ -42,13 +49,17 @@ function buildBathFurniture(data, wood) {
         const pivot = new THREE.Group();
         const left = hinge === "left";
         const edge = left ? from : to;
-        pivot.position.set(bounds.x0 + depth, 0, bounds.z0 + edge);
+        const hingeAt = BathLayout.onWall(data, edge, depth);
+        pivot.position.set(hingeAt.x, 0, hingeAt.z);
         const width = to - from - GAP;
-        const leaf = new THREE.Mesh(new THREE.BoxGeometry(FRONT, y1 - y0, width), material);
-        leaf.position.set(-FRONT / 2, (y0 + y1) / 2, (left ? 1 : -1) * (GAP / 2 + width / 2));
+        const leaf = new THREE.Mesh(solid(width, y1 - y0, FRONT), material);
+        const middle = (left ? 1 : -1) * (GAP / 2 + width / 2);
+        leaf.position.set(north ? middle : -FRONT / 2, (y0 + y1) / 2, north ? -FRONT / 2 : middle);
         pivot.add(leaf);
+        // Na parede norte o sentido de abrir e o espelhado.
+        const turn = (left ? OPEN_ANGLE : -OPEN_ANGLE) * (north ? -1 : 1);
         const name = material === paint.mirror ? "porta do espelho" : "porta do gabinete";
-        pivot.userData = { name, property: "rotation", axis: "y", openValue: left ? OPEN_ANGLE : -OPEN_ANGLE };
+        pivot.userData = { name, property: "rotation", axis: "y", openValue: turn };
         movable.push(pivot);
         return add(pivot);
     }
@@ -68,7 +79,7 @@ function buildBathFurniture(data, wood) {
             // O rasgo do alto do gabinete e uma peca unica e fixa; aqui so os rasgos entre gavetas.
             if (i < module.count - 1) box(u0, u1, to - FRONT, from + height, front - 2 * FRONT, front - FRONT, recessWood, tray);
             box(module.u0 + 0.03, module.u1 - 0.03, from + 0.02, to - 0.03, 0.06, front - 2 * FRONT, paint.gap, tray);
-            tray.userData = { name: "gaveta do gabinete", property: "position", axis: "x", openValue: 0.30 };
+            tray.userData = { name: "gaveta do gabinete", property: "position", axis: north ? "z" : "x", openValue: 0.30 };
             movable.push(tray);
             add(tray);
         }
@@ -135,6 +146,7 @@ function buildBathFurniture(data, wood) {
         const at = BathLayout.onWall(data, u, v + bend);
         const arc = add(new THREE.Mesh(new THREE.TorusGeometry(bend, 0.012, 12, 32, Math.PI), paint.faucet));
         arc.position.set(at.x, y + height - bend, at.z);
+        if (north) arc.rotation.y = -Math.PI / 2;
         cylinder(u, v + reach, y + height - bend - 0.045, 0.013, 0.045, paint.faucet);
         // Sem "handle": monocomando, com a alavanca no proprio corpo, acima da cuba de apoio.
         if (!handle) {

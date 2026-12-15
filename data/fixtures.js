@@ -6,7 +6,6 @@ window.APARTMENT_GEOMETRY.fixtures = [
     { id: "fix_gourmet_counter", type: "gourmet_counter", room: "Terraço Gourmet", x: 1.05, z: 2.17, w: 0.63, d: 0.62, h: 0.9, material: "granite_black", sink_x: 1.36 },
     { id: "fix_gourmet_bbq", type: "barbecue", room: "Terraço Gourmet", x: 1.68, z: 2.17, w: 0.8, d: 0.62, h: 1.1, material: "masonry_dark" },
     { id: "fix_ac_condenser_niche", type: "ac_condenser", room: "Terraço Técnico (AC)", x: 11.4, z: 8.3, w: 0.9, d: 0.45, h: 0.75, material: "ac_condenser_unit" },
-    { id: "fix_bath1_vanity", type: "vanity", room: "Banho 1", x: 10.63, z: 3.36, w: 0.85, d: 0.55, h: 0.85, material: "marble_white" },
     { id: "fix_bath1_toilet", type: "toilet", room: "Banho 1", x: 11.69, z: 3.36, w: 0.38, d: 0.62, h: 0.8, material: "ceramic_white" },
     { id: "fix_bath1_glass", type: "shower_box", room: "Banho 1", x: 12.2, z: 3.72, w: 0.02, d: 0.97, h: 2.1, material: "glass_screen", shower_pos: [12.7, 2.2, 3.9] },
     { id: "fix_bath_master_toilet", type: "toilet", room: "Banho Master", x: 5.65, z: 9.43, w: 0.62, d: 0.4, h: 0.8, material: "ceramic_white", rotY: -1.5708 },

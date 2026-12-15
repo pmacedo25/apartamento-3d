@@ -50,10 +50,10 @@ Pendente: o modelo 3D ainda mostra Algodão Egípcio também na sala.
 | Gabinete suspenso em nogueira, 4 portas e 2 gavetas, 1,54 x 0,52 m | Banho Master | 1 |
 | Bancada de quartzo branco com frontão de 35 cm, 1,54 x 0,56 m | Banho Master | 1 |
 | Armário com espelho, 3 portas, 1,54 x 1,10 x 0,15 m | Banho Master | 1 |
-| Gabinete suspenso em nogueira, 2 portas e 2 gavetas com puxador embutido, 0,81 x 0,51 m | Banho 2 | 1 |
-| Bancada de MDF branco resistente à umidade com frontão de 40 cm, 0,81 x 0,55 m, tampo a 80 cm do chão | Banho 2 | 1 |
-| Cuba de apoio retangular de louça branca, 42 x 30 x 13 cm | Banho 2 | 1 |
-| Espelho de parede com moldura preta, 0,55 x 0,80 m | Banho 2 | 1 |
+| Gabinete suspenso em nogueira, 2 portas e 2 gavetas com puxador embutido, 0,81 x 0,51 m | Banho 1 e Banho 2 | 2 |
+| Bancada de MDF branco resistente à umidade com frontão de 40 cm, 0,81 x 0,55 m, tampo a 80 cm do chão | Banho 1 e Banho 2 | 2 |
+| Cuba de apoio retangular de louça branca, 42 x 30 x 13 cm | Banho 1 e Banho 2 | 2 |
+| Espelho de parede com moldura preta, 0,55 x 0,80 m | Banho 1 e Banho 2 | 2 |
 | Armário off-white com portas inteiriças e puxadores de régua em nogueira: 2 guarda-roupas, roupeiro (1,20 m cada), cabideiro e nichos (0,60 m cada) | Suíte Master e closet | 4,80 m |
 | Guarda-roupa infantil embutido off-white até o teto, puxadores de régua em nogueira: 4 gavetas, 4 nichos, 2 cabideiros e maleiros de 45 cm (conferir o nicho no local) | Suíte 2 | 1,51 m |
 | Penteadeira em nogueira, puxador embutido, com 2 gavetas e gaveteiro de 4 gavetas, 1,39 m | Suíte Master | 1 |
@@ -62,13 +62,11 @@ Pendente: o modelo 3D ainda mostra Algodão Egípcio também na sala.
 | Torneira | Lavanderia | 1 |
 | Torneira (no modelo: preta, de bancada, bica alta) | Lavabo | 1 |
 | Torneira (preta, bica alta, com comandos) | Banho Master (cuba dupla) | 2 |
-| Torneira | Banho 1 | 1 |
-| Torneira (preta, monocomando, bica alta) | Banho 2 | 1 |
+| Torneira (preta, monocomando, bica alta) | Banho 1 e Banho 2 | 2 |
 | Assento de vaso sanitário | Lavabo, Banho Master, Banho 1 e Banho 2 | 4 |
 | Chuveiro | Banho Master, Banho 1 e Banho 2 | 3 |
 | Pia | Cozinha | 1 |
 | Pia (tanque) | Lavanderia | 1 |
-| Cuba | Banho 1 (solteiro) | 1 |
 | Pendente | Sala de jantar | a definir |
 | Spot | Sala, hall, quartos, banheiros e cozinha | a definir |
 

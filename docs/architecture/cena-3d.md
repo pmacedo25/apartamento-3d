@@ -32,6 +32,7 @@
 | Veios da madeira em escala real | `src/scene/wood-grain.js` | `WoodGrain`, `fitWoodGrain` |
 | Banho master (tour e protótipo) | `data/master-bath.js`, `src/scene/bath-layout.js`, `src/scene/bath-build.js`, `src/scene/baths.js`, `prototipos/banho-master/` | `MASTER_BATH_DATA`, `BathLayout`, `buildBathFurniture`, `buildBath` |
 | Gabinete do banho 2 (tour e protótipo; bancada de MDF e cuba de apoio) | `data/bath2.js`, `prototipos/banho-2/`, com a mesma marcenaria de `src/scene/bath-build.js` | `BATH2_DATA` |
+| Gabinete do banho 1 (o mesmo do banho 2, na parede norte; só no tour) | `data/bath1.js` | `BATH1_DATA` |
 | Palco comum dos protótipos de banheiro | `prototipos/palco-banheiro.js` | `createBathStage` |
 | Armário da suíte master (tour e protótipo) | `data/master-closet.js`, `src/scene/closet-layout.js`, `src/scene/closet-build.js`, `src/scene/closets.js`, `prototipos/suite-master/` | `MASTER_CLOSET_DATA`, `ClosetLayout`, `buildClosetFurniture`, `buildCloset` |
 | Guarda-roupa infantil da Suíte 2 (tour e protótipo) | `data/kids-closet.js`, `prototipos/suite-2/`, com a mesma marcenaria de `src/scene/closet-build.js` e `src/scene/closets.js` | `KIDS_CLOSET_DATA` |

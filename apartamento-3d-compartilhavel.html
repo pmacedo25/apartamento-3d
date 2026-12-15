@@ -1899,7 +1899,6 @@ window.APARTMENT_GEOMETRY.fixtures = [
     { id: "fix_gourmet_counter", type: "gourmet_counter", room: "Terraço Gourmet", x: 1.05, z: 2.17, w: 0.63, d: 0.62, h: 0.9, material: "granite_black", sink_x: 1.36 },
     { id: "fix_gourmet_bbq", type: "barbecue", room: "Terraço Gourmet", x: 1.68, z: 2.17, w: 0.8, d: 0.62, h: 1.1, material: "masonry_dark" },
     { id: "fix_ac_condenser_niche", type: "ac_condenser", room: "Terraço Técnico (AC)", x: 11.4, z: 8.3, w: 0.9, d: 0.45, h: 0.75, material: "ac_condenser_unit" },
-    { id: "fix_bath1_vanity", type: "vanity", room: "Banho 1", x: 10.63, z: 3.36, w: 0.85, d: 0.55, h: 0.85, material: "marble_white" },
     { id: "fix_bath1_toilet", type: "toilet", room: "Banho 1", x: 11.69, z: 3.36, w: 0.38, d: 0.62, h: 0.8, material: "ceramic_white" },
     { id: "fix_bath1_glass", type: "shower_box", room: "Banho 1", x: 12.2, z: 3.72, w: 0.02, d: 0.97, h: 2.1, material: "glass_screen", shower_pos: [12.7, 2.2, 3.9] },
     { id: "fix_bath_master_toilet", type: "toilet", room: "Banho Master", x: 5.65, z: 9.43, w: 0.62, d: 0.4, h: 0.8, material: "ceramic_white", rotY: -1.5708 },
@@ -2324,6 +2323,25 @@ const BATH2_DATA = {
 };
 
 if (typeof module !== "undefined") module.exports = BATH2_DATA;
+
+</script>
+  <script>
+// Banho 1: o mesmo gabinete do banho 2 (bancada, cuba, torneira e espelho), na parede norte.
+// "u" mede ao longo da parede a partir do canto oeste e "v" e a distancia ate a parede.
+const BATH1_DATA = (function () {
+    const same = typeof module !== "undefined" ? require("./bath2.js") : BATH2_DATA;
+    return Object.assign({}, same, {
+        wall: "north",
+        // Faces internas das paredes (data/walls.js).
+        bounds: { x0: 10.62, x1: 13.125, z0: 3.36, z1: 4.69, height: 2.70 },
+        // Porta na parede sul, abrindo para dentro, dobradica do lado oeste.
+        door: { hinge: { x: 10.66, z: 4.69 }, leaf: 0.71 },
+        // Vaso do modelo (data/fixtures.js).
+        toilet: { x0: 11.69, x1: 12.07, z0: 3.36, z1: 3.98 }
+    });
+})();
+
+if (typeof module !== "undefined") module.exports = BATH1_DATA;
 
 </script>
   <script>
@@ -3259,31 +3277,6 @@ function buildFixtures() {
             const ductMesh = new THREE.Mesh(ductGeo, shaftMaterial);
             ductMesh.position.set(f.w / 2, 1.90 + ductH / 2, f.d / 2);
             grp.add(ductMesh);
-
-        } else if (f.type === 'vanity') {
-            // Single Bathroom Vanity
-            const isLongZ = f.d > f.w;
-            const topGeo = new THREE.BoxGeometry(f.w, 0.06, f.d);
-            const topMesh = new THREE.Mesh(topGeo, marbleLightMat);
-            topMesh.position.set(f.w / 2, f.h - 0.03, f.d / 2);
-            grp.add(topMesh);
-
-            const cabGeo = new THREE.BoxGeometry(f.w - 0.04, f.h - 0.09, f.d - 0.04);
-            const cabMat = new THREE.MeshStandardMaterial({ color: 0x32353a, roughness: 0.6 });
-            const cabMesh = new THREE.Mesh(cabGeo, cabMat);
-            cabMesh.position.set(f.w / 2, (f.h - 0.09) / 2, f.d / 2);
-            grp.add(cabMesh);
-
-            const sGeo = new THREE.BoxGeometry(Math.min(0.42, f.w - 0.14), 0.02, Math.min(0.38, f.d - 0.14));
-            const sMesh = new THREE.Mesh(sGeo, ceramicWhiteMat);
-            sMesh.position.set(f.w / 2, f.h + 0.005, f.d / 2);
-            grp.add(sMesh);
-
-            if (isLongZ) {
-                buildFaucet(grp, 0.08, f.h + 0.01, f.d / 2, 'side');
-            } else {
-                buildFaucet(grp, f.w / 2, f.h + 0.01, 0.08);
-            }
 
         } else if (f.type === 'toilet') {
             // Caixa acoplada no fundo do retangulo; a bacia olha para rotY.
@@ -4852,8 +4845,11 @@ function buildHallPlant() {
 // Posicoes de um banheiro com bancada (u ao longo da parede da bancada, v para fora dela), sem renderizacao.
 const BathLayout = (function () {
     // Ponto (u, v) da parede da bancada na planta.
+    // Sem "wall", a bancada fica na parede oeste; com "north", na norte.
     function onWall(data, u, v) {
-        return { x: data.bounds.x0 + v, z: data.bounds.z0 + u };
+        return data.wall === "north"
+            ? { x: data.bounds.x0 + u, z: data.bounds.z0 + v }
+            : { x: data.bounds.x0 + v, z: data.bounds.z0 + u };
     }
 
     function basins(data) {
@@ -4943,12 +4939,19 @@ function buildBathFurniture(data, wood) {
     const recessWood = wood.clone();
     recessWood.color.multiplyScalar(cabinet.gripShade);
 
+    const north = data.wall === "north";
+    // Geometria com "along" ao longo da parede e "out" para fora dela.
+    const solid = (along, height, out) => north
+        ? new THREE.BoxGeometry(along, height, out)
+        : new THREE.BoxGeometry(out, height, along);
+
     function add(mesh, parent) { (parent || group).add(mesh); return mesh; }
 
     // Caixa em coordenadas da parede: u ao longo dela, y altura, v para fora.
     function box(u0, u1, y0, y1, v0, v1, material, parent) {
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(v1 - v0, y1 - y0, u1 - u0), material);
-        mesh.position.set(bounds.x0 + (v0 + v1) / 2, (y0 + y1) / 2, bounds.z0 + (u0 + u1) / 2);
+        const mesh = new THREE.Mesh(solid(u1 - u0, y1 - y0, v1 - v0), material);
+        const at = BathLayout.onWall(data, (u0 + u1) / 2, (v0 + v1) / 2);
+        mesh.position.set(at.x, (y0 + y1) / 2, at.z);
         return add(mesh, parent);
     }
 
@@ -4964,13 +4967,17 @@ function buildBathFurniture(data, wood) {
         const pivot = new THREE.Group();
         const left = hinge === "left";
         const edge = left ? from : to;
-        pivot.position.set(bounds.x0 + depth, 0, bounds.z0 + edge);
+        const hingeAt = BathLayout.onWall(data, edge, depth);
+        pivot.position.set(hingeAt.x, 0, hingeAt.z);
         const width = to - from - GAP;
-        const leaf = new THREE.Mesh(new THREE.BoxGeometry(FRONT, y1 - y0, width), material);
-        leaf.position.set(-FRONT / 2, (y0 + y1) / 2, (left ? 1 : -1) * (GAP / 2 + width / 2));
+        const leaf = new THREE.Mesh(solid(width, y1 - y0, FRONT), material);
+        const middle = (left ? 1 : -1) * (GAP / 2 + width / 2);
+        leaf.position.set(north ? middle : -FRONT / 2, (y0 + y1) / 2, north ? -FRONT / 2 : middle);
         pivot.add(leaf);
+        // Na parede norte o sentido de abrir e o espelhado.
+        const turn = (left ? OPEN_ANGLE : -OPEN_ANGLE) * (north ? -1 : 1);
         const name = material === paint.mirror ? "porta do espelho" : "porta do gabinete";
-        pivot.userData = { name, property: "rotation", axis: "y", openValue: left ? OPEN_ANGLE : -OPEN_ANGLE };
+        pivot.userData = { name, property: "rotation", axis: "y", openValue: turn };
         movable.push(pivot);
         return add(pivot);
     }
@@ -4990,7 +4997,7 @@ function buildBathFurniture(data, wood) {
             // O rasgo do alto do gabinete e uma peca unica e fixa; aqui so os rasgos entre gavetas.
             if (i < module.count - 1) box(u0, u1, to - FRONT, from + height, front - 2 * FRONT, front - FRONT, recessWood, tray);
             box(module.u0 + 0.03, module.u1 - 0.03, from + 0.02, to - 0.03, 0.06, front - 2 * FRONT, paint.gap, tray);
-            tray.userData = { name: "gaveta do gabinete", property: "position", axis: "x", openValue: 0.30 };
+            tray.userData = { name: "gaveta do gabinete", property: "position", axis: north ? "z" : "x", openValue: 0.30 };
             movable.push(tray);
             add(tray);
         }
@@ -5057,6 +5064,7 @@ function buildBathFurniture(data, wood) {
         const at = BathLayout.onWall(data, u, v + bend);
         const arc = add(new THREE.Mesh(new THREE.TorusGeometry(bend, 0.012, 12, 32, Math.PI), paint.faucet));
         arc.position.set(at.x, y + height - bend, at.z);
+        if (north) arc.rotation.y = -Math.PI / 2;
         cylinder(u, v + reach, y + height - bend - 0.045, 0.013, 0.045, paint.faucet);
         // Sem "handle": monocomando, com a alavanca no proprio corpo, acima da cuba de apoio.
         if (!handle) {
@@ -7294,6 +7302,7 @@ function init() {
         buildWashroom();
         buildBath(MASTER_BATH_DATA);
         buildBath(BATH2_DATA);
+        buildBath(BATH1_DATA);
         buildCloset(MASTER_CLOSET_DATA);
         buildCloset(KIDS_CLOSET_DATA);
         buildHall();

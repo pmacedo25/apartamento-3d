@@ -84,31 +84,6 @@ function buildFixtures() {
             ductMesh.position.set(f.w / 2, 1.90 + ductH / 2, f.d / 2);
             grp.add(ductMesh);
 
-        } else if (f.type === 'vanity') {
-            // Single Bathroom Vanity
-            const isLongZ = f.d > f.w;
-            const topGeo = new THREE.BoxGeometry(f.w, 0.06, f.d);
-            const topMesh = new THREE.Mesh(topGeo, marbleLightMat);
-            topMesh.position.set(f.w / 2, f.h - 0.03, f.d / 2);
-            grp.add(topMesh);
-
-            const cabGeo = new THREE.BoxGeometry(f.w - 0.04, f.h - 0.09, f.d - 0.04);
-            const cabMat = new THREE.MeshStandardMaterial({ color: 0x32353a, roughness: 0.6 });
-            const cabMesh = new THREE.Mesh(cabGeo, cabMat);
-            cabMesh.position.set(f.w / 2, (f.h - 0.09) / 2, f.d / 2);
-            grp.add(cabMesh);
-
-            const sGeo = new THREE.BoxGeometry(Math.min(0.42, f.w - 0.14), 0.02, Math.min(0.38, f.d - 0.14));
-            const sMesh = new THREE.Mesh(sGeo, ceramicWhiteMat);
-            sMesh.position.set(f.w / 2, f.h + 0.005, f.d / 2);
-            grp.add(sMesh);
-
-            if (isLongZ) {
-                buildFaucet(grp, 0.08, f.h + 0.01, f.d / 2, 'side');
-            } else {
-                buildFaucet(grp, f.w / 2, f.h + 0.01, 0.08);
-            }
-
         } else if (f.type === 'toilet') {
             // Caixa acoplada no fundo do retangulo; a bacia olha para rotY.
             const subGrp = new THREE.Group();

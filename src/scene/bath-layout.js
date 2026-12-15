@@ -1,8 +1,11 @@
 // Posicoes de um banheiro com bancada (u ao longo da parede da bancada, v para fora dela), sem renderizacao.
 const BathLayout = (function () {
     // Ponto (u, v) da parede da bancada na planta.
+    // Sem "wall", a bancada fica na parede oeste; com "north", na norte.
     function onWall(data, u, v) {
-        return { x: data.bounds.x0 + v, z: data.bounds.z0 + u };
+        return data.wall === "north"
+            ? { x: data.bounds.x0 + u, z: data.bounds.z0 + v }
+            : { x: data.bounds.x0 + v, z: data.bounds.z0 + u };
     }
 
     function basins(data) {
