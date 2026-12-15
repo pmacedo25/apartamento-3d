@@ -58,26 +58,7 @@ function createRugTexture(pattern) {
     return t;
 }
 
-// Trama de linho: fios curtos na horizontal e na vertical, sempre nas mesmas posicoes.
-function createLinenTexture(finish, sizeX, sizeY) {
-    const { base, threads, tile } = finish;
-    const size = 512;
-    const c = document.createElement("canvas");
-    c.width = c.height = size;
-    const g = c.getContext("2d");
-    g.fillStyle = base;
-    g.fillRect(0, 0, size, size);
-    for (let i = 0; i < 9000; i++) {
-        const x = (i * 193) % size;
-        const y = (i * 389 + Math.floor(i / size) * 7) % size;
-        const length = 6 + (i * 31) % 22;
-        g.fillStyle = threads[i % threads.length];
-        if (i % 2) g.fillRect(x, y, length, 1.4);
-        else g.fillRect(x, y, 1.4, length);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.anisotropy = 8;
-    t.repeat.set(sizeX / tile, sizeY / tile);
-    return t;
+// Tinta de destaque sem efeito da luz da cena: a parede mostra o proprio tom da tinta.
+function createAccentPaint(paint, extra) {
+    return new THREE.MeshBasicMaterial(Object.assign({ color: paint.color, toneMapped: false }, extra));
 }

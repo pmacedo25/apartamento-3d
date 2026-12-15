@@ -12,10 +12,7 @@ function createKitchenMaterials() {
         for (let i = 0; i < 160; i++) {
             const x = (i * 83) % 256;
             g.fillStyle = finish.veins[i % finish.veins.length];
-            for (let y = 0; y < 256; y += 8) {
-                const shift = finish.wave * Math.sin((y / 256 + x / 256) * Math.PI * 2);
-                g.fillRect(x + shift, y, 1 + (i % 4), 8);
-            }
+            g.fillRect(x, 0, 1 + (i % 4), 256);
         }
         const t = new THREE.CanvasTexture(c);
         t.wrapS = t.wrapT = THREE.RepeatWrapping;

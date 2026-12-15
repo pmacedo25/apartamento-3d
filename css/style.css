@@ -354,6 +354,8 @@ body.sidebar-collapsed #room-bar { left: 12px; }
 .tool-link { display: flex; align-items: center; box-sizing: border-box; text-decoration: none; }
 .tool-btn.active { background: var(--accent); color: #121316; }
 body[data-mode="fps"] [data-hide-fps] { display: none; }
+body:not([data-mode="fps"]) [data-only-fps] { display: none; }
+.tool-exit { background: var(--accent); color: #121316; }
 
 #room-bar {
   position: absolute; left: 306px; right: 200px; bottom: 16px; z-index: 92;

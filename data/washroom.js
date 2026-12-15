@@ -22,9 +22,7 @@ const WASHROOM_DATA = {
     toilet: { x: 9.62, width: 0.37, depth: 0.62, tank: 0.18 },
     paperHolder: { x: 9.93, y: 0.55, width: 0.14 },
     floorTile: 0.60,
-    // Parede do espelho: Coral "Mergulho Sereno" (87BG 27/077), tom aproximado; featureGlow devolve
-    // o que a luz quente do prototipo tira do azul.
-    colors: { feature: 0x708891, featureGlow: 0x0c1a20, basin: 0xf4f4f2, faucet: 0x1c1c1e, chrome: 0xcfd3d6, mirror: 0xdfe6e8, ceramic: 0xf6f6f4, leaf: 0x7f8b6c, cork: 0xb58a5c, amber: 0x5a3414, bottle: 0x1d1a18, basket: 0xe3dac8, paper: 0xf4f2ee, joint: 0x979da3 }
+    colors: { basin: 0xf4f4f2, faucet: 0x1c1c1e, chrome: 0xcfd3d6, mirror: 0xdfe6e8, ceramic: 0xf6f6f4, leaf: 0x7f8b6c, cork: 0xb58a5c, amber: 0x5a3414, bottle: 0x1d1a18, basket: 0xe3dac8, paper: 0xf4f2ee, joint: 0x979da3 }
 };
 
 if (typeof module !== "undefined") module.exports = WASHROOM_DATA;

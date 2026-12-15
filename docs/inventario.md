@@ -7,15 +7,13 @@ Itens já escolhidos, para buscar e comprar depois. Preços da Leroy Merlin (reg
 | Item | Onde vai | Referência | Medidas | Preço | Quantidade | Estimativa |
 |---|---|---|---|---|---|---|
 | [Cuba de apoio redonda Roma, louça branca, Sensea](https://www.leroymerlin.com.br/cuba-para-banheiro-de-apoio-35cm-redondo-louca-roma-branco-sensea_92349082) | Lavabo | cód. 92349082 | 35 cm de diâmetro, 12 cm de altura | R$ 499,90 | 1 | R$ 499,90 |
-| [Papel de parede TNT liso bege claro, Muse](https://www.leroymerlin.com.br/papel-de-parede-tnt-nonwoven-liso-bege-claro-0,53x10m-muse_92233736) | Parede da TV | cód. 92233736 | rolo de 0,53 x 10 m | R$ 257,90 o rolo | 3 rolos | R$ 773,70 |
 | [Piso vinílico click rígido Medio Narita, Artens](https://www.leroymerlin.com.br/piso-vinilico-click-rigido-medio-narita-madeira-bege-m2-artens_92220282) | Sala, hall, corredor, closet e quartos | cód. 92220282 | régua de 93,5 x 15 cm, 3,2 mm; caixa de 2,24 m² | R$ 109,90/m² (R$ 246,18 a caixa) | 30 caixas | R$ 7.385,40 |
 
-Total dos três itens: R$ 8.659,00. Preço do piso consultado em 13/12/2026.
+Total dos dois itens: R$ 7.885,30. Preço do piso consultado em 13/12/2026.
 
 Como as quantidades foram calculadas (medidas da planta; confirmar no local):
 
 - **Piso:** 60,4 m² de área seca mais 10% de perda, cerca de 66,4 m².
-- **Papel de parede:** parede de 3,42 x 2,70 m, 7 faixas, 3 faixas por rolo.
 
 ## Tintas (Coral)
 
@@ -24,7 +22,8 @@ Catálogo: [paletas de cor da Coral](https://www.coral.com.br/pt/paletas-de-cor#
 | Cor | Onde vai | Código | Quantidade |
 |---|---|---|---|
 | Mergulho Sereno | Lavabo, parede do espelho | 87BG 27/077 | a calcular |
-| [Cielo Blanco](https://www.coral.com.br/pt/paletas-de-cor/cielo-blanco-2227102) | Paredes da sala | 43YY 81/051 | a calcular |
+| Madeira Esfumaçada | Parede da TV e parede do espelho do hall | confirmar na loja | a calcular |
+| [Cielo Blanco](https://www.coral.com.br/pt/paletas-de-cor/cielo-blanco-2227102) | Demais paredes da sala, incluindo a dos quadros | 43YY 81/051 | a calcular |
 | Algodão Egípcio | Demais paredes | confirmar na loja | a calcular |
 
 Pendente: o modelo 3D ainda mostra Algodão Egípcio também na sala.
@@ -33,7 +32,6 @@ Pendente: o modelo 3D ainda mostra Algodão Egípcio também na sala.
 
 - **Cuba:** vem sem válvula e sem torneira, e não tem mesa para torneira (a torneira vai na bancada, com bica alta).
 - **Piso:** instalação por encaixe (click), sem cola; confirmar se o contrapiso está nivelado.
-- **Papel de parede:** cola própria.
 
 ## Já vem com o imóvel (não comprar)
 
@@ -46,6 +44,9 @@ Pendente: o modelo 3D ainda mostra Algodão Egípcio também na sala.
 | Item | Onde | Quantidade |
 |---|---|---|
 | Espelho com moldura preta, 1,00 x 2,00 m | Hall, em frente à porta | 1 |
+| Banco sapateira, tampo de madeira e estrutura preta, cerca de 90 x 35 x 47 cm | Hall, ao lado da porta | 1 |
+| Gancho de parede preto para roupas | Hall, ao lado da porta | 3 |
+| Vaso alto preto com espada-de-são-jorge | Hall, ao lado do espelho | 1 |
 | Torneira | Cozinha | 1 |
 | Torneira | Lavanderia | 1 |
 | Torneira (no modelo: preta, de bancada, bica alta) | Lavabo | 1 |

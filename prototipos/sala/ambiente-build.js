@@ -26,7 +26,7 @@ function buildRoom(room, living, kitchen) {
         box(x0, passage.x0, 0, height, z1, z1 + 0.1, paint.wall);
         box(passage.x1, x1, 0, height, z1, z1 + 0.1, paint.wall);
         box(passage.x0, passage.x1, passage.height, height, z1, z1 + 0.1, paint.wall);
-        // Parede da TV; o papel de parede vem com os moveis soltos.
+        // Parede da TV; a pintura de destaque vem com os moveis soltos.
         box(x1, x1 + 0.1, 0, height, living.placement.z, z1, paint.wall);
         // Porta de vidro da varanda, com os montantes pretos e os trechos de alvenaria.
         box(x0 - 0.1, x0, 0, height, kitchen.island.placement.z + kitchen.island.width, glass.z0, paint.wall);

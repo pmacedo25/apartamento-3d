@@ -38,13 +38,12 @@ function buildRoomFurniture(room, living) {
         }
     }
 
-    // Papel de parede no fundo da parede da TV, rente a alvenaria.
-    function wallpaper() {
+    // Pintura de destaque no fundo da parede da TV, acima do rodape.
+    function accentWall() {
         const { x, z } = living.placement;
         const { width, height } = living.wall;
-        const paper = std(0xffffff, { map: createLinenTexture(WALLPAPER, width, height) });
         // 12 mm de folga: a face da alvenaria varia alguns milimetros em torno de x.
-        box(x - 0.012, x, 0, height, z, z + width, paper);
+        box(x - 0.012, x, BASEBOARD_HEIGHT, height, z, z + width, createAccentPaint(SMOKED_WOOD_PAINT));
     }
 
     function curtain() {
@@ -139,7 +138,7 @@ function buildRoomFurniture(room, living) {
         cylinder(lamp.x, lamp.z - 0.12, lamp.height - 0.12, lamp.height, 0.05, 0.12, paint.black);
     }
 
-    wallpaper();
+    accentWall();
     curtain();
     diningSet();
     const seats = sofaSet();

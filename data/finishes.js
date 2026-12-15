@@ -1,11 +1,11 @@
 // Acabamentos da cozinha e da sala (aproximacao em tela; confirmar com amostra).
 // Usado pelo tour e pelos prototipos.
 
-// Moveis de madeira no tom nogueira Veneto.
+// Moveis de madeira na cor da foto enviada (mediana #79533a). Veios retos e de pouco
+// contraste, para a madeira ficar lisa, sem parecer ripada.
 const WOOD_FINISH = {
-    base: "#6f4a31",
-    veins: ["rgba(38,22,12,0.34)", "rgba(166,122,86,0.20)", "rgba(52,31,18,0.22)"],
-    wave: 2 // ondulacao do veio, em pixels da textura
+    base: "#79533a",
+    veins: ["rgba(60,34,18,0.14)", "rgba(168,118,82,0.11)", "rgba(80,48,28,0.09)"]
 };
 
 // Portas do armario superior da cozinha na cor Alpes (branco).
@@ -45,13 +45,12 @@ const RUG_PATTERN = {
     ]
 };
 
-// Papel de parede de linho no fundo da parede da TV .
-// Cor aproximada da amostra, compensando a luz quente. tile = lado do padrao em metros.
-const WALLPAPER = {
-    base: "#d2d5d3",
-    threads: ["rgba(255,255,255,0.40)", "rgba(122,114,100,0.13)", "rgba(172,166,152,0.20)"],
-    tile: 0.45
-};
+// Tintas de destaque: sao a cor que aparece na tela, igual em qualquer luz. Confirmar com amostra.
+// Lavabo: Coral "Mergulho Sereno" (87BG 27/077). O catalogo digital da #7c8d95; o morador achou
+// claro e pediu um tom mais fechado e acinzentado.
+const SERENE_PAINT = { color: 0x535e64 };
+// Parede da TV e parede do espelho do hall: "Madeira Esfumacada", a partir da amostra (#b0aaa0), escurecida a pedido.
+const SMOKED_WOOD_PAINT = { color: 0x8b847a };
 
 // Tinta das paredes: Coral "Algodao Egipcio", tom aproximado (referencia de terceiros).
 let WALL_COLOR = 0xe6dfce;

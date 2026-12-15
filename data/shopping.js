@@ -9,13 +9,17 @@ const SHOPPING_ITEMS = [
     { id: "tinta_lavabo", name: "Tinta Mergulho Sereno, Coral", detail: "87BG 27/077",
       url: "https://www.coral.com.br/pt/paletas-de-cor#tabId=paletas-de-cores",
       places: [{ anchor: [10.40, 2.25, 0.75], boxes: [[10.40, 10.415, 0.05, 2.70, 0.47, 2.01]] }] },
-    { id: "papel", name: "Papel de parede bege claro, Muse", detail: "R$ 257,90 o rolo",
-      url: "https://www.leroymerlin.com.br/papel-de-parede-tnt-nonwoven-liso-bege-claro-0,53x10m-muse_92233736",
-      places: [{ anchor: [10.40, 2.40, 4.90], boxes: [[10.40, 10.42, 0.0, 2.70, 3.20, 6.62]] }] },
-    // Parede dos quartos, de um lado e do outro da passagem.
+    // Parede da TV e parede do espelho do hall.
+    { id: "tinta_madeira", name: "Tinta Madeira Esfumaçada", detail: "código a confirmar",
+      url: "https://www.coral.com.br/pt/paletas-de-cor#tabId=paletas-de-cores",
+      places: [
+          { anchor: [10.40, 2.40, 4.90], boxes: [[10.40, 10.42, 0.05, 2.70, 3.20, 6.62]] },  // sala
+          { anchor: [12.05, 2.45, 3.19], boxes: [[10.42, 12.22, 0.05, 2.70, 3.19, 3.20]] }   // hall
+      ] },
+    // Parede dos quadros, de um lado e do outro da passagem.
     { id: "tinta_sala", name: "Tinta Cielo Blanco, Coral", detail: "43YY 81/051",
       url: "https://www.coral.com.br/pt/paletas-de-cor/cielo-blanco-2227102",
-      places: [{ anchor: [7.20, 2.20, 6.60],
+      places: [{ anchor: [8.35, 2.20, 6.60],
           boxes: [[5.22, 8.91, 0.05, 2.70, 6.60, 6.62], [9.91, 10.42, 0.05, 2.70, 6.60, 6.62]] }] },
     // Sala, hall, corredor, closet e as tres suites.
     { id: "piso", name: "Piso vinílico Narita, Artens", detail: "R$ 109,90/m²",

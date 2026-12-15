@@ -29,7 +29,7 @@
 
     const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7 }, extra));
     const paint = { wall: std(WALL_COLOR, { emissive: WALL_GLOW }), floor: std(FLOOR_COLOR), joint: std(colors.joint), trim: std(0xffffff, { emissive: 0x141414 }),
-        feature: std(colors.feature, { emissive: colors.featureGlow }) };
+        feature: createAccentPaint(SERENE_PAINT) };
     scene.add(buildWashroomFurniture(data, createKitchenMaterials().wood));
 
     // Plano visto so de dentro do comodo: de fora nao tapa a vista.

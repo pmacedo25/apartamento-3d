@@ -361,6 +361,8 @@ body.sidebar-collapsed #room-bar { left: 12px; }
 .tool-link { display: flex; align-items: center; box-sizing: border-box; text-decoration: none; }
 .tool-btn.active { background: var(--accent); color: #121316; }
 body[data-mode="fps"] [data-hide-fps] { display: none; }
+body:not([data-mode="fps"]) [data-only-fps] { display: none; }
+.tool-exit { background: var(--accent); color: #121316; }
 
 #room-bar {
   position: absolute; left: 306px; right: 200px; bottom: 16px; z-index: 92;
@@ -574,6 +576,7 @@ body[data-mode="fps"] [data-hide-fps] { display: none; }
 
   <!-- Controles de vista -->
   <div id="view-tools">
+    <button class="tool-btn tool-wide tool-exit" onclick="goToRoom('sala')" data-only-fps>↩ Voltar para a sala</button>
     <button id="btn-low-walls" class="tool-btn tool-wide" onclick="toggleLowWalls()" aria-pressed="false">🧱 Paredes baixas</button>
     <button class="tool-btn" onclick="zoomView(0.75)" data-hide-fps aria-label="Aproximar">+</button>
     <button class="tool-btn" onclick="zoomView(1.33)" data-hide-fps aria-label="Afastar">−</button>
@@ -1912,11 +1915,11 @@ window.APARTMENT_GEOMETRY.fixtures = [
 // Acabamentos da cozinha e da sala (aproximacao em tela; confirmar com amostra).
 // Usado pelo tour e pelos prototipos.
 
-// Moveis de madeira no tom nogueira Veneto.
+// Moveis de madeira na cor da foto enviada (mediana #79533a). Veios retos e de pouco
+// contraste, para a madeira ficar lisa, sem parecer ripada.
 const WOOD_FINISH = {
-    base: "#6f4a31",
-    veins: ["rgba(38,22,12,0.34)", "rgba(166,122,86,0.20)", "rgba(52,31,18,0.22)"],
-    wave: 2 // ondulacao do veio, em pixels da textura
+    base: "#79533a",
+    veins: ["rgba(60,34,18,0.14)", "rgba(168,118,82,0.11)", "rgba(80,48,28,0.09)"]
 };
 
 // Portas do armario superior da cozinha na cor Alpes (branco).
@@ -1956,13 +1959,12 @@ const RUG_PATTERN = {
     ]
 };
 
-// Papel de parede de linho no fundo da parede da TV .
-// Cor aproximada da amostra, compensando a luz quente. tile = lado do padrao em metros.
-const WALLPAPER = {
-    base: "#d2d5d3",
-    threads: ["rgba(255,255,255,0.40)", "rgba(122,114,100,0.13)", "rgba(172,166,152,0.20)"],
-    tile: 0.45
-};
+// Tintas de destaque: sao a cor que aparece na tela, igual em qualquer luz. Confirmar com amostra.
+// Lavabo: Coral "Mergulho Sereno" (87BG 27/077). O catalogo digital da #7c8d95; o morador achou
+// claro e pediu um tom mais fechado e acinzentado.
+const SERENE_PAINT = { color: 0x535e64 };
+// Parede da TV e parede do espelho do hall: "Madeira Esfumacada", a partir da amostra (#b0aaa0), escurecida a pedido.
+const SMOKED_WOOD_PAINT = { color: 0x8b847a };
 
 // Tinta das paredes: Coral "Algodao Egipcio", tom aproximado (referencia de terceiros).
 let WALL_COLOR = 0xe6dfce;
@@ -1981,13 +1983,12 @@ const TRIM_GLOW = 0x141414;
   <script>
 // A luz do tour e mais forte e fria que a dos prototipos: estes valores compensam
 // isso para os acabamentos de data/finishes.js ficarem com a mesma aparencia.
-WOOD_FINISH.base = "#56371f";
+WOOD_FINISH.base = "#714b34";
 UPPER_COLOR = 0xffffff;
 FLOOR_COLOR = 0xc0bfbe;
 SPLASH_COLOR = 0xe6e8ea;
 VINYL_FLOOR.base = "#8d7a5f";
 RUG_TINT = 0xbcbab6;
-WALLPAPER.base = "#c6beac";
 WALL_COLOR = 0xede2ca;
 WALL_GLOW = 0x100f0b;
 // Exposicao da camera do tour: menor que 1 escurece o conjunto sem trocar os acabamentos.
@@ -2191,21 +2192,54 @@ const WASHROOM_DATA = {
     toilet: { x: 9.62, width: 0.37, depth: 0.62, tank: 0.18 },
     paperHolder: { x: 9.93, y: 0.55, width: 0.14 },
     floorTile: 0.60,
-    // Parede do espelho: Coral "Mergulho Sereno" (87BG 27/077), tom aproximado; featureGlow devolve
-    // o que a luz quente do prototipo tira do azul.
-    colors: { feature: 0x708891, featureGlow: 0x0c1a20, basin: 0xf4f4f2, faucet: 0x1c1c1e, chrome: 0xcfd3d6, mirror: 0xdfe6e8, ceramic: 0xf6f6f4, leaf: 0x7f8b6c, cork: 0xb58a5c, amber: 0x5a3414, bottle: 0x1d1a18, basket: 0xe3dac8, paper: 0xf4f2ee, joint: 0x979da3 }
+    colors: { basin: 0xf4f4f2, faucet: 0x1c1c1e, chrome: 0xcfd3d6, mirror: 0xdfe6e8, ceramic: 0xf6f6f4, leaf: 0x7f8b6c, cork: 0xb58a5c, amber: 0x5a3414, bottle: 0x1d1a18, basket: 0xe3dac8, paper: 0xf4f2ee, joint: 0x979da3 }
 };
 
 if (typeof module !== "undefined") module.exports = WASHROOM_DATA;
 
 </script>
   <script>
-// Hall: espelho na parede sul, em frente a porta de entrada. Metros, nas coordenadas da planta.
+// Hall: espelho na parede sul, em frente a porta de entrada, e sapateira no canto ao lado dela. Metros, nas coordenadas da planta.
 const HALL_DATA = {
     // Face da parede (data/walls.js, hall_bath1) entre o canto oeste e o pilar leste.
     wall: { x0: 10.42, x1: 12.22, z: 3.20, height: 2.70 },
     mirror: { width: 1.00, height: 2.00, frame: 0.03, depth: 0.035 },
-    colors: { frame: 0x151517, mirror: 0xdfe6e8, shine: 0x50575a }
+    // Banco sapateira no canto a direita de quem entra: x = face da parede do lavabo,
+    // z = face da parede da porta. O comprimento corre para o sul. Medidas estimadas pela foto.
+    bench: { x: 10.625, z: 1.03, length: 0.90, depth: 0.35, height: 0.47,
+        top: 0.03, tube: 0.025, shelves: [0.27, 0.09], mesh: 0.035, wire: 0.004 },
+    // Ganchos na parede oeste, acima da sapateira: x = face da parede do lavabo; z = cada
+    // gancho. facing: para que lado a parede olha em x (1 = leste).
+    hooks: { x: 10.625, facing: 1, height: 1.70, z: [1.13, 1.48, 1.83], reach: 0.07 },
+    // Casaco: cortes horizontais do gancho (y = 0) ate a barra. y: altura; w: meia largura;
+    // d: meia espessura; fold: quanto as dobras ondulam o tecido.
+    coat: {
+        hook: 1, folds: 7, gap: 0.012,
+        body: [
+            { y: 0.02, w: 0.025, d: 0.012, fold: 0 },
+            { y: -0.05, w: 0.085, d: 0.030, fold: 0.05 },
+            { y: -0.13, w: 0.170, d: 0.045, fold: 0.08 },
+            { y: -0.24, w: 0.180, d: 0.052, fold: 0.14 },
+            { y: -0.50, w: 0.165, d: 0.050, fold: 0.22 },
+            { y: -0.75, w: 0.190, d: 0.052, fold: 0.28 },
+            { y: -0.98, w: 0.215, d: 0.050, fold: 0.34 }
+        ],
+        // x: centro da manga direita (a esquerda espelha).
+        sleeve: [
+            { x: 0.100, y: -0.09, w: 0.035, d: 0.025 },
+            { x: 0.180, y: -0.18, w: 0.055, d: 0.034 },
+            { x: 0.205, y: -0.42, w: 0.048, d: 0.032 },
+            { x: 0.200, y: -0.62, w: 0.043, d: 0.028 },
+            { x: 0.185, y: -0.73, w: 0.036, d: 0.022 }
+        ]
+    },
+    // Vaso alto com espada-de-sao-jorge, no canto a esquerda do espelho (leste).
+    plant: {
+        x: 12.04, z: 3.02,
+        pot: { radius: 0.14, base: 0.10, height: 0.45 },
+        leaves: { count: 16, min: 0.45, max: 0.95, width: 0.065, spread: 0.075, lean: 0.07 }
+    },
+    colors: { pot: 0x2b2b2d, soil: 0x3b2a1e, leaf: 0x3d6b39, leafEdge: 0xb9b36a, frame: 0x151517, mirror: 0xdfe6e8, shine: 0x50575a, coat: 0x9c5a3c, coatDetail: 0x6f3c27 }
 };
 
 if (typeof module !== "undefined") module.exports = HALL_DATA;
@@ -2439,28 +2473,9 @@ function createRugTexture(pattern) {
     return t;
 }
 
-// Trama de linho: fios curtos na horizontal e na vertical, sempre nas mesmas posicoes.
-function createLinenTexture(finish, sizeX, sizeY) {
-    const { base, threads, tile } = finish;
-    const size = 512;
-    const c = document.createElement("canvas");
-    c.width = c.height = size;
-    const g = c.getContext("2d");
-    g.fillStyle = base;
-    g.fillRect(0, 0, size, size);
-    for (let i = 0; i < 9000; i++) {
-        const x = (i * 193) % size;
-        const y = (i * 389 + Math.floor(i / size) * 7) % size;
-        const length = 6 + (i * 31) % 22;
-        g.fillStyle = threads[i % threads.length];
-        if (i % 2) g.fillRect(x, y, length, 1.4);
-        else g.fillRect(x, y, 1.4, length);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.anisotropy = 8;
-    t.repeat.set(sizeX / tile, sizeY / tile);
-    return t;
+// Tinta de destaque sem efeito da luz da cena: a parede mostra o proprio tom da tinta.
+function createAccentPaint(paint, extra) {
+    return new THREE.MeshBasicMaterial(Object.assign({ color: paint.color, toneMapped: false }, extra));
 }
 
 </script>
@@ -3325,10 +3340,7 @@ function createKitchenMaterials() {
         for (let i = 0; i < 160; i++) {
             const x = (i * 83) % 256;
             g.fillStyle = finish.veins[i % finish.veins.length];
-            for (let y = 0; y < 256; y += 8) {
-                const shift = finish.wave * Math.sin((y / 256 + x / 256) * Math.PI * 2);
-                g.fillRect(x + shift, y, 1 + (i % 4), 8);
-            }
+            g.fillRect(x, 0, 1 + (i % 4), 256);
         }
         const t = new THREE.CanvasTexture(c);
         t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -3987,13 +3999,12 @@ function buildRoomFurniture(room, living) {
         }
     }
 
-    // Papel de parede no fundo da parede da TV, rente a alvenaria.
-    function wallpaper() {
+    // Pintura de destaque no fundo da parede da TV, acima do rodape.
+    function accentWall() {
         const { x, z } = living.placement;
         const { width, height } = living.wall;
-        const paper = std(0xffffff, { map: createLinenTexture(WALLPAPER, width, height) });
         // 12 mm de folga: a face da alvenaria varia alguns milimetros em torno de x.
-        box(x - 0.012, x, 0, height, z, z + width, paper);
+        box(x - 0.012, x, BASEBOARD_HEIGHT, height, z, z + width, createAccentPaint(SMOKED_WOOD_PAINT));
     }
 
     function curtain() {
@@ -4088,7 +4099,7 @@ function buildRoomFurniture(room, living) {
         cylinder(lamp.x, lamp.z - 0.12, lamp.height - 0.12, lamp.height, 0.05, 0.12, paint.black);
     }
 
-    wallpaper();
+    accentWall();
     curtain();
     diningSet();
     const seats = sofaSet();
@@ -4333,13 +4344,12 @@ function buildWashroomFurniture(data, wood) {
 // Lavabo no tour: bancada, loucas e a parede de destaque atras do espelho.
 
 function buildWashroom() {
-    const { bounds, colors } = WASHROOM_DATA;
+    const { bounds } = WASHROOM_DATA;
     const group = buildWashroomFurniture(WASHROOM_DATA, createKitchenMaterials().wood);
 
-    // A luz do tour ja mostra o azul no tom; o reforco featureGlow e so do prototipo.
     // Pintura sobre a face interna da parede leste, acima do rodape.
     const height = bounds.height - BASEBOARD_HEIGHT;
-    const paint = new THREE.MeshStandardMaterial({ color: colors.feature, roughness: 0.7 });
+    const paint = createAccentPaint(SERENE_PAINT);
     const feature = new THREE.Mesh(new THREE.PlaneGeometry(bounds.z1 - bounds.z0, height), paint);
     feature.rotation.y = -Math.PI / 2;
     feature.position.set(bounds.x1 - 0.003, BASEBOARD_HEIGHT + height / 2, (bounds.z0 + bounds.z1) / 2);
@@ -4363,16 +4373,73 @@ const HallLayout = (function () {
         return { x0, x1: x0 + width, y0, y1: y0 + height };
     }
 
-    return { mirror };
+    function bench(data) {
+        const { x, z, length, depth, height } = data.bench;
+        return { x0: x, x1: x + depth, z0: z, z1: z + length, height };
+    }
+
+    // Corte do casaco numa altura qualquer, interpolado entre os cortes da tabela.
+    function slice(rings, y) {
+        const next = rings.findIndex(ring => ring.y <= y);
+        if (next === 0) return rings[0];
+        if (next < 0) return rings[rings.length - 1];
+        const a = rings[next - 1], b = rings[next];
+        const t = (a.y - y) / (a.y - b.y);
+        const mix = key => a[key] + (b[key] - a[key]) * t;
+        return { y, w: mix("w"), d: mix("d"), fold: mix("fold") };
+    }
+
+    // Ponto do tecido no angulo "angle" (0 a PI e a frente). x corre pela parede, z sai dela.
+    function coatPoint(coat, ring, angle) {
+        const wave = 1 + ring.fold * Math.cos(angle * coat.folds);
+        const back = coat.gap + ring.d * (1 + ring.fold);
+        return { x: ring.w * Math.cos(angle), y: ring.y, z: back + ring.d * wave * Math.sin(angle) };
+    }
+
+    // Folhas espalhadas pelo angulo aureo: sem sorteio, sempre iguais. "lean" e quanto
+    // a ponta se afasta da base.
+    function leaves(plant) {
+        const { count, min, max, width, spread, lean } = plant.leaves;
+        return Array.from({ length: count }, (_, i) => {
+            const angle = i * Math.PI * (3 - Math.sqrt(5));
+            const radius = spread * Math.sqrt((i + 0.5) / count);
+            const height = min + (max - min) * ((i * 7) % count) / (count - 1);
+            return {
+                x: plant.x + radius * Math.cos(angle), z: plant.z + radius * Math.sin(angle),
+                angle, height, width, lean: lean * radius / spread
+            };
+        });
+    }
+
+    return { mirror, bench, slice, coatPoint, leaves };
 })();
 
 if (typeof module !== "undefined") module.exports = HallLayout;
 
 </script>
   <script>
-// Hall no tour: espelho de corpo inteiro com moldura preta.
+// Hall no tour: espelho, banco sapateira, ganchos com casaco e vaso de planta.
 
 function buildHall() {
+    buildHallAccentWall();
+    buildHallMirror();
+    buildShoeBench();
+    buildCoatHooks();
+    buildHallPlant();
+}
+
+// Pintura de destaque na parede do espelho, acima do rodape.
+function buildHallAccentWall() {
+    const { wall } = HALL_DATA;
+    const height = wall.height - BASEBOARD_HEIGHT;
+    const paint = createAccentPaint(SMOKED_WOOD_PAINT, { clippingPlanes: [cutPlane] });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(wall.x1 - wall.x0, height), paint);
+    face.rotation.y = Math.PI;
+    face.position.set((wall.x0 + wall.x1) / 2, BASEBOARD_HEIGHT + height / 2, wall.z - 0.003);
+    fixturesGroup.add(face);
+}
+
+function buildHallMirror() {
     const { wall, colors } = HALL_DATA;
     const { frame, depth } = HALL_DATA.mirror;
     const at = HallLayout.mirror(HALL_DATA);
@@ -4392,6 +4459,188 @@ function buildHall() {
     slab(at.x0, at.x0 + frame, at.y0 + frame, at.y1 - frame, depth, border);
     slab(at.x1 - frame, at.x1, at.y0 + frame, at.y1 - frame, depth, border);
     slab(at.x0 + frame, at.x1 - frame, at.y0 + frame, at.y1 - frame, depth / 2, glass);
+}
+
+// Tampo de madeira, estrutura preta e duas prateleiras de tela.
+function buildShoeBench() {
+    const { top, tube, shelves, mesh, wire } = HALL_DATA.bench;
+    const at = HallLayout.bench(HALL_DATA);
+    const black = new THREE.MeshStandardMaterial({ color: HALL_DATA.colors.frame, roughness: 0.5 });
+    const wood = createKitchenMaterials().wood;
+    [black, wood].forEach(material => { material.clippingPlanes = [cutPlane]; });
+
+    function box(x0, x1, y0, y1, z0, z1, material) {
+        const part = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), material);
+        part.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+        fixturesGroup.add(part);
+    }
+
+    // Quadro horizontal de tubo com o topo na altura "y".
+    function ring(y) {
+        box(at.x0, at.x0 + tube, y - tube, y, at.z0, at.z1, black);
+        box(at.x1 - tube, at.x1, y - tube, y, at.z0, at.z1, black);
+        box(at.x0, at.x1, y - tube, y, at.z0, at.z0 + tube, black);
+        box(at.x0, at.x1, y - tube, y, at.z1 - tube, at.z1, black);
+    }
+
+    box(at.x0, at.x1, at.height - top, at.height, at.z0, at.z1, wood);
+    ring(at.height - top);
+    [at.x0, at.x1 - tube].forEach(x => [at.z0, at.z1 - tube].forEach(z => {
+        box(x, x + tube, 0, at.height - top, z, z + tube, black);
+    }));
+    shelves.forEach(y => {
+        ring(y);
+        for (let x = at.x0 + mesh; x < at.x1 - tube; x += mesh) box(x, x + wire, y - wire, y, at.z0, at.z1, black);
+        for (let z = at.z0 + mesh; z < at.z1 - tube; z += mesh) box(at.x0, at.x1, y - wire, y, z, z + wire, black);
+    });
+}
+
+// Tres ganchos pretos e um casaco pendurado num deles.
+function buildCoatHooks() {
+    const { hooks, coat, colors } = HALL_DATA;
+    const material = color => new THREE.MeshStandardMaterial({
+        color, roughness: 0.95, side: THREE.DoubleSide, clippingPlanes: [cutPlane]
+    });
+    const black = material(colors.frame);
+    const cloth = material(colors.coat);
+    const detail = material(colors.coatDetail);
+
+    // Grupo encostado na parede: x local corre ao longo dela, z local sai da parede.
+    function onWall(z) {
+        const group = new THREE.Group();
+        group.position.set(hooks.x, hooks.height, z);
+        group.rotation.y = hooks.facing * Math.PI / 2;
+        fixturesGroup.add(group);
+        return group;
+    }
+
+    function add(group, geometry, paint, x, y, z) {
+        const mesh = new THREE.Mesh(geometry, paint);
+        mesh.position.set(x, y, z);
+        group.add(mesh);
+        return mesh;
+    }
+
+    hooks.z.forEach(z => {
+        const group = onWall(z);
+        add(group, new THREE.CylinderGeometry(0.028, 0.028, 0.012, 24), black, 0, 0, 0.006).rotation.x = Math.PI / 2;
+        add(group, new THREE.BoxGeometry(0.016, 0.016, hooks.reach), black, 0, 0, hooks.reach / 2);
+        add(group, new THREE.BoxGeometry(0.016, 0.045, 0.016), black, 0, 0.018, hooks.reach);
+        add(group, new THREE.SphereGeometry(0.013, 12, 8), black, 0, 0.042, hooks.reach);
+    });
+
+    const group = onWall(hooks.z[coat.hook]);
+    const sides = 48;
+
+    // Malha que liga "count" cortes, cada um fechado em volta do cabide.
+    function loft(count, pointAt, paint) {
+        const positions = [], indices = [];
+        for (let row = 0; row < count; row++) {
+            for (let i = 0; i < sides; i++) {
+                const p = pointAt(row, i / sides * Math.PI * 2);
+                positions.push(p.x, p.y, p.z);
+            }
+        }
+        for (let row = 0; row < count - 1; row++) {
+            for (let i = 0; i < sides; i++) {
+                const a = row * sides + i, b = row * sides + (i + 1) % sides;
+                indices.push(a, b, a + sides, b, b + sides, a + sides);
+            }
+        }
+        const geometry = new THREE.BufferGeometry();
+        geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+        geometry.setIndex(indices);
+        geometry.computeVertexNormals();
+        add(group, geometry, paint, 0, 0, 0);
+    }
+
+    const top = coat.body[0].y;
+    const hem = coat.body[coat.body.length - 1].y;
+    const rows = 40;
+    loft(rows + 1, (row, angle) => HallLayout.coatPoint(
+        coat, HallLayout.slice(coat.body, top + (hem - top) * row / rows), angle), cloth);
+
+    [-1, 1].forEach(side => {
+        loft(coat.sleeve.length, (row, angle) => {
+            const ring = coat.sleeve[row];
+            const body = HallLayout.slice(coat.body, ring.y);
+            const middle = coat.gap + body.d * (1 + body.fold) + 0.012;
+            return {
+                x: side * ring.x + ring.w * Math.cos(angle),
+                y: ring.y,
+                z: middle + ring.d * Math.sin(angle)
+            };
+        }, cloth);
+    });
+
+    // Ponto sobre a frente do casaco, um pouco acima do tecido.
+    function onFront(x, y) {
+        const ring = HallLayout.slice(coat.body, y);
+        const angle = Math.acos(Math.max(-1, Math.min(1, x / ring.w)));
+        const p = HallLayout.coatPoint(coat, ring, angle);
+        return new THREE.Vector3(x, y, p.z + 0.006);
+    }
+
+    function seam(points, radius) {
+        const path = new THREE.CatmullRomCurve3(points.map(([x, y]) => onFront(x, y)));
+        add(group, new THREE.TubeGeometry(path, 24, radius, 8), detail, 0, 0, 0);
+    }
+
+    // Gola em V, abertura da frente e bolsos.
+    [-1, 1].forEach(side => {
+        seam([[0.045 * side, -0.02], [0.07 * side, -0.10], [0.045 * side, -0.20], [0.004 * side, -0.34]], 0.012);
+        seam([[0.055 * side, -0.66], [0.09 * side, -0.655], [0.13 * side, -0.65]], 0.006);
+    });
+    seam([[0, -0.34], [0, -0.55], [0, -0.75], [0, -0.96]], 0.004);
+    [-0.40, -0.52, -0.64].forEach(y => {
+        const at = onFront(0.022, y);
+        add(group, new THREE.SphereGeometry(0.012, 12, 8), black, at.x, at.y, at.z);
+    });
+}
+
+// Vaso alto com folhas compridas de borda clara.
+function buildHallPlant() {
+    const { plant, colors } = HALL_DATA;
+    const { radius, base, height } = plant.pot;
+    const material = color => new THREE.MeshStandardMaterial({
+        color, roughness: 0.7, side: THREE.DoubleSide, clippingPlanes: [cutPlane]
+    });
+    const pot = material(colors.pot);
+    const soil = material(colors.soil);
+    const green = material(colors.leaf);
+    const edge = material(colors.leafEdge);
+
+    function add(geometry, paint, x, y, z) {
+        const mesh = new THREE.Mesh(geometry, paint);
+        mesh.position.set(x, y, z);
+        fixturesGroup.add(mesh);
+        return mesh;
+    }
+
+    add(new THREE.CylinderGeometry(radius, base, height, 32, 1, true), pot, plant.x, height / 2, plant.z);
+    add(new THREE.CircleGeometry(radius - 0.008, 32), soil, plant.x, height - 0.03, plant.z).rotation.x = -Math.PI / 2;
+
+    // Contorno da folha, da base a ponta.
+    function blade(width, length) {
+        const half = width / 2;
+        const shape = new THREE.Shape();
+        shape.moveTo(-half * 0.55, 0);
+        shape.quadraticCurveTo(-half * 1.15, length * 0.55, 0, length);
+        shape.quadraticCurveTo(half * 1.15, length * 0.55, half * 0.55, 0);
+        return new THREE.ShapeGeometry(shape, 12);
+    }
+
+    HallLayout.leaves(plant).forEach(leaf => {
+        const tilt = Math.atan2(leaf.lean, leaf.height);
+        [[edge, 1, 0], [green, 0.68, 0.001]].forEach(([paint, scale, lift]) => {
+            const out = new THREE.Vector3(Math.cos(leaf.angle), 0, Math.sin(leaf.angle));
+            const mesh = add(blade(leaf.width * scale, leaf.height * (scale < 1 ? 0.96 : 1)), paint,
+                leaf.x + out.x * lift, height - 0.04, leaf.z + out.z * lift);
+            // Face virada para fora do vaso, inclinada para longe do centro.
+            mesh.rotation.order = "YXZ";
+            mesh.rotation.set(tilt, Math.PI / 2 - leaf.angle, 0);
+        });
+    });
 }
 
 </script>
@@ -6057,13 +6306,17 @@ const SHOPPING_ITEMS = [
     { id: "tinta_lavabo", name: "Tinta Mergulho Sereno, Coral", detail: "87BG 27/077",
       url: "https://www.coral.com.br/pt/paletas-de-cor#tabId=paletas-de-cores",
       places: [{ anchor: [10.40, 2.25, 0.75], boxes: [[10.40, 10.415, 0.05, 2.70, 0.47, 2.01]] }] },
-    { id: "papel", name: "Papel de parede bege claro, Muse", detail: "R$ 257,90 o rolo",
-      url: "https://www.leroymerlin.com.br/papel-de-parede-tnt-nonwoven-liso-bege-claro-0,53x10m-muse_92233736",
-      places: [{ anchor: [10.40, 2.40, 4.90], boxes: [[10.40, 10.42, 0.0, 2.70, 3.20, 6.62]] }] },
-    // Parede dos quartos, de um lado e do outro da passagem.
+    // Parede da TV e parede do espelho do hall.
+    { id: "tinta_madeira", name: "Tinta Madeira Esfumaçada", detail: "código a confirmar",
+      url: "https://www.coral.com.br/pt/paletas-de-cor#tabId=paletas-de-cores",
+      places: [
+          { anchor: [10.40, 2.40, 4.90], boxes: [[10.40, 10.42, 0.05, 2.70, 3.20, 6.62]] },  // sala
+          { anchor: [12.05, 2.45, 3.19], boxes: [[10.42, 12.22, 0.05, 2.70, 3.19, 3.20]] }   // hall
+      ] },
+    // Parede dos quadros, de um lado e do outro da passagem.
     { id: "tinta_sala", name: "Tinta Cielo Blanco, Coral", detail: "43YY 81/051",
       url: "https://www.coral.com.br/pt/paletas-de-cor/cielo-blanco-2227102",
-      places: [{ anchor: [7.20, 2.20, 6.60],
+      places: [{ anchor: [8.35, 2.20, 6.60],
           boxes: [[5.22, 8.91, 0.05, 2.70, 6.60, 6.62], [9.91, 10.42, 0.05, 2.70, 6.60, 6.62]] }] },
     // Sala, hall, corredor, closet e as tres suites.
     { id: "piso", name: "Piso vinílico Narita, Artens", detail: "R$ 109,90/m²",
