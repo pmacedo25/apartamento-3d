@@ -15,7 +15,7 @@ const ROOM_DATA = {
     // Sofa do morador (retratil), de costas para a mesa e de frente para a TV.
     sofa: { width: 2.35, depth: 1.14, gapFromTable: 0.60, extend: 0.60, seat: 0.44, arm: 0.62, back: 0.92, armWidth: 0.22 },
     sideTable: { x: 8.38, z: 6.33, radius: 0.20, height: 0.60 },
-    rug: { x0: 7.55, x1: 9.75, z0: 3.45, z1: 6.35 },
+    rug: { x0: 7.30, x1: 9.85, z0: 3.20, z1: 6.50 },
     pendants: { z: [4.51, 5.31], bottom: 1.55, radius: 0.19 },
     wallDecor: {
         frames: [{ x: 6.75, y: 1.45, width: 0.48, height: 0.60 }, { x: 7.45, y: 1.50, width: 0.56, height: 0.74 }],

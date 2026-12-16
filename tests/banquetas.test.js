@@ -6,8 +6,8 @@ const layout = require("../src/scene/kitchen-layout.js");
 const { island, board } = data;
 const stools = layout.stools(data);
 
-test("quatro banquetas, com pelo menos 60 cm para cada pessoa", () => {
-    assert.strictEqual(stools.length, 4);
+test("tres banquetas na bancada de 230 cm, com pelo menos 60 cm para cada pessoa", () => {
+    assert.strictEqual(stools.length, 3);
     assert.ok(stools.every(s => s.spacing >= 0.60));
 });
 

@@ -28,6 +28,16 @@ const KitchenLayout = (function () {
         }));
     }
 
+    // Prateleiras de uma zona: n tabuas iguais, vaos internos de mesma altura.
+    // Devolve a base de cada tabua e a altura livre de cada vao.
+    function shelves(zone, board) {
+        const count = zone.shelves || 0;
+        const inner = zone.y1 - zone.y0 - 2 * board;
+        const gap = (inner - count * board) / (count + 1);
+        const bases = Array.from({ length: count }, (_, i) => zone.y0 + board + (i + 1) * gap + i * board);
+        return { count, bases, gap };
+    }
+
     // Cada peca com medidas nominais (m). "clear" e o vao livre interno de caixas e nichos.
     function parts(data) {
         const list = [];
@@ -43,6 +53,7 @@ const KitchenLayout = (function () {
             if (zone.type === "doors") {
                 doorLeaves(column, zone).forEach(leaf => add("porta",
                     { x0: leaf.x0, x1: leaf.x1, width: leaf.x1 - leaf.x0 }));
+                if (zone.shelves) add("prateleira", { count: zone.shelves, width: zone.width - 2 * data.board, height: data.board, depth: zone.depth - 0.02 - data.back });
             } else if (zone.type === "drawers") {
                 const height = (zone.y1 - zone.y0) / zone.count;
                 for (let i = 0; i < zone.count; i++) {
@@ -82,7 +93,7 @@ const KitchenLayout = (function () {
         const width = (island.length - island.thickness - oven.width) / doorModules;
         const depth = island.width - island.overhang;
         const top = island.height - island.thickness;
-        const doors = (size, y1) => ({ type: "doors", dx: 0, width: size, y0: island.toeKick, y1, depth, leaves: 2 });
+        const doors = (size, y1) => ({ type: "doors", dx: 0, width: size, y0: island.toeKick, y1, depth, leaves: 2, shelves: island.doorShelves });
         const column = (id, x0, size, zones) => ({ id, x0, x1: x0 + size, width: size, zones });
         const list = Array.from({ length: doorModules }, (_, i) =>
             column("island_" + i, i * width, width, [doors(width, top)]));
@@ -117,7 +128,7 @@ const KitchenLayout = (function () {
         });
     }
 
-    return { columns, leftover, doorLeaves, parts, summary, islandColumns, islandMicrowave, stools };
+    return { columns, leftover, doorLeaves, shelves, parts, summary, islandColumns, islandMicrowave, stools };
 })();
 
 if (typeof module !== "undefined") module.exports = KitchenLayout;

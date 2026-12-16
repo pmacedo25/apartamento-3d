@@ -7,13 +7,14 @@ Itens já escolhidos, para buscar e comprar depois. Preços da Leroy Merlin (reg
 | Item | Onde vai | Referência | Medidas | Preço | Quantidade | Estimativa |
 |---|---|---|---|---|---|---|
 | [Cuba de apoio redonda Roma, louça branca, Sensea](https://www.leroymerlin.com.br/cuba-para-banheiro-de-apoio-35cm-redondo-louca-roma-branco-sensea_92349082) | Lavabo | cód. 92349082 | 35 cm de diâmetro, 12 cm de altura | R$ 499,90 | 1 | R$ 499,90 |
-| [Piso vinílico click rígido Medio Narita, Artens](https://www.leroymerlin.com.br/piso-vinilico-click-rigido-medio-narita-madeira-bege-m2-artens_92220282) | Sala, hall, corredor, closet e quartos | cód. 92220282 | régua de 93,5 x 15 cm, 3,2 mm; caixa de 2,24 m² | R$ 109,90/m² (R$ 246,18 a caixa) | 30 caixas | R$ 7.385,40 |
+| [Piso laminado click Prime Click Nogueira Natural, Eucafloor](https://www.telhanorte.com.br/piso-laminado-prime-click-nogueira-natural-21x1-36-caixa-8-pecas-eucafloor-1461460/p) | Sala, hall, corredor, closet e quartos | ref. 1461460 (Telhanorte) | régua de 135,7 x 21,7 cm, 7 mm, AC3; caixa de 8 peças, 2,36 m² | R$ 164,96 a caixa (R$ 69,90/m²) | 29 caixas | R$ 4.783,84 |
+| [Cuba gourmet Morgana 60 FX, inox acetinada, Tramontina](https://www.mercadolivre.com.br/tramontina-cuba-gourmet-morgana-60-fx-inox-completa-acetinada/p/MLB28720120) | Cozinha, pia | MLB28720120 (Mercado Livre) | 68,5 x 48,5 cm; bojo 60 x 39,7 x 20,3 cm; ralo a 26,75 cm do fundo; furos de torneira a 9 cm | a confirmar | 1 | a confirmar |
 
-Total dos dois itens: R$ 7.885,30. Preço do piso consultado em 13/12/2026.
+Total dos dois itens: R$ 5.283,74 (piso R$ 4.783,84 + cuba do lavabo R$ 499,90). Preço do piso consultado em 15/12/2026, no cartão; a página também mostra um preço no Pix (R$ 140,22 a caixa, não confirmado para este modelo). A cuba da cozinha entra quando o preço for confirmado.
 
 Como as quantidades foram calculadas (medidas da planta; confirmar no local):
 
-- **Piso:** 60,4 m² de área seca mais 10% de perda, cerca de 66,4 m².
+- **Piso:** 60,4 m² de área seca mais 10% de perda, cerca de 66,4 m², ou 29 caixas de 2,36 m² (68,4 m²).
 
 ## Tintas (Coral)
 
@@ -65,7 +66,6 @@ Pendente: o modelo 3D ainda mostra Algodão Egípcio também na sala.
 | Torneira (preta, monocomando, bica alta) | Banho 1 e Banho 2 | 2 |
 | Assento de vaso sanitário | Lavabo, Banho Master, Banho 1 e Banho 2 | 4 |
 | Chuveiro | Banho Master, Banho 1 e Banho 2 | 3 |
-| Pia | Cozinha | 1 |
 | Pia (tanque) | Lavanderia | 1 |
 | Pendente | Sala de jantar | a definir |
 | Spot | Sala, hall, quartos, banheiros e cozinha | a definir |

@@ -82,3 +82,14 @@ Mapa do código: [docs/agent/repository-map.md](docs/agent/repository-map.md).
 | **Circulação Íntima** | 2,50 m × 0,91 m | 2,7 m² | Laminado Madeira Média |
 | **Banho Master (Cuba Dupla)** | 1,75 m × 2,45 m | 3,8 m² | Piso Frio 60×60 Cinza Claro |
 | **Lavabo Social** | 1,18 m × 1,54 m | 1,8 m² | Piso Frio 60×60 Cinza Claro |
+
+## Desenhos para o marceneiro
+
+Uma imagem PNG grande por móvel em `docs/marcenaria/` (vista fechada em cima e vista aberta com medidas internas embaixo),
+gerado dos mesmos dados do tour. Depois de mudar um móvel, gere de novo:
+
+```powershell
+node tools/gerar_desenhos.js
+```
+
+Usa o Edge sem janela. Configuração em `data/drawings.js`; o desenho de cada móvel em `tools/desenhos/moveis/`.

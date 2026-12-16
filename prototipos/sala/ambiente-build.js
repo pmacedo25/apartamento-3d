@@ -5,7 +5,7 @@ function buildRoom(room, living, kitchen) {
 
     const std = (color, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.75 }, extra));
     const paint = {
-        floor: std(0xffffff, { map: createPlankTexture(VINYL_FLOOR,
+        floor: std(0xffffff, { map: createPlankTexture(PLANK_FLOOR,
             room.bounds.x1 - room.bounds.x0, room.bounds.z1 - room.bounds.z0) }), porcelain: std(FLOOR_COLOR), wall: std(WALL_COLOR, { emissive: WALL_GLOW }), black: std(0x151517, { roughness: 0.5 }),
         glass: std(0xbcd3de, { transparent: true, opacity: 0.25 })
     };

@@ -17,33 +17,31 @@ let UPPER_COLOR = 0xf7fafd;
 let FLOOR_COLOR = 0xb0b3b8;
 let SPLASH_COLOR = 0xcdd4e0;
 
-// Piso vinilico da area seca (tour e prototipo): Artens Medio Narita, regua click de
-// 93,5 x 15 cm (docs/inventario.md). Cor da foto enviada (mediana #bca992), compensando a
-// luz quente do prototipo.
-const VINYL_FLOOR = {
-    base: "#a09889",
-    tones: ["rgba(255,248,232,0.12)", "rgba(110,94,70,0.07)", "rgba(255,255,255,0.04)"],
-    grain: "rgba(122,104,76,0.20)",
-    joint: "rgba(104,90,68,0.30)",
-    plank: { length: 0.935, width: 0.15 } // reguas correm da varanda para a TV
+// Piso laminado da area seca (tour e prototipo): reguas click de 135,7 x 21,7 cm (docs/inventario.md).
+// A textura e a amostra de cor enviada (assets/floor_sample_b64.js), que cobre "tile" metros de lado.
+// Cada regua do desenho tem o tamanho de uma regua do produto. "tint" multiplica a amostra para
+// compensar a luz de cada cena (branco = a cor da amostra); "base" so aparece enquanto ela carrega.
+const PLANK_FLOOR = {
+    base: "#7a5538",
+    tint: "#dfdac6",
+    sample: { tile: 0.30 },
+    // Cada regua monta a amostra em pedacos, espelhados ou nao e de alturas diferentes, com
+    // variacao leve de claridade, para o piso nao parecer carimbado.
+    flips: [1, -1],
+    shades: [0, 0.05, -0.05, 0.03, -0.03],
+    joint: "rgba(50,32,20,0.45)",
+    plank: { length: 1.357, width: 0.217 } // reguas correm da varanda para a TV
 };
 
-// Tapete geometrico da sala, tracado sobre a foto enviada.
-// view = recorte da foto em pixels [x, y, largura, altura]; formas desenhadas em ordem.
-// Multiplica a cor do tapete, para compensar a luz de cada cena (branco = sem ajuste).
+// Tapete liso da sala, na cor creme. view = area da textura em pixels [x, y, largura, altura];
+// shapes = formas desenhadas por cima da cor base (nenhuma: tapete liso).
+// RUG_TINT multiplica a cor do tapete, para compensar a luz de cada cena (branco = sem ajuste).
 let RUG_TINT = 0xffffff;
 
 const RUG_PATTERN = {
-    view: [44, 58, 826, 1084],
-    base: "#dcd8cc", // creme
-    shapes: [
-        { color: "#a8a6a4", path: "M44,58 L216,58 C216,160 245,250 292,333 L168,333 L168,418 L44,418 Z" },
-        { color: "#666d76", path: "M216,58 L540,58 C545,230 690,350 866,353 L866,640 L722,640 L722,333 L292,333 C245,250 216,160 216,58 Z" },
-        { color: "#a8a6a4", path: "M298,333 L722,333 L722,637 C500,620 320,500 298,333 Z" },
-        { color: "#7d848d", path: "M168,333 L298,333 C320,500 500,620 722,637 L722,1014 L475,1014 L475,800 C475,725 425,672 360,670 L168,668 Z" },
-        { color: "#a8a6a4", path: "M275,670 L360,670 C425,672 475,725 475,800 L475,1142 L275,1142 Z" },
-        { color: "#72584b", path: "M722,637 L866,637 L866,1142 L566,1142 L566,1014 L722,1014 Z" }
-    ]
+    view: [0, 0, 256, 256],
+    base: "#d6ccb6", // creme
+    shapes: []
 };
 
 // Tintas de destaque: sao a cor que aparece na tela, igual em qualquer luz. Confirmar com amostra.

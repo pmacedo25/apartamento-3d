@@ -70,9 +70,9 @@ test("tudo acima da bancada tem 40 cm de profundidade", () => {
     assert.ok(upper.every(z => z.depth === 0.4));
 });
 
-test("a bancada da passagem tem 260 x 70 cm, recuo de 30 cm e armarios de duas portas", () => {
+test("a bancada da passagem tem 230 x 70 cm, recuo de 30 cm e armarios de duas portas", () => {
     const { island } = data;
-    assert.deepStrictEqual([island.length, island.width, island.overhang], [2.6, 0.7, 0.3]);
+    assert.deepStrictEqual([island.length, island.width, island.overhang], [2.3, 0.7, 0.3]);
     const columns = layout.islandColumns(island);
     for (const column of columns.slice(0, island.doorModules)) {
         const [zone] = column.zones;
@@ -140,4 +140,21 @@ test("embaixo do micro-ondas ha duas gavetas ate o nicho", () => {
     assert.strictEqual(drawers.y0, data.island.toeKick);
     assert.strictEqual(drawers.y1, niche.y0);
     assert.ok(!zones.some(z => z.type === "doors"));
+});
+
+test("prateleiras atras das portas, exceto sob a cuba da pia", () => {
+    const withDoors = allColumns.flatMap(c => c.zones.filter(z => z.type === "doors").map(z => ({ c, z })));
+    withDoors.forEach(({ c, z }) => {
+        const underSink = c.id === "sink" && z.y0 < data.counter.height;
+        assert.strictEqual(!!z.shelves, !underSink, c.id + " " + z.y0);
+    });
+});
+
+test("prateleiras dividem o vao em partes iguais e cabem na caixa", () => {
+    const zone = data.run[1].zones.find(z => z.type === "doors" && z.y0 > 1.5);
+    const { bases, gap } = layout.shelves(zone, data.board);
+    assert.strictEqual(bases.length, zone.shelves);
+    const total = bases.length * data.board + (bases.length + 1) * gap + 2 * data.board;
+    assert.ok(Math.abs(total - (zone.y1 - zone.y0)) < 1e-9);
+    assert.ok(gap > 0.2);
 });

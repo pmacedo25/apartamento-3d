@@ -6,6 +6,9 @@
 const UPPER_DEPTH = 0.40;
 // Modulo padrao a direita do fogao: duas folhas em cima e embaixo, alinhadas.
 const MODULE = 0.835;
+// Prateleiras internas (iguais entre si) atras das portas. Sem prateleira sob a cuba da pia.
+const UPPER_SHELVES = 2;
+const LOWER_SHELVES = 1;
 
 const KITCHEN_DATA = {
     // Canto na planta: x = face da parede do servico, z = face da parede norte.
@@ -22,14 +25,14 @@ const KITCHEN_DATA = {
     // O tampo avanca "overhang" para o lado da sala (banquetas); os armarios abrem para a cozinha.
     island: {
         placement: { x: 5.22, z: 2.09 },
-        length: 2.60, width: 0.70, overhang: 0.30,
-        height: 0.90, thickness: 0.04, toeKick: 0.10, doorModules: 2,
+        length: 2.30, width: 0.70, overhang: 0.30,
+        height: 0.90, thickness: 0.04, toeKick: 0.10, doorModules: 2, doorShelves: LOWER_SHELVES,
         // Modulo junto a parede: nicho do micro-ondas em cima, gavetas embaixo.
         // 64 cm de modulo deixam 60 cm livres no nicho.
         microwaveModule: { width: 0.64, nicheHeight: 0.42, drawers: 2 },
         microwave: { width: 0.58, height: 0.34, depth: 0.36 },
         // Banquetas guardadas no recuo, do lado da sala.
-        stools: { count: 4, seat: { width: 0.38, depth: 0.34, height: 0.63, thickness: 0.06 },
+        stools: { count: 3, seat: { width: 0.38, depth: 0.34, height: 0.63, thickness: 0.06 },
             leg: 0.03, footrest: 0.22 }
     },
 
@@ -46,29 +49,32 @@ const KITCHEN_DATA = {
             { type: "drawers", dx: 0.00, width: MODULE - 0.45, y0: 0.10, y1: 0.86, depth: 0.60, count: 4 },
             { type: "dishwasher", dx: MODULE - 0.45, width: 0.45, y0: 0.10, y1: 0.86, depth: 0.60 },
             { type: "niche", dx: 0.00, width: MODULE, y0: 1.45, y1: 1.70, depth: UPPER_DEPTH },
-            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
+            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2, shelves: UPPER_SHELVES }
         ] },
         { id: "sink", label: "pia", width: MODULE, zones: [
-            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
-            { type: "sink", dx: 0.14, width: 0.56 },
+            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2, openTop: true },
+            // Cuba de sobrepor 68,5 x 48,5 (bojo 60 x 39,7 x 20,3). Recuo "setback" a partir do fundo da bancada;
+            // "drain" = distancia do ralo ate a borda de tras da cuba.
+            { type: "sink", dx: 0.075, width: 0.685, depth: 0.485, setback: 0.06, drain: 0.2675,
+                bowl: { width: 0.60, depth: 0.397, height: 0.203 }, tapSpacing: 0.09 },
             { type: "niche", dx: 0.00, width: MODULE, y0: 1.45, y1: 1.70, depth: UPPER_DEPTH },
-            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
+            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2, shelves: UPPER_SHELVES }
         ] },
         { id: "base", label: "portas", width: MODULE, zones: [
-            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
+            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2, shelves: LOWER_SHELVES },
             { type: "niche", dx: 0.00, width: MODULE, y0: 1.45, y1: 1.70, depth: UPPER_DEPTH },
-            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
+            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2, shelves: UPPER_SHELVES }
         ] },
         { id: "base_end", label: "portas", width: MODULE, zones: [
-            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2 },
+            { type: "doors", dx: 0.00, width: MODULE, y0: 0.10, y1: 0.86, depth: 0.60, leaves: 2, shelves: LOWER_SHELVES },
             { type: "niche", dx: 0.00, width: MODULE, y0: 1.45, y1: 1.70, depth: UPPER_DEPTH },
-            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
+            { type: "doors", dx: 0.00, width: MODULE, y0: 1.70, y1: 2.60, depth: UPPER_DEPTH, leaves: 2, shelves: UPPER_SHELVES }
         ] }
     ],
 
     fridge: { id: "fridge", label: "geladeira", width: 0.89, zones: [
         { type: "fridge", dx: 0.02, width: 0.85, y0: 0.00, y1: 1.95, depth: 0.70 },
-        { type: "doors", dx: 0.00, width: 0.89, y0: 1.95, y1: 2.60, depth: UPPER_DEPTH, leaves: 2 }
+        { type: "doors", dx: 0.00, width: 0.89, y0: 1.95, y1: 2.60, depth: UPPER_DEPTH, leaves: 2, shelves: 1 }
     ] }
 };
 

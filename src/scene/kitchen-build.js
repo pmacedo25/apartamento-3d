@@ -53,10 +53,14 @@ function createJoinery(data, mat) {
         movable.push(pivot);
     }
 
-    function carcass(x0, x1, y0, y1, depth) {
+    // openTop: sem tampo de caixa (so travessas), para o bojo da cuba descer.
+    function carcass(x0, x1, y0, y1, depth, openTop) {
         const t = data.board;
         box(x0, x1, y0, y0 + t, 0, depth - 0.02, mat.wood);
-        box(x0, x1, y1 - t, y1, 0, depth - 0.02, mat.wood);
+        if (openTop) {
+            box(x0, x1, y1 - t, y1, 0, 0.08, mat.wood);
+            box(x0, x1, y1 - t, y1, depth - 0.10, depth - 0.02, mat.wood);
+        } else box(x0, x1, y1 - t, y1, 0, depth - 0.02, mat.wood);
         box(x0, x0 + t, y0, y1, 0, depth - 0.02, mat.wood);
         box(x1 - t, x1, y0, y1, 0, depth - 0.02, mat.wood);
         box(x0, x1, y0, y1, 0, data.back, mat.dark);
@@ -65,7 +69,10 @@ function createJoinery(data, mat) {
     const builders = {
         doors(column, zone) {
             const x0 = column.x0 + zone.dx;
-            carcass(x0, x0 + zone.width, zone.y0, zone.y1, zone.depth);
+            carcass(x0, x0 + zone.width, zone.y0, zone.y1, zone.depth, zone.openTop);
+            const t = data.board;
+            KitchenLayout.shelves(zone, t).bases.forEach(y =>
+                box(x0 + t, x0 + zone.width - t, y, y + t, data.back, zone.depth - 0.02, mat.wood));
             const upper = zone.y0 >= data.counter.height && zone.depth < data.counter.depth;
             KitchenLayout.doorLeaves(column, zone).forEach(leaf => addDoor(leaf, upper || zone.y0 >= 1.5 ? mat.cream : mat.wood));
         },
@@ -142,18 +149,65 @@ function createJoinery(data, mat) {
                 kitchen.add(burner);
             });
         },
+        // Cuba de sobrepor: aba sobre o tampo, bojo descendo pelo recorte feito em buildKitchenUnit.
         sink(column, zone) {
             const x0 = column.x0 + zone.dx;
             const cx = x0 + zone.width / 2;
             const y = data.counter.height;
-            box(x0, x0 + zone.width, y, y + 0.004, 0.12, 0.50, mat.steelDark);
-            box(cx - 0.015, cx + 0.015, y, y + 0.38, 0.06, 0.09, mat.steelDark);
-            box(cx - 0.012, cx + 0.012, y + 0.36, y + 0.39, 0.06, 0.27, mat.steelDark);
-            box(cx - 0.014, cx + 0.014, y + 0.27, y + 0.37, 0.24, 0.27, mat.steelDark);
+            const t = 0.004;
+            const z0 = zone.setback;
+            const z1 = z0 + zone.depth;
+            const { bowl } = zone;
+            const bx0 = cx - bowl.width / 2;
+            const bx1 = cx + bowl.width / 2;
+            const bz0 = z0 + (zone.depth - bowl.depth) / 2;
+            const bz1 = bz0 + bowl.depth;
+            const steel = mat.steelDark;
+            // aba: quatro faixas em volta do recorte
+            box(x0, x0 + zone.width, y, y + t, z0, bz0, steel);
+            box(x0, x0 + zone.width, y, y + t, bz1, z1, steel);
+            box(x0, bx0, y, y + t, bz0, bz1, steel);
+            box(bx1, x0 + zone.width, y, y + t, bz0, bz1, steel);
+            // bojo
+            const floor = y - bowl.height;
+            box(bx0, bx1, floor, floor + t, bz0, bz1, steel);
+            box(bx0, bx1, floor, y, bz0, bz0 + t, steel);
+            box(bx0, bx1, floor, y, bz1 - t, bz1, steel);
+            box(bx0, bx0 + t, floor, y, bz0, bz1, steel);
+            box(bx1 - t, bx1, floor, y, bz0, bz1, steel);
+            // ralo
+            const dz = z0 + zone.drain;
+            box(cx - 0.045, cx + 0.045, floor + t, floor + t + 0.003, dz - 0.045, dz + 0.045, mat.black);
+            // torneira no centro, na faixa de tras
+            const tz = z0 + 0.04;
+            box(cx - 0.015, cx + 0.015, y, y + 0.38, tz, tz + 0.03, steel);
+            box(cx - 0.012, cx + 0.012, y + 0.36, y + 0.39, tz, tz + 0.24, steel);
+            box(cx - 0.014, cx + 0.014, y + 0.27, y + 0.37, tz + 0.21, tz + 0.24, steel);
         }
     };
 
     return { group: kitchen, movable, box, builders };
+}
+
+// Tampo de pedra inteiro, com o recorte do bojo da cuba (quatro pecas em volta).
+function counterTop(columns, run, data, box, mat) {
+    const { height, thickness, depth } = data.counter;
+    const y0 = height - thickness;
+    const z1 = depth + 0.02;
+    const start = run[0].x0;
+    const end = run[run.length - 1].x1;
+    const found = columns.map(column => ({ column, zone: column.zones.find(z => z.type === "sink") })).find(c => c.zone);
+    if (!found) return box(start, end, y0, height, 0, z1, mat.quartz);
+    const { column, zone } = found;
+    const cx = column.x0 + zone.dx + zone.width / 2;
+    const ox0 = cx - zone.bowl.width / 2;
+    const ox1 = cx + zone.bowl.width / 2;
+    const oz0 = zone.setback + (zone.depth - zone.bowl.depth) / 2;
+    const oz1 = oz0 + zone.bowl.depth;
+    box(start, ox0, y0, height, 0, z1, mat.quartz);
+    box(ox1, end, y0, height, 0, z1, mat.quartz);
+    box(ox0, ox1, y0, height, 0, oz0, mat.quartz);
+    box(ox0, ox1, y0, height, oz1, z1, mat.quartz);
 }
 
 function buildKitchenUnit(data, mat) {
@@ -166,7 +220,7 @@ function buildKitchenUnit(data, mat) {
 
     box(runStart, runEnd, counter.height, 1.45, 0, 0.008, mat.splash);
     box(runStart, runEnd, 0, data.toeKick, 0, counter.depth - 0.07, mat.quartz);
-    box(runStart, runEnd, counter.height - counter.thickness, counter.height, 0, counter.depth + 0.02, mat.quartz);
+    counterTop(columns, run, data, box, mat);
     box(runStart, runEnd, counter.height, counter.height + 0.08, 0, 0.025, mat.quartz);
     columns.forEach(column => column.zones.forEach(zone => builders[zone.type](column, zone)));
     fitWoodGrain(group);

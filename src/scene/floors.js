@@ -17,7 +17,7 @@ function buildFloors() {
         const metalness = 0.05;
 
         // vinylFloor: comodo com o piso vinilico escolhido (data/finishes.js).
-        let roomTex = room.vinylFloor ? createPlankTexture(VINYL_FLOOR, w, d) : null;
+        let roomTex = room.vinylFloor ? createPlankTexture(PLANK_FLOOR, w, d) : null;
         if (!roomTex && floorBaseTex) {
             roomTex = floorBaseTex.clone();
             roomTex.needsUpdate = true;

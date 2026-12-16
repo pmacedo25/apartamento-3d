@@ -28,7 +28,7 @@
 | Regras do móvel da sala (módulos, nichos, cotas) | `src/scene/living-layout.js` | `LivingLayout` |
 | Geometria do móvel da sala | `src/scene/living-build.js` | `buildLivingUnit` |
 | Cores de madeira, armário superior, piso e azulejo | `data/finishes.js` (ajuste de tom para a luz do tour em `data/finishes-tour.js`) | `WOOD_FINISH`, `UPPER_COLOR`, `FLOOR_COLOR`, `SPLASH_COLOR` |
-| Texturas do piso vinílico e do tapete | `src/scene/finish-textures.js` | `createPlankTexture`, `createRugTexture` |
+| Texturas do piso laminado e do tapete | `src/scene/finish-textures.js` | `createPlankTexture`, `createRugTexture` |
 | Veios da madeira em escala real | `src/scene/wood-grain.js` | `WoodGrain`, `fitWoodGrain` |
 | Banho master (tour e protótipo) | `data/master-bath.js`, `src/scene/bath-layout.js`, `src/scene/bath-build.js`, `src/scene/baths.js`, `prototipos/banho-master/` | `MASTER_BATH_DATA`, `BathLayout`, `buildBathFurniture`, `buildBath` |
 | Gabinete do banho 2 (tour e protótipo; bancada de MDF e cuba de apoio) | `data/bath2.js`, `prototipos/banho-2/`, com a mesma marcenaria de `src/scene/bath-build.js` | `BATH2_DATA` |
